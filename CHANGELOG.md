@@ -27,6 +27,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Changed
 
+- Clarify that MCP review can run explicitly selected local checks after the
+  client asks for approval; default MCP analysis remains local and read-only.
+- Document observed exit-code handling: CLI parsing errors use `2`, while
+  malformed configuration and invalid Git references use `3`.
 - Review impact, blast radius and enrichment share a reverse import index;
   shortest-path traversal retains predecessors rather than copying each path.
 - Incremental repository context observes dirty input content, resolver
@@ -42,6 +46,13 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Fixed
 
+- Decode Git C-quoted diff paths before prefix normalization, preserving
+  changed filenames with Unicode characters and spaces.
+- Keep review's outside-Git guidance stable when Git emits localized errors.
+- Count Rust `?` Result propagation as error handling so removing `?` is
+  surfaced as a behavioral review signal.
+- Record the pinned publisher Node/npm runtime for the `v0.29.0-rc.1`
+  publication verifier.
 - Changed scans refresh graph state for reverted edits, new or removed
   untracked targets, edits outside the review scope, staged renames and
   resolver-sensitive manifest changes.

@@ -12,6 +12,9 @@ fn review(dir: &Path) -> Output {
         .args(["review", "."])
         .current_dir(dir)
         .env("GIT_CEILING_DIRECTORIES", dir.parent().expect("parent"))
+        .env_remove("LC_ALL")
+        .env_remove("LANG")
+        .env_remove("LC_MESSAGES")
         .output()
         .expect("repopilot runs")
 }

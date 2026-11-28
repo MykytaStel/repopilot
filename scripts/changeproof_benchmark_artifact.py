@@ -28,7 +28,7 @@ SCANNER_FIELDS = {"mode", "version", "report_schema_version", "workspace_version
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 SCHEMA_VERSION = re.compile(r"^\d+\.\d+$")
 GIT_COMMIT = re.compile(r"^[0-9a-f]{7,64}$")
-RESOURCE_SOURCES = {"posix-time-v1", "unavailable"}
+RESOURCE_SOURCES = {"posix-time-v1", "posix-child-rusage-v1", "unavailable"}
 RESOURCE_REASONS = {
     "command timed out before peak RSS sampling completed",
     "portable peak RSS sampler is unavailable on this platform",
@@ -182,7 +182,7 @@ def _validate_oracle(raw: object, case: BenchmarkCase, fixture_root: Path) -> No
 
 def _validate_resource(raw: object, case_id: str) -> None:
     value = _object(raw, f"case {case_id} resource")
-    if value.get("status") == "available" and set(value) == {"status", "peak_rss_kb", "source"} and type(value["peak_rss_kb"]) is int and value["peak_rss_kb"] > 0 and value["source"] == "posix-time-v1":
+    if value.get("status") == "available" and set(value) == {"status", "peak_rss_kb", "source"} and type(value["peak_rss_kb"]) is int and value["peak_rss_kb"] > 0 and value["source"] in RESOURCE_SOURCES - {"unavailable"}:
         return
     if value.get("status") == "unavailable" and set(value) == {"status", "reason", "source"} and value["source"] in RESOURCE_SOURCES and value["reason"] in RESOURCE_REASONS:
         return

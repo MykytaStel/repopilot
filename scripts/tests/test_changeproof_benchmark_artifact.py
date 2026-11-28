@@ -193,6 +193,20 @@ class ChangeProofBenchmarkArtifactTests(unittest.TestCase):
         with self.assertRaisesRegex(BenchmarkManifestError, "report_schema_version"):
             validate_artifact_file(self.artifact, self.manifest, self.fixture_root)
 
+    def test_validation_accepts_per_child_rusage_resource_source(self) -> None:
+        data = json.loads(self.artifact.read_text(encoding="utf-8"))
+        for run in data["cases"][0]["runs"]:
+            run["resource"] = {
+                "status": "available",
+                "peak_rss_kb": 24_000,
+                "source": "posix-child-rusage-v1",
+            }
+        self.artifact.write_text(json.dumps(data), encoding="utf-8")
+
+        result = validate_artifact_file(self.artifact, self.manifest, self.fixture_root)
+
+        self.assertEqual(result["summary"]["resources"]["peak_rss_kb_max"], 24_000)
+
     def test_validation_rejects_boolean_in_evaluation_scalar(self) -> None:
         data = json.loads(self.artifact.read_text(encoding="utf-8"))
         data["cases"][0]["runs"][0]["evaluation"]["decision"]["observed"] = True

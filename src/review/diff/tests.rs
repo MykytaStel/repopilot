@@ -1,6 +1,22 @@
 use super::*;
 
 #[test]
+fn parses_git_octal_escapes_before_prefix_normalization() {
+    let diff = r#"diff --git "a/src/caf\303\251 data.py" "b/src/caf\303\251 data.py""#;
+    let files = parse_diff(diff);
+    assert_eq!(files.len(), 1);
+    assert_eq!(files[0].path, PathBuf::from("src/café data.py"));
+}
+
+#[test]
+fn decodes_git_quoted_control_and_quote_escapes() {
+    let diff = r#"diff --git "a/src/quote\"tab\tfile.py" "b/src/quote\"tab\tfile.py""#;
+    let files = parse_diff(diff);
+    assert_eq!(files.len(), 1);
+    assert_eq!(files[0].path, PathBuf::from("src/quote\"tab\tfile.py"));
+}
+
+#[test]
 fn repopilot_internal_paths_are_excluded_from_review_scope() {
     assert!(is_repopilot_internal_path(Path::new(
         ".repopilot/cache/repo_context.json"

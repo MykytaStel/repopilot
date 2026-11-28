@@ -314,6 +314,64 @@ doSomething();
 }
 
 #[test]
+fn rust_ignored_result_reports_removed_error_propagation() {
+    let pre_code =
+        "pub fn save(p: &str) -> std::io::Result<()> { std::fs::write(p, \"x\")?; Ok(()) }\n";
+    let post_code = "pub fn save(p: &str) -> std::io::Result<()> { let _ = std::fs::write(p, \"x\"); Ok(()) }\n";
+    let file = file_with_hunk(
+        "src/load.rs",
+        ChangeStatus::Modified,
+        Some((1, 1)),
+        Some((1, 1)),
+        vec![pre_code.trim_end()],
+        vec![post_code.trim_end()],
+    );
+    let pre = ReviewSource::new(pre_code.to_string(), Some("Rust".to_string()));
+    let post = ReviewSource::new(post_code.to_string(), Some("Rust".to_string()));
+
+    let signals = detect_behavioral_removed(&file, Some(&pre), Some(&post));
+
+    assert!(
+        signals
+            .iter()
+            .any(|signal| signal.kind == BehavioralKind::ErrorHandlingRemoved),
+        "expected removed Result propagation in {signals:?}"
+    );
+}
+
+#[test]
+fn rust_result_propagation_survives_a_line_refactor() {
+    let pre_code =
+        "pub fn save(p: &str) -> std::io::Result<()> { std::fs::write(p, \"x\")?; Ok(()) }\n";
+    let post_code = "pub fn save(p: &str) -> std::io::Result<()> {\n let written = std::fs::write(p, \"x\")?;\n let _ = written;\n Ok(())\n}\n";
+    let file = file_with_hunk(
+        "src/load.rs",
+        ChangeStatus::Modified,
+        Some((1, 1)),
+        Some((1, 4)),
+        vec![pre_code.trim_end()],
+        vec![
+            "pub fn save(p: &str) -> std::io::Result<()> {",
+            " let written = std::fs::write(p, \"x\")?;",
+            " let _ = written;",
+            " Ok(())",
+            "}",
+        ],
+    );
+    let pre = ReviewSource::new(pre_code.to_string(), Some("Rust".to_string()));
+    let post = ReviewSource::new(post_code.to_string(), Some("Rust".to_string()));
+
+    let signals = detect_behavioral_removed(&file, Some(&pre), Some(&post));
+
+    assert!(
+        signals
+            .iter()
+            .all(|signal| signal.kind != BehavioralKind::ErrorHandlingRemoved),
+        "preserved Result propagation should not signal removal: {signals:?}"
+    );
+}
+
+#[test]
 fn coarse_fallback_uses_token_matching_no_ast() {
     // With no sources the AST path is skipped, so the coarse fallback scans raw
     // hunk lines. Real auth/error tokens fire and are marked coarse.

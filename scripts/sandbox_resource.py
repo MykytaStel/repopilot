@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from differential_resource import (
+    CHILD_RESOURCE_SOURCE,
     RESOURCE_SOURCE,
-    resource_command,
+    sampled_resource_command,
     resource_sampler_supported,
     resource_sample_from_file,
     unavailable_resource,
@@ -19,7 +20,7 @@ from sandbox_contract import SandboxManifestError
 
 
 _RESOURCE_STATUSES = {"available", "unavailable"}
-_RESOURCE_SOURCES = {RESOURCE_SOURCE, "unavailable"}
+_RESOURCE_SOURCES = {RESOURCE_SOURCE, CHILD_RESOURCE_SOURCE, "unavailable"}
 
 
 def validate_resource_observation(value: Any, context: str) -> None:
@@ -37,7 +38,7 @@ def validate_resource_observation(value: Any, context: str) -> None:
         raise SandboxManifestError(f"{context} resource source is unsupported")
     sample = value.get("peak_rss_kb")
     if status == "available":
-        if source != RESOURCE_SOURCE or not _positive_finite_number(sample):
+        if source not in {RESOURCE_SOURCE, CHILD_RESOURCE_SOURCE} or not _positive_finite_number(sample):
             raise SandboxManifestError(
                 f"{context} available resource requires a positive finite sample"
             )
@@ -100,7 +101,7 @@ def prepare_resource_probe(command: tuple[str, ...]) -> ResourceProbe:
             prefix="repopilot-sandbox-rss-", suffix=".txt", delete=False
         ) as handle:
             output_path = Path(handle.name)
-        sampled = resource_command(command, output_path)
+        sampled = sampled_resource_command(command, output_path)
         if sampled is None:
             output_path.unlink(missing_ok=True)
             return ResourceProbe(
