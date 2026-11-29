@@ -139,7 +139,11 @@ fn is_repopilot_internal_path(path: &Path) -> bool {
 }
 
 fn git_output(cwd: &Path, args: &[&str], command_label: &str) -> Result<String, GitDiffError> {
-    let output = Command::new("git").args(args).current_dir(cwd).output()?;
+    let output = Command::new("git")
+        .args(args)
+        .current_dir(cwd)
+        .env("LC_ALL", "C")
+        .output()?;
 
     if !output.status.success() {
         return Err(GitDiffError::GitCommandFailed {
@@ -153,11 +157,71 @@ fn git_output(cwd: &Path, args: &[&str], command_label: &str) -> Result<String, 
 
 fn parse_diff_git_line(line: &str) -> Option<(String, String)> {
     let rest = line.strip_prefix("diff --git ")?;
-    let mut parts = rest.split_whitespace();
-    let old_path = normalize_diff_path(parts.next()?)?;
-    let new_path = normalize_diff_path(parts.next()?)?;
+    let (old_path, rest) = parse_git_path(rest)?;
+    let (new_path, rest) = parse_git_path(rest)?;
+    if !rest.trim().is_empty() {
+        return None;
+    }
 
-    Some((old_path, new_path))
+    Some((normalize_diff_path(&old_path)?, normalize_diff_path(&new_path)?))
+}
+
+fn parse_git_path(rest: &str) -> Option<(String, &str)> {
+    let rest = rest.trim_start_matches(|character: char| character.is_ascii_whitespace());
+    if rest.starts_with('"') {
+        return parse_quoted_git_path(rest);
+    }
+
+    let end = rest
+        .find(|character: char| character.is_ascii_whitespace())
+        .unwrap_or(rest.len());
+    (end > 0).then(|| (rest[..end].to_string(), &rest[end..]))
+}
+
+fn parse_quoted_git_path(rest: &str) -> Option<(String, &str)> {
+    let bytes = rest.as_bytes();
+    let mut decoded = Vec::new();
+    let mut cursor = 1;
+    while let Some(&byte) = bytes.get(cursor) {
+        match byte {
+            b'"' => {
+                let path = String::from_utf8(decoded).ok()?;
+                return Some((path, &rest[cursor + 1..]));
+            }
+            b'\\' => {
+                cursor += 1;
+                match *bytes.get(cursor)? {
+                    b'a' => decoded.push(b'\x07'),
+                    b'b' => decoded.push(b'\x08'),
+                    b't' => decoded.push(b'\t'),
+                    b'n' => decoded.push(b'\n'),
+                    b'v' => decoded.push(b'\x0b'),
+                    b'f' => decoded.push(b'\x0c'),
+                    b'r' => decoded.push(b'\r'),
+                    b'\\' => decoded.push(b'\\'),
+                    b'"' => decoded.push(b'"'),
+                    first @ b'0'..=b'7' => {
+                        let mut value = u16::from(first - b'0');
+                        let mut digits = 1;
+                        while digits < 3
+                            && bytes
+                                .get(cursor + 1)
+                                .is_some_and(|next| (b'0'..=b'7').contains(next))
+                        {
+                            cursor += 1;
+                            value = value * 8 + u16::from(bytes[cursor] - b'0');
+                            digits += 1;
+                        }
+                        decoded.push(u8::try_from(value).ok()?);
+                    }
+                    _ => return None,
+                }
+            }
+            other => decoded.push(other),
+        }
+        cursor += 1;
+    }
+    None
 }
 
 fn normalize_diff_path(path: &str) -> Option<String> {
@@ -172,7 +236,15 @@ fn normalize_diff_path(path: &str) -> Option<String> {
         .or_else(|| path.strip_prefix("b/"))
         .unwrap_or(path);
 
-    Some(path.trim_matches('"').replace('\\', "/"))
+    Some(path.to_string())
+}
+
+fn normalize_single_diff_path(path: &str) -> Option<String> {
+    let (decoded, rest) = parse_git_path(path)?;
+    if !rest.trim().is_empty() {
+        return None;
+    }
+    normalize_diff_path(&decoded)
 }
 
 fn parse_hunk_added_range(line: &str) -> Option<ChangedRange> {

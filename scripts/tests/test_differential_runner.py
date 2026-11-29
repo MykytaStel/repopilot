@@ -147,7 +147,7 @@ class DifferentialRunnerTests(unittest.TestCase):
         self.assertIn(result["resource_status"], {"available", "unavailable"})
         if result["resource_status"] == "available":
             self.assertGreater(result["child_max_rss_kb"], 0)
-            self.assertEqual(result["resource_source"], "posix-time-v1")
+            self.assertIn(result["resource_source"], {"posix-time-v1", "posix-child-rusage-v1"})
         else:
             self.assertTrue(result["resource_reason"])
 

@@ -95,6 +95,15 @@ class SandboxResourceContractTests(unittest.TestCase):
             {"status": "available", "peak_rss_kb": 2048, "source": "posix-time-v1"}
         )
 
+    def test_accepts_per_child_rusage_sample(self) -> None:
+        self._validate(
+            {
+                "status": "available",
+                "peak_rss_kb": 2048,
+                "source": "posix-child-rusage-v1",
+            }
+        )
+
     def test_accepts_legacy_unavailable_sample_without_source(self) -> None:
         self._validate({"status": "unavailable", "reason": "unsupported"})
 

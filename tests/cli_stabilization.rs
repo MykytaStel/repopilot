@@ -71,7 +71,7 @@ fn top_level_help_shows_stable_command_surface() {
         "Choose by intent:",
         "review      inspect the change you are about to merge",
         "scan        audit the whole repository",
-        "mcp         expose local read-only analysis tools",
+        "mcp         expose local analysis tools; selected checks need client approval",
         "COMMON WORKFLOWS:",
         "repopilot review . --detail full",
         "repopilot mcp --root .",

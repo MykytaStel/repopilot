@@ -46,6 +46,12 @@ pub(super) static RUST_REMOVED: RemovedTables = RemovedTables {
                 && callee_text(node, content).is_some_and(|callee: &str| {
                     callee.contains(".unwrap_or") || callee.contains(".map_err")
                 }))
+            || (kind == "try_expression"
+                && node.named_child(0).is_some_and(|value| {
+                    callee_text(value, content).is_none_or(|callee| {
+                        !callee.contains(".map_err") && !callee.contains(".unwrap_or")
+                    })
+                }))
     },
     auth_call_kinds: &["call_expression"],
 };

@@ -63,6 +63,31 @@ fn review_reports_working_tree_findings_on_changed_lines() {
 }
 
 #[test]
+fn review_preserves_unicode_and_space_in_c_quoted_git_paths() {
+    let temp = tempdir().expect("failed to create temp dir");
+    init_repo(temp.path());
+    git(temp.path(), &["config", "core.quotePath", "true"]);
+    let source = temp.path().join("src/café data.py");
+    fs::create_dir_all(source.parent().expect("source parent")).expect("create src");
+    fs::write(&source, "def load():\n    return 1\n").expect("write baseline source");
+    commit_all(temp.path(), "initial");
+
+    fs::write(&source, "def load():\n    return 2\n").expect("modify source");
+    let diff = git_output(temp.path(), &["diff", "--unified=0"]);
+    assert!(
+        diff.contains("\\303\\251 data.py"),
+        "expected a C-quoted Git path:\n{diff}"
+    );
+
+    let json = run_review_json(temp.path(), &["review", ".", "--format", "json"]);
+
+    assert_eq!(json["changed_files"][0]["path"], "src/café data.py");
+    assert_eq!(json["change_proof"]["coverage"]["requested_files"], 1);
+    assert_eq!(json["change_proof"]["coverage"]["analyzed_files"], 1);
+    assert_eq!(json["change_proof"]["coverage"]["unsupported_files"], 0);
+}
+
+#[test]
 fn review_accepts_a_private_intent_contract_and_projects_its_status() {
     let temp = tempdir().expect("failed to create temp dir");
     init_repo(temp.path());

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import sys
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +12,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from differential_resource import (  # noqa: E402
     execute_timed_command,
+    child_resource_command,
     parse_peak_rss_kb,
     resource_command,
     resource_sample_from_file,
@@ -39,6 +42,25 @@ class DifferentialResourceTests(unittest.TestCase):
         if wrapped is None:
             self.skipTest("portable POSIX time sampler is unavailable")
         self.assertEqual(tuple(wrapped[-len(command) :]), command)
+
+    def test_child_rusage_fallback_measures_one_child_process(self) -> None:
+        command = (
+            sys.executable,
+            "-c",
+            "import time; value = bytearray(32 * 1024 * 1024); time.sleep(0.05)",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            sample_path = Path(directory) / "rss.json"
+            wrapped = child_resource_command(command, sample_path)
+            if wrapped is None:
+                self.skipTest("per-child rusage is unavailable on this platform")
+            process = subprocess.run(wrapped, capture_output=True, check=False, timeout=5)
+            self.assertEqual(process.returncode, 0, process.stderr.decode(errors="replace"))
+            sample = resource_sample_from_file(sample_path)
+
+        self.assertEqual(sample["status"], "available")
+        self.assertEqual(sample["source"], "posix-child-rusage-v1")
+        self.assertGreater(sample["peak_rss_kb"], 32_000)
 
     def test_timeout_keeps_resource_measurement_unavailable(self) -> None:
         result = execute_timed_command(

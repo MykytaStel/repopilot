@@ -382,7 +382,7 @@ fn update_file_status(line: &str, file: &mut ChangedFile) -> bool {
 
 fn update_file_path(line: &str, file: &mut ChangedFile) -> bool {
     if let Some(path) = line.strip_prefix("+++ ") {
-        if let Some(path) = normalize_diff_path(path)
+        if let Some(path) = normalize_single_diff_path(path)
             && file.status != ChangeStatus::Deleted
         {
             file.path = PathBuf::from(path);
@@ -390,7 +390,7 @@ fn update_file_path(line: &str, file: &mut ChangedFile) -> bool {
         return true;
     }
     if let Some(path) = line.strip_prefix("--- ") {
-        if let Some(path) = normalize_diff_path(path)
+        if let Some(path) = normalize_single_diff_path(path)
             && file.status == ChangeStatus::Deleted
         {
             file.path = PathBuf::from(path);

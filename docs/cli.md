@@ -136,8 +136,12 @@ including scans started with the equivalent `--include-maintainability` flag.
 |------|---------|
 | `0` | Success (no gate breach) |
 | `1` | The finding gate (`--fail-on` / `--fail-on-priority`) was breached |
-| `2` | Invalid CLI/config/user input |
-| `3` | Runtime or environment failure |
+| `2` | Invalid command-line arguments or values rejected during CLI parsing |
+| `3` | Command execution failure, including malformed configuration, invalid Git references, or runtime/environment errors |
+
+Configuration and Git-reference errors are detected while a command is running,
+so they use exit code `3`; invalid flags and CLI values rejected by argument
+parsing use exit code `2`.
 
 ### Examples
 

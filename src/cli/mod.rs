@@ -28,7 +28,7 @@ scan        audit the whole repository\n  \
 snapshot    mark the state before an agent or manual change\n  \
 baseline    adopt existing repository debt without hiding new findings\n  \
 ai context  prepare bounded evidence and a remediation plan for an assistant\n  \
-mcp         expose local read-only analysis tools to an MCP client",
+  mcp         expose local analysis tools; selected checks need client approval",
     after_help = "COMMON WORKFLOWS:\n  \
 repopilot review .                          # review working-tree changes\n  \
 repopilot review . --base origin/main       # review a branch before merge\n  \
@@ -39,7 +39,7 @@ repopilot scan .                            # run a repository-wide audit\n  \
 repopilot baseline create .                 # accept current findings as debt\n  \
 repopilot scan . --baseline .repopilot/baseline.json --fail-on new-high\n  \
 repopilot ai context . --focus security     # generate AI-ready context\n  \
-repopilot mcp --root .                      # expose read-only tools to an agent"
+repopilot mcp --root .                      # selected verification needs client approval"
 )]
 pub struct Cli {
     #[command(subcommand)]

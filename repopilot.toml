@@ -128,6 +128,53 @@ paths = [
   "repopilot.toml",
 ]
 
+[[verification.checks]]
+id = "npm-tests"
+role = "test"
+program = "npm"
+args = ["test"]
+timeout_seconds = 600
+paths = ["package.json", "tests/npm_wrapper.test.js"]
+
+[[verification.checks]]
+id = "npm-package"
+role = "build"
+program = "npm"
+args = ["pack", "--dry-run"]
+timeout_seconds = 600
+paths = ["package.json", "bin/**"]
+
+[[verification.checks]]
+id = "workflow-lint"
+role = "test"
+program = "actionlint"
+args = []
+timeout_seconds = 300
+paths = [".github/workflows/**"]
+
+[[verification.checks]]
+id = "release-contract"
+role = "test"
+program = "python3"
+args = ["scripts/release-contract.py", "check"]
+timeout_seconds = 600
+paths = [
+  ".github/workflows/**",
+  "action.yml",
+  "package.json",
+  "Cargo.toml",
+  "Cargo.lock",
+  "CHANGELOG.md",
+]
+
+[[verification.checks]]
+id = "script-tests"
+role = "test"
+program = "python3"
+args = ["-m", "unittest", "discover", "-s", "scripts/tests", "-p", "test_*.py"]
+timeout_seconds = 600
+paths = ["scripts/**"]
+
 [output]
 default_format = "console"
 
