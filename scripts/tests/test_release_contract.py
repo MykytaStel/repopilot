@@ -194,6 +194,53 @@ class ReleaseContractTests(unittest.TestCase):
                 with self.assertRaises(release_contract.ContractError):
                     release_contract.version_from_tag(invalid)
 
+    def test_agent_manifest_versions_must_match_release(self) -> None:
+        version = "0.17.0"
+        cargo_lock = f'[[package]]\nname = "repopilot"\nversion = "{version}"\n'
+        self.write("Cargo.lock", cargo_lock)
+        package = {
+            "version": version,
+            "optionalDependencies": {"@repopilot/test": version},
+        }
+        self.write(
+            "package.json",
+            json.dumps(package),
+        )
+        self.write("gemini-extension.json", json.dumps({"version": version}))
+        self.write(
+            "integrations/claude-code/repopilot/.codex-plugin/plugin.json",
+            json.dumps({"version": version}),
+        )
+        self.write(
+            "integrations/claude-code/repopilot/.claude-plugin/plugin.json",
+            json.dumps({"version": version}),
+        )
+        self.write(
+            "action.yml",
+            f"inputs:\n  version:\n    default: {version}\n",
+        )
+        self.write(
+            ".github/workflows/repopilot-pr-review.yml",
+            "inputs:\n  version:\n    default: 0.17.0\n"
+            "jobs:\n  review:\n    steps:\n"
+            "      - uses: MykytaStel/repopilot@v0.17.0\n",
+        )
+        server = {
+            "version": version,
+            "packages": [{"registryType": "npm", "version": version}],
+        }
+        self.write("server.json", json.dumps(server))
+
+        release_contract.check_versions(version)
+        self.write(
+            "integrations/claude-code/repopilot/.codex-plugin/plugin.json",
+            json.dumps({"version": "0.17.1"}),
+        )
+        with self.assertRaisesRegex(
+            release_contract.ContractError, "Codex plugin manifest=0.17.1"
+        ):
+            release_contract.check_versions(version)
+
     def test_action_pin_check_rejects_mutable_refs(self) -> None:
         self.write("action.yml", "runs:\n  using: composite\n  steps: []\n")
         self.write(

@@ -34,15 +34,15 @@ signal kinds detected, zero alerts in 15 safe controls), including the
 runtime/RSS budget, and the pinned 11-repository regression zoo. These are
 development and regression results, not independent production precision or
 recall estimates. See the [evidence ledger](docs/engineering/v0.29-evidence-ledger.md)
-and [0.29 RC notes](docs/releases/v0.29.0-rc.1.md).
+and [0.29 RC notes](docs/releases/v0.29.0-rc.2.md).
 
 The RC is prepared for testing; the stable installation commands below remain
 unchanged. Once the prerelease is published, opt in explicitly:
 
 ```bash
-cargo install repopilot --version 0.29.0-rc.1 --force
+cargo install repopilot --version 0.29.0-rc.2 --force
 # or
-npm install -g repopilot@0.29.0-rc.1
+npm install -g repopilot@0.29.0-rc.2
 repopilot --version
 ```
 
@@ -204,7 +204,7 @@ name: `mcp-name: io.github.MykytaStel/repopilot`.
 - [Language support](docs/language-support.md) ·
   [Rules reference](docs/rules-reference.md) · [Roadmap](docs/roadmap.md)
 - [Latest stable release notes](docs/releases/v0.28.0.md) ·
-  [0.29 RC notes](docs/releases/v0.29.0-rc.1.md) ·
+  [0.29 RC notes](docs/releases/v0.29.0-rc.2.md) ·
   [Release evidence](docs/engineering/v0.29-evidence-ledger.md) ·
   [Maintainer documentation](docs/engineering/README.md)
 

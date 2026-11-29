@@ -9,7 +9,7 @@ quality gates that guide each release.
 The 0.29 release candidate focuses on revision and cache correctness,
 verification evidence, MCP analysis lifecycle and matched regression
 measurement. See the [0.29 roadmap](roadmap/v0.29.md),
-[RC notes](releases/v0.29.0-rc.1.md) and
+[RC notes](releases/v0.29.0-rc.2.md) and
 [evidence ledger](engineering/v0.29-evidence-ledger.md).
 The [0.30 semantic roadmap](roadmap/v0.30.md) remains experimental; its
 module-surface pilot does not change default review behavior.
