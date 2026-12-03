@@ -63,7 +63,7 @@ class PublicationRuntimeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 73)
 
     def test_v029_rc_tags_accept_their_publisher_runtime(self):
-        for tag in ("v0.29.0-rc.1", "v0.29.0-rc.2"):
+        for tag in ("v0.29.0-rc.1", "v0.29.0-rc.2", "v0.29.0"):
             with self.subTest(tag=tag):
                 result, called = self.run_verifier("v24.21.0", tag=tag)
                 self.assertTrue(called)

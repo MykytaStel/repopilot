@@ -223,8 +223,9 @@ The same script also runs an integrity workload
 10 TypeScript test files (40 tests each, with a shared helper) and the 10
 sources they cover, where every test file skips one test, renames one, and
 drops an assertion from a third. After one warm-up it measures seven runs and
-enforces a median under 1,000 ms (RP24-023) and an integrity analysis time
-(`review_timings.integrity_us`) of at most 10% of that median (v0.24 Phase C).
+enforces a median under 1,000 ms (RP24-023) and an absolute integrity analysis
+budget (`review_timings.integrity_us`) of at most 50 ms (replacing the earlier
+10% share gate, which flaked once Linux CI wall medians dropped below 100 ms).
 The first version passed locally (5.4–5.6% on `darwin-arm64`) but failed on the
 Linux CI runner, where the review is faster: 36 ms of a 172 ms median (21%).
 After the first fix, CI measured 9.4–11.8%, still too close to the limit.

@@ -10,6 +10,7 @@ const workload = {
   testsPerFile: 40,
   iterations: 7,
   budgetMs: 1_000,
+  maxIntegrityMs: 50,
   maxIntegrityShare: 0.1,
 };
 
@@ -122,6 +123,7 @@ function createIntegrityBenchmark({ binary, runAt }) {
         integrity_median_ms: Number(integrityMedian.toFixed(3)),
         integrity_share: Number((integrityMedian / wallMedian).toFixed(4)),
         required_max_median_ms: workload.budgetMs,
+        required_max_integrity_ms: workload.maxIntegrityMs,
         required_max_integrity_share: workload.maxIntegrityShare,
       };
     },

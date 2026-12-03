@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-11-30
+
 ### Added
 
 - A matched ChangeProof benchmark gate compares baseline and candidate binary

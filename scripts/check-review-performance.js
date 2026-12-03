@@ -165,9 +165,9 @@ try {
       `20-file integrity review exceeded ${integrityReport.required_max_median_ms} ms (${integrityReport.wall_median_ms} ms median)`,
     );
   }
-  if (integrityReport.integrity_share > integrityReport.required_max_integrity_share) {
+  if (integrityReport.integrity_median_ms > integrityReport.required_max_integrity_ms) {
     throw new Error(
-      `integrity analysis took ${(integrityReport.integrity_share * 100).toFixed(1)}% of the review median (budget 10%)`,
+      `integrity analysis took ${integrityReport.integrity_median_ms} ms (budget ${integrityReport.required_max_integrity_ms} ms)`,
     );
   }
 } finally {
