@@ -39,7 +39,7 @@ release operations. Product workflows are in the
 - [v0.24 release contract](../roadmap/v0.24.md)
 - [v0.24 review setup path specification](v0.24-phase-b-review-setup-path-spec.md)
 
-## Release candidate scope — v0.29.0-rc.1
+## Current release — v0.29.0
 
 - [v0.29 roadmap](../roadmap/v0.29.md)
 - [v0.29 evidence ledger](v0.29-evidence-ledger.md)

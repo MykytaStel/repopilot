@@ -280,6 +280,13 @@ def check_versions(version: str) -> None:
     versions = {
         "Cargo.lock": cargo_lock_version(),
         "package.json": package["version"],
+        "Gemini extension manifest": json_file("gemini-extension.json")["version"],
+        "Codex plugin manifest": json_file(
+            "integrations/claude-code/repopilot/.codex-plugin/plugin.json"
+        )["version"],
+        "Claude Code plugin manifest": json_file(
+            "integrations/claude-code/repopilot/.claude-plugin/plugin.json"
+        )["version"],
         "action.yml version input": yaml_default_version("action.yml", "version"),
         "reusable workflow version input": yaml_default_version(
             ".github/workflows/repopilot-pr-review.yml", "version"

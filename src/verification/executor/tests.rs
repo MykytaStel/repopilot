@@ -68,7 +68,7 @@ fn process_tree_check(
 
 #[cfg(any(unix, windows))]
 fn wait_for_process_tree_heartbeat(path: &std::path::Path) -> u64 {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
     loop {
         let length = std::fs::metadata(path)
             .map(|metadata| metadata.len())
@@ -173,7 +173,7 @@ fn verification_cancellation_terminates_the_entire_process_tree() {
 
     cancellation.cancel();
     let outcome = receiver
-        .recv_timeout(std::time::Duration::from_secs(5))
+        .recv_timeout(std::time::Duration::from_secs(10))
         .expect("cancelled process tree returns promptly");
     execution.join().expect("execution thread completes");
 

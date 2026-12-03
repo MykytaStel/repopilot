@@ -9,7 +9,7 @@ import sys
 # v0.24.0-rc.1: 37030080572; v0.24.0: 37064025026; v0.24.1: 37114008638;
 # v0.24.2: 37281106606; v0.24.3: 37336114749; v0.25.0: 38056729451;
 # v0.26.0: 41544140345; v0.27.0 uses the release workflow's pinned Node runtime.
-# v0.29.0-rc.1 uses the release workflow's pinned publisher runtime.
+# v0.29.0 release candidates use the release workflow's pinned publisher runtime.
 RUNTIMES = {
     "v0.22.0": {"node": "24.19.0", "npm": "11.17.0"},
     "v0.23.0": {"node": "24.21.0", "npm": "11.19.0"},
@@ -25,6 +25,8 @@ RUNTIMES = {
     "v0.28.0-rc.1": {"node": "24.21.0", "npm": "11.19.0"},
     "v0.28.0": {"node": "24.21.0", "npm": "11.19.0"},
     "v0.29.0-rc.1": {"node": "24.21.0", "npm": "11.19.0"},
+    "v0.29.0-rc.2": {"node": "24.21.0", "npm": "11.19.0"},
+    "v0.29.0": {"node": "24.21.0", "npm": "11.19.0"},
 }
 
 

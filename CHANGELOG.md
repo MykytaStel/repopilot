@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-11-30
+
 ### Added
 
 - A matched ChangeProof benchmark gate compares baseline and candidate binary
@@ -51,8 +53,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Keep review's outside-Git guidance stable when Git emits localized errors.
 - Count Rust `?` Result propagation as error handling so removing `?` is
   surfaced as a behavioral review signal.
-- Record the pinned publisher Node/npm runtime for the `v0.29.0-rc.1`
-  publication verifier.
+- Record the pinned publisher Node/npm runtime for v0.29 prerelease
+  verification.
 - Changed scans refresh graph state for reverted edits, new or removed
   untracked targets, edits outside the review scope, staged renames and
   resolver-sensitive manifest changes.
@@ -72,12 +74,16 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Validation
 
-- The pre-RC candidate passed the 30-case paired ChangeProof release screening
-  and all 11 pinned real-repository zoo scans. The controlled corpus observed
-  15/15 expected positive kinds, zero alerts in 15 safe controls, and identical
-  canonical proof projections across the measured versions. Independent
-  held-out accuracy, first-use MCP validation and final artifact checks remain
-  open; see the v0.29 evidence ledger.
+- On 2026-11-29, the exact-source collection for main commit
+  bd9bc5d4916048573a5276ba09c5625c579a2d2e passed the paired 30-case
+  ChangeProof gate against baseline
+  5b5f0dc676163babb8765ce01270e5bc8cc6bd39. All 30 canonical projections
+  matched; the expected 15/15 positive kinds were detected, 0/15 safe controls
+  alerted, and no false-certainty or nondeterministic cases occurred. Cold and
+  warm aggregate median time changed by -2.28% and -11.05%; maximum sampled
+  RSS changed by +1.30% and +0.13%. This is controlled screening, not
+  independent production accuracy evidence; provenance and unavailable
+  dimensions are in the v0.29 evidence ledger.
 
 ## [0.28.0] - 2026-11-24
 
