@@ -26,6 +26,7 @@ fn definitely_sensitive_signal_plan_counts_as_decision_input() {
             path: PathBuf::from("src/auth.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }],
         blast_radius: Vec::new(),

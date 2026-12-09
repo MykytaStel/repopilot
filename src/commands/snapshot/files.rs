@@ -90,10 +90,7 @@ pub(super) fn read_session_records(repo_root: &Path) -> Result<Vec<Snapshot>, Sn
             source,
         })?;
         let path = entry.path();
-        if !path
-            .extension()
-            .is_some_and(|extension| extension == "json")
-        {
+        if path.extension().is_none_or(|extension| extension != "json") {
             continue;
         }
         snapshots.push(read_snapshot_file(&path).map_err(|error| {

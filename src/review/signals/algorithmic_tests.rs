@@ -16,6 +16,7 @@ fn changed(path: &str) -> ChangedFile {
             start: 1,
             end: 100_000,
         }],
+        previous_path: None,
         hunks: Vec::new(),
     }
 }

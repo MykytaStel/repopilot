@@ -477,6 +477,7 @@ fn report_with_ownership(ownership: OwnershipSummary) -> ReviewReport {
             path: PathBuf::from("src/lib.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }],
         blast_radius: Vec::new(),

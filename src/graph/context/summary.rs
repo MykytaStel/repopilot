@@ -151,7 +151,7 @@ fn changed_blast_radius(
     )
 }
 
-fn risky_clusters(findings: &[Finding]) -> (Vec<ContextRiskCluster>, bool) {
+pub(super) fn risky_clusters(findings: &[Finding]) -> (Vec<ContextRiskCluster>, bool) {
     let mut clusters: BTreeMap<(String, String), ContextRiskCluster> = BTreeMap::new();
     for finding in findings {
         let scope = finding

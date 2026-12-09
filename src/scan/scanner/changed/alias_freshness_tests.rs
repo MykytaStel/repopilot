@@ -39,6 +39,7 @@ fn scan(root: &Path) -> ScanSummary {
             path: "tsconfig.json".into(),
             status: ChangeStatus::Modified,
             ranges: vec![],
+            previous_path: None,
             hunks: vec![],
         }],
         Some("HEAD"),

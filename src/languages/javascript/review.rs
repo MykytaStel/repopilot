@@ -210,6 +210,7 @@ app.get("/report", async (c) => {
                 start: 1,
                 end: 100_000,
             }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let source = ReviewSource::new(code.to_string(), Some("TypeScript".to_string()));

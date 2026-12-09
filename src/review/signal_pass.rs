@@ -271,6 +271,7 @@ mod tests {
             path: PathBuf::from("src/api.ts"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }];
         let mut graph = CouplingGraph::default();
@@ -372,6 +373,7 @@ mod tests {
             path: PathBuf::from("src/test-helpers.ts"),
             status: ChangeStatus::Modified,
             ranges: vec![ChangedRange { start: 2, end: 2 }],
+            previous_path: None,
             hunks: Vec::new(),
         }];
         let (_, signals) = detect_review_signals(
@@ -429,6 +431,7 @@ mod tests {
                 path: PathBuf::from("src/mcp.ts"),
                 status: ChangeStatus::Modified,
                 ranges: Vec::new(),
+                previous_path: None,
                 hunks: vec![DiffHunk {
                     header: None,
                     new_range: None,
@@ -441,6 +444,7 @@ mod tests {
                 path: PathBuf::from("src/transport/publish.ts"),
                 status: ChangeStatus::Added,
                 ranges: vec![ChangedRange { start: 1, end: 7 }],
+                previous_path: None,
                 hunks: vec![DiffHunk {
                     header: None,
                     new_range: Some(ChangedRange { start: 1, end: 7 }),

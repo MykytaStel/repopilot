@@ -60,6 +60,7 @@ pub(super) fn detect_unchanged_sink(
             start: new.sink_line,
             end: new.sink_line,
         }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let previous = detect_taint(&probe, Some(pre));
@@ -187,6 +188,7 @@ mod tests {
                 start: line,
                 end: line,
             }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let pre = ReviewSource::new(before.to_string(), Some("TypeScript".to_string()));

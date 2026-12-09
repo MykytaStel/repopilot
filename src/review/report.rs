@@ -9,6 +9,7 @@ use crate::baseline::{
 };
 use crate::config::model::RepoPilotConfig;
 use crate::findings::types::{Evidence, Finding, FindingCategory};
+use crate::review::diff::review_target::pin_review_target;
 use crate::review::diff::{ChangedFile, OwnedDiffTarget, load_changed_files, resolve_git_root};
 use crate::review::feedback::apply_review_feedback;
 use crate::review::model::{ReviewFindingStatus, ReviewReport, ReviewTimings};
@@ -53,6 +54,7 @@ fn load_review_input_with_target(
     target: OwnedDiffTarget,
 ) -> Result<ReviewInput, crate::review::diff::GitDiffError> {
     let repo_root = resolve_git_root(scan_path)?;
+    let target = pin_review_target(&repo_root, target)?;
     let pathspec = pathspec_for_scan_path(scan_path, &repo_root);
     let changed_files = load_changed_files(&repo_root, target.as_borrowed(), pathspec.as_deref())?;
     Ok(ReviewInput {

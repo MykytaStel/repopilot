@@ -221,6 +221,7 @@ mod tests {
             path: PathBuf::from(path),
             status: ChangeStatus::Modified,
             ranges: vec![ChangedRange { start: 4, end: 4 }],
+            previous_path: None,
             hunks: vec![DiffHunk {
                 header: None,
                 new_range: Some(ChangedRange { start: 4, end: 4 }),

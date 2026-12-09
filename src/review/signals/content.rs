@@ -139,13 +139,8 @@ pub fn pre_change_source(
         return None;
     }
 
-    let reference = match target {
-        DiffTarget::WorkingTree => "HEAD",
-        DiffTarget::Refs { base, .. } | DiffTarget::SinceRef { base } => base,
-    };
-    let content = git_show(repo_root, reference, &file.path_string())?;
-
-    Some(source_from(content, &file.path))
+    let path = file.previous_path.as_deref().unwrap_or(&file.path);
+    pre_change_source_at_path(repo_root, path, target)
 }
 
 #[cfg(test)]
@@ -188,6 +183,7 @@ mod tests {
             path: PathBuf::from(path),
             status,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }
     }

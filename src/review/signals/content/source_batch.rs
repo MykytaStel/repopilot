@@ -32,7 +32,9 @@ pub(crate) fn batched_pre_change_sources(
         .iter()
         .map(|file| !matches!(file.status, ChangeStatus::Added | ChangeStatus::Untracked))
         .collect::<Vec<_>>();
-    read_batched_sources(repo_root, reference, changed_files, &required)
+    read_batched_sources(repo_root, reference, changed_files, &required, |file| {
+        file.previous_path.as_deref().unwrap_or(&file.path)
+    })
 }
 
 pub(in crate::review) fn post_change_sources(
@@ -49,7 +51,7 @@ pub(in crate::review) fn post_change_sources(
                 .zip(required)
                 .map(|(file, required)| *required && file.status != ChangeStatus::Deleted)
                 .collect::<Vec<_>>();
-            read_batched_sources(repo_root, head, changed_files, &needed)
+            read_batched_sources(repo_root, head, changed_files, &needed, |file| &file.path)
         }
         DiffTarget::WorkingTree | DiffTarget::SinceRef { .. } => changed_files
             .iter()
@@ -68,13 +70,14 @@ fn read_batched_sources(
     reference: &str,
     changed_files: &[ChangedFile],
     required: &[bool],
+    source_path: fn(&ChangedFile) -> &Path,
 ) -> Vec<Option<ReviewSource>> {
     debug_assert_eq!(changed_files.len(), required.len());
     let paths = changed_files
         .iter()
         .zip(required)
         .filter(|(_, required)| **required)
-        .map(|(file, _)| file.path_string())
+        .map(|(file, _)| source_path(file).to_string_lossy().into_owned())
         .collect::<Vec<_>>();
     let mut batched = git_show_many(repo_root, reference, &paths).map(Vec::into_iter);
 
@@ -85,12 +88,14 @@ fn read_batched_sources(
             if !required {
                 return None;
             }
-            let path = file.path_string();
+            let path = source_path(file);
             let content = match batched.as_mut().and_then(Iterator::next) {
                 Some(BatchedContent::Loaded(content)) => content,
-                Some(BatchedContent::Fallback) | None => git_show(repo_root, reference, &path),
+                Some(BatchedContent::Fallback) | None => {
+                    git_show(repo_root, reference, &path.to_string_lossy())
+                }
             }?;
-            Some(source_from(content, &file.path))
+            Some(source_from(content, path))
         })
         .collect()
 }
@@ -133,6 +138,7 @@ mod tests {
             path: PathBuf::from(path),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         };
         let loaded = pre_change_sources(
@@ -176,6 +182,7 @@ mod tests {
             path: PathBuf::from("module.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         };
         let loaded = post_change_sources(

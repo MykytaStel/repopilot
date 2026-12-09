@@ -36,6 +36,7 @@ fn review_html_renders_proof_card_change_map_and_escaped_scope() {
             path: PathBuf::from("src/<auth>.rs"),
             status: ChangeStatus::Modified,
             ranges: vec![ChangedRange { start: 4, end: 6 }],
+            previous_path: None,
             hunks: vec![DiffHunk {
                 header: Some("auth policy".to_string()),
                 new_range: Some(ChangedRange { start: 4, end: 4 }),
@@ -160,6 +161,7 @@ fn review_html_renders_verification_outcomes_and_revision_state() {
             path: PathBuf::from("src/lib.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }],
         blast_radius: Vec::new(),

@@ -80,6 +80,7 @@ fn large_diff(count: usize) -> Vec<ChangedFile> {
             path: PathBuf::from(format!("src/f{index}.rs")),
             status: ChangeStatus::Modified,
             ranges: vec![ChangedRange { start: 1, end: 40 }],
+            previous_path: None,
             hunks: Vec::new(),
         })
         .collect()
