@@ -9,10 +9,11 @@ local and offline and needs no API key; installation uses your package channel.
 
 1. Install the CLI separately from the agent plugin:
    `npm install -g repopilot` or `cargo install repopilot --locked`.
-2. Run `command -v repopilot` and `repopilot --version` in the terminal that
-   launches your agent. Session integrity review requires **0.24 or newer**.
-   The current stable release is 0.29.0. If an older executable resolves,
-   update that installation and check its version before starting a session.
+2. Run `command -v repopilot` and `repopilot snapshot --help` in the terminal
+   that launches your agent. Hooks need `snapshot --transition` and
+   `review --session-id`; integrity review signals need RepoPilot **0.24 or
+   newer**. The current stable release is 0.29.0, which predates the session
+   transition flags; use a build that exposes them.
 3. Install the plugin or extension for your agent below. Review any hook trust
    prompt, then start a new session in a Git repository.
 4. Make one small change. Ask the agent to run
@@ -36,13 +37,10 @@ Healthy hooks stay quiet unless they find a sensitive change. A missing or old
 CLI, failed snapshot, missing snapshot, or failed review produces a diagnostic
 on the hook's stderr, where your agent's hook logs record it. These nonblocking
 diagnostics may not appear in the visible conversation. An unavailable review
-lets the agent continue and is not a clean-review result. An unavailable new
-session start invalidates the previous session's snapshot metadata when the
-state directory and metadata are writable. If permissions prevent invalidation,
-the hooks report it and refuse review while the directory or metadata is
-unwritable. Restore
-write permission and start a new session before reviewing; repairing permission
-alone does not establish a baseline for the failed session.
+lets the agent continue and is not a clean-review result. An unavailable session
+start leaves other session records intact. The diagnostic includes a recovery
+action when a record is missing, corrupt, or belongs to a different worktree.
+Follow that action before treating a review as available.
 
 Use `repopilot review --since-snapshot --detail full` for the full human-readable
 report. `REVIEW` means attention is needed; read its reasons and coverage.
@@ -50,23 +48,59 @@ report. `REVIEW` means attention is needed; read its reasons and coverage.
 quiet hook. The stop guard sends at most one follow-up; after that the agent may
 finish, so inspect its explanation and the report before merging.
 
-One working tree has one `.repopilot/snapshot.json`. Run one agent session at a
-time in that tree, and do not replace its snapshot mid-session. Parallel agents
-need separate Git worktrees so their baselines do not overwrite each other.
+Each client session has an atomic record under
+`.repopilot/sessions/<session-key>.json`; `.repopilot/snapshot.json` remains a
+compatibility pointer for CLI calls without a session ID. Baseline refs are
+scoped by Git worktree and session, so sessions in separate worktrees stay
+independent. Sessions sharing one worktree have separate records and review
+boundaries, but their later edits enter the same Git diff. Git cannot identify
+which session authored an individual edit; the record marks that scope as
+shared. When a new session starts while another is active, or the worktree is
+already dirty, RepoPilot marks every active record in that worktree as shared.
 
 ## The core loop
 
 ```bash
-repopilot snapshot            # before the agent starts
+repopilot snapshot --client cli --session-id s-123
 # ... agent session ...
-repopilot review --since-snapshot
+repopilot snapshot --transition resume --client cli --session-id s-123
+repopilot review --since-snapshot --session-id s-123
+repopilot snapshot --transition finish --client cli --session-id s-123
 ```
 
-`snapshot` records the current HEAD to `.repopilot/snapshot.json`; when the
-tree is already dirty, it also pins a baseline commit of those uncommitted
-files as `refs/repopilot/snapshot`. `review --since-snapshot` then covers
-everything the agent did — commits it made and edits it left uncommitted —
-and leaves out work that predates the session.
+`start` records the current HEAD and, for a dirty worktree, pins its exact
+pre-session state. Repeating `start` with the same client and session ID keeps
+the original boundary. `resume` preserves it and checks that HEAD still follows
+the recorded revision. `finish` marks completion and can atomically store a
+JSON review result; hooks retain only a relative `result_ref` in session
+metadata. Pre-start edits stay outside the review.
+
+### Session record fields
+
+The additive JSON contract is `schema_version: 2` with
+`session.version: 1`. Schema 1 snapshot files remain readable for
+`review --since-snapshot`. Consumers such as H04 and H08 can use:
+
+| Field | Meaning |
+|---|---|
+| `session.client`, `session.session_id` | Hook/client and stable session identity |
+| `session.worktree.id/root/git_dir` | Exact Git worktree identity |
+| `session.review_boundary.kind` | `since_session_start` |
+| `session.review_boundary.base_revision` | HEAD observed at start |
+| `session.review_boundary.baseline_revision/ref` | Pinned clean or dirty comparison base |
+| `session.review_boundary.shared_scope` | Another session or dirty worktree shares the Git scope |
+| `session.review_boundary.attribution_limit` | Git's per-edit authorship limitation |
+| `session.baseline_state` | `clean_worktree` or `shared_dirty_worktree` |
+| `session.status/completed_at` | `active` or `completed`, with completion time |
+| `session.result_ref` | Relative path to the stored JSON review, or a replay command for manual finish |
+
+Resume/finish require the recorded client and session ID. Recovery errors use
+these stable actions: `start_new_session` for a missing or diverged baseline,
+`repair_session_record` for damaged state,
+`restore_recorded_worktree_or_start_new_session` for a checkout mismatch, and
+`resume_recorded_client_and_session_id` for an identity mismatch. Atomic
+same-directory replacement leaves the old record readable if a write is
+interrupted; an unfinished new record is resumed or started again explicitly.
 
 To turn the review into a hard gate, add the review-signal gate. The exit
 code is 1 when definitely-sensitive signals are present:

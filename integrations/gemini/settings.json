@@ -6,7 +6,7 @@
           {
             "name": "repopilot-snapshot",
             "type": "command",
-            "command": "sh .gemini/hooks/repopilot-snapshot.sh",
+            "command": "sh .gemini/hooks/repopilot-snapshot.sh gemini-cli",
             "timeout": 60000,
             "description": "Mark the repository state before the agent changes anything."
           }
@@ -19,7 +19,7 @@
           {
             "name": "repopilot-guard",
             "type": "command",
-            "command": "sh .gemini/hooks/repopilot-guard.sh",
+            "command": "sh .gemini/hooks/repopilot-guard.sh gemini-cli",
             "timeout": 180000,
             "description": "Review the session; ask the agent once to restore any check it weakened."
           }

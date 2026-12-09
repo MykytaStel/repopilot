@@ -23,10 +23,17 @@ fn snapshot_writes_default_marker_with_current_head() {
     let snapshot: Value =
         serde_json::from_str(&fs::read_to_string(snapshot_path).expect("failed to read snapshot"))
             .expect("snapshot should be valid JSON");
-    assert_eq!(snapshot["schema_version"], 1);
+    assert_eq!(snapshot["schema_version"], 2);
     assert_eq!(snapshot["head"], head.trim());
     assert_eq!(snapshot["dirty"], false);
     assert!(snapshot["created_at"].as_str().is_some());
+    assert_eq!(snapshot["session"]["version"], 1);
+    assert_eq!(snapshot["session"]["client"], "cli");
+    assert_eq!(snapshot["session"]["status"], "active");
+    assert_eq!(
+        snapshot["session"]["review_boundary"]["kind"],
+        "since_session_start"
+    );
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("RepoPilot Snapshot"));
@@ -184,8 +191,11 @@ fn dirty_snapshot_pins_a_baseline_without_touching_the_index() {
     let baseline = snapshot["baseline"]
         .as_str()
         .expect("dirty snapshot records a baseline");
+    let baseline_ref = snapshot["session"]["review_boundary"]["baseline_ref"]
+        .as_str()
+        .expect("session stores its scoped baseline ref");
     assert_eq!(
-        git_output(temp.path(), &["rev-parse", "refs/repopilot/snapshot"]).trim(),
+        git_output(temp.path(), &["rev-parse", baseline_ref]).trim(),
         baseline
     );
     assert_eq!(

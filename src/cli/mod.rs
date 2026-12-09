@@ -33,8 +33,8 @@ ai context  prepare bounded evidence and a remediation plan for an assistant\n  
 repopilot review .                          # review working-tree changes\n  \
 repopilot review . --base origin/main       # review a branch before merge\n  \
 repopilot review . --detail full            # show evidence and verification\n  \
-repopilot snapshot                          # mark state before an agent change\n  \
-repopilot review . --since-snapshot         # review the complete agent change\n  \
+repopilot snapshot                          # begin a versioned session\n  \
+repopilot review . --since-snapshot         # review the latest session\n  \
 repopilot scan .                            # run a repository-wide audit\n  \
 repopilot baseline create .                 # accept current findings as debt\n  \
 repopilot scan . --baseline .repopilot/baseline.json --fail-on new-high\n  \

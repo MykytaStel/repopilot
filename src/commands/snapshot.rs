@@ -1,22 +1,26 @@
 use crate::cli::SnapshotOptions;
-use repopilot::review::diff::resolve_git_root;
+use repopilot::review::diff::GitDiffError;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::fmt;
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
+use std::path::PathBuf;
 
 mod baseline;
+pub mod contract;
+mod files;
+mod git;
+mod session;
+mod storage;
+mod summary;
+mod validation;
 
-/// Current on-disk schema for `.repopilot/snapshot.json`.
-const SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+use contract::{RecoveryAction, SessionContract};
 
-/// A "before the change starts" marker: the repository `HEAD` at the moment
-/// `repopilot snapshot` ran, whether the working tree was already dirty, and,
-/// when it was, a baseline commit holding that exact working tree.
-/// `repopilot review --since-snapshot` diffs the baseline (or `head`) against
-/// the current working tree, so edits that predate the snapshot stay out.
+pub(super) const SNAPSHOT_SCHEMA_VERSION: u32 = 2;
+
+/// Versioned session state plus the legacy snapshot boundary used by review.
+/// Schema 1 snapshots remain readable and have `session: None`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Snapshot {
     pub schema_version: u32,
@@ -24,18 +28,19 @@ pub struct Snapshot {
     pub head: String,
     /// Whether the working tree already had uncommitted edits at snapshot time.
     pub dirty: bool,
-    /// Commit holding the exact working tree at snapshot time (tracked edits
-    /// and untracked, non-ignored files), recorded when `dirty`. Snapshots
-    /// written before 0.24 lack it and review from `head`.
+    /// Commit holding the exact dirty working tree at snapshot time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub baseline: Option<String>,
-    /// RFC 3339 timestamp of when the snapshot was taken.
+    /// RFC 3339 timestamp when the snapshot was taken.
     pub created_at: String,
+    /// Additive lifecycle metadata. Old snapshots deserialize with no session.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<SessionContract>,
 }
 
 #[derive(Debug)]
 pub enum SnapshotError {
-    Git(repopilot::review::diff::GitDiffError),
+    Git(GitDiffError),
     NoCommits,
     Io {
         path: PathBuf,
@@ -63,48 +68,55 @@ pub enum SnapshotError {
         command: String,
         stderr: String,
     },
+    RecoveryRequired {
+        action: RecoveryAction,
+        details: String,
+    },
 }
 
 impl fmt::Display for SnapshotError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            SnapshotError::Git(error) => write!(formatter, "{error}"),
-            SnapshotError::NoCommits => write!(
+            Self::Git(error) => write!(formatter, "{error}"),
+            Self::NoCommits => write!(
                 formatter,
                 "the repository has no commits yet; commit at least once before taking a snapshot"
             ),
-            SnapshotError::Io { path, source } => {
+            Self::Io { path, source } => {
                 write!(formatter, "failed to access {}: {source}", path.display())
             }
-            SnapshotError::UnsafePath { path, reason } => {
-                write!(
-                    formatter,
-                    "refusing unsafe snapshot path {}: {reason}",
-                    path.display()
-                )
-            }
-            SnapshotError::Json { path, source } => write!(
+            Self::UnsafePath { path, reason } => write!(
+                formatter,
+                "refusing unsafe snapshot path {}: {reason}",
+                path.display()
+            ),
+            Self::Json { path, source } => write!(
                 formatter,
                 "failed to parse snapshot file {}: {source}",
                 path.display()
             ),
-            SnapshotError::Missing { path } => write!(
+            Self::Missing { path } => write!(
                 formatter,
-                "no snapshot found at {}. Run `repopilot snapshot` before the change you want to review.",
+                "no snapshot found at {}. Start a session with `repopilot snapshot` before reviewing.",
                 path.display()
             ),
-            SnapshotError::InvalidSnapshot { path, reason } => write!(
+            Self::InvalidSnapshot { path, reason } => write!(
                 formatter,
                 "invalid snapshot file {}: {reason}",
                 path.display()
             ),
-            SnapshotError::Baseline { command, stderr } => write!(
+            Self::Baseline { command, stderr } => write!(
                 formatter,
                 "failed to record the working-tree baseline (`{command}`): {stderr}"
             ),
-            SnapshotError::UnsupportedSchemaVersion { found } => write!(
+            Self::UnsupportedSchemaVersion { found } => write!(
                 formatter,
-                "unsupported snapshot schema version: {found}; supported version: {SNAPSHOT_SCHEMA_VERSION}"
+                "unsupported snapshot schema version: {found}; supported versions: 1 and {SNAPSHOT_SCHEMA_VERSION}"
+            ),
+            Self::RecoveryRequired { action, details } => write!(
+                formatter,
+                "session recovery required ({}) — {details}",
+                action.as_str()
             ),
         }
     }
@@ -112,33 +124,10 @@ impl fmt::Display for SnapshotError {
 
 impl Error for SnapshotError {}
 
-impl From<repopilot::review::diff::GitDiffError> for SnapshotError {
-    fn from(error: repopilot::review::diff::GitDiffError) -> Self {
-        SnapshotError::Git(error)
+impl From<GitDiffError> for SnapshotError {
+    fn from(error: GitDiffError) -> Self {
+        Self::Git(error)
     }
-}
-
-pub fn run(options: SnapshotOptions) -> Result<(), Box<dyn Error>> {
-    let repo_root = resolve_git_root(&options.path)?;
-    let head = head_sha(&repo_root)?;
-    let dirty = is_dirty(&repo_root)?;
-    let baseline = if dirty {
-        Some(baseline::record(&repo_root, &head)?)
-    } else {
-        None
-    };
-    let snapshot = Snapshot {
-        schema_version: SNAPSHOT_SCHEMA_VERSION,
-        head: head.clone(),
-        dirty,
-        baseline,
-        created_at: repopilot::utc::now_seconds(),
-    };
-
-    let path = snapshot_path(&repo_root);
-    write_snapshot(&snapshot, &path)?;
-    print_snapshot_summary(&path, &snapshot);
-    Ok(())
 }
 
 impl Snapshot {
@@ -149,148 +138,40 @@ impl Snapshot {
     }
 }
 
-/// Read the snapshot recorded for the repository containing `scan_path`.
-pub fn read_snapshot(scan_path: &Path) -> Result<Snapshot, SnapshotError> {
-    let repo_root = resolve_git_root(scan_path)?;
-    let path = snapshot_path(&repo_root);
-    if !path.exists() {
-        return Err(SnapshotError::Missing { path });
-    }
-
-    let content = fs::read_to_string(&path).map_err(|source| SnapshotError::Io {
-        path: path.clone(),
-        source,
-    })?;
-    let snapshot: Snapshot =
-        serde_json::from_str(&content).map_err(|source| SnapshotError::Json {
-            path: path.clone(),
-            source,
-        })?;
-    validate_snapshot(&snapshot, &path)?;
-    Ok(snapshot)
-}
-
-fn snapshot_path(repo_root: &Path) -> PathBuf {
-    repo_root.join(".repopilot/snapshot.json")
-}
-
-fn write_snapshot(snapshot: &Snapshot, path: &Path) -> Result<(), SnapshotError> {
-    if let Some(parent) = path.parent() {
-        match fs::symlink_metadata(parent) {
-            Ok(metadata) if metadata.file_type().is_symlink() => {
-                return Err(SnapshotError::UnsafePath {
-                    path: parent.to_path_buf(),
-                    reason: "the .repopilot directory must not be a symlink".to_string(),
-                });
-            }
-            Ok(metadata) if !metadata.is_dir() => {
-                return Err(SnapshotError::UnsafePath {
-                    path: parent.to_path_buf(),
-                    reason: "the snapshot parent is not a directory".to_string(),
-                });
-            }
-            Ok(_) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                fs::create_dir_all(parent).map_err(|source| SnapshotError::Io {
-                    path: parent.to_path_buf(),
-                    source,
-                })?;
-            }
-            Err(source) => {
-                return Err(SnapshotError::Io {
-                    path: parent.to_path_buf(),
-                    source,
-                });
-            }
-        }
-    }
-    if fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
-        return Err(SnapshotError::UnsafePath {
-            path: path.to_path_buf(),
-            reason: "the snapshot file must not be a symlink".to_string(),
-        });
-    }
-
-    let content = serde_json::to_string_pretty(snapshot).map_err(|source| SnapshotError::Json {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    fs::write(path, content).map_err(|source| SnapshotError::Io {
-        path: path.to_path_buf(),
-        source,
-    })
-}
-
-fn validate_snapshot(snapshot: &Snapshot, path: &Path) -> Result<(), SnapshotError> {
-    if snapshot.schema_version != SNAPSHOT_SCHEMA_VERSION {
-        return Err(SnapshotError::UnsupportedSchemaVersion {
-            found: snapshot.schema_version,
-        });
-    }
-
-    if snapshot.head.trim().is_empty() {
-        return Err(SnapshotError::InvalidSnapshot {
-            path: path.to_path_buf(),
-            reason: "missing required field `head`".to_string(),
-        });
-    }
-
-    if snapshot.created_at.trim().is_empty() {
-        return Err(SnapshotError::InvalidSnapshot {
-            path: path.to_path_buf(),
-            reason: "missing required field `created_at`".to_string(),
-        });
-    }
-
+pub fn run(options: SnapshotOptions) -> Result<(), Box<dyn Error>> {
+    session::transition(options)?;
     Ok(())
 }
 
-fn head_sha(repo_root: &Path) -> Result<String, SnapshotError> {
-    let output = Command::new("git")
-        .args(["rev-parse", "HEAD"])
-        .current_dir(repo_root)
-        .output()
-        .map_err(|source| SnapshotError::Io {
-            path: repo_root.to_path_buf(),
-            source,
-        })?;
-
-    if !output.status.success() {
-        return Err(SnapshotError::NoCommits);
-    }
-
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+/// Read the most recently written snapshot (legacy behavior).
+pub fn read_snapshot(scan_path: &Path) -> Result<Snapshot, SnapshotError> {
+    let snapshot = storage::read_snapshot(scan_path, None)?;
+    validation::validate_for_review(scan_path, &snapshot)?;
+    Ok(snapshot)
 }
 
-fn is_dirty(repo_root: &Path) -> Result<bool, SnapshotError> {
-    let output = Command::new("git")
-        .args(["status", "--porcelain"])
-        .current_dir(repo_root)
-        .output()
-        .map_err(|source| SnapshotError::Io {
-            path: repo_root.to_path_buf(),
-            source,
-        })?;
-
-    Ok(!String::from_utf8_lossy(&output.stdout).trim().is_empty())
+/// Read one named session record, independent of the worktree's latest marker.
+pub fn read_snapshot_for_session(
+    scan_path: &Path,
+    session_id: &str,
+) -> Result<Snapshot, SnapshotError> {
+    let snapshot =
+        storage::read_snapshot(scan_path, Some(session_id)).map_err(session_read_error)?;
+    validation::validate_for_review(scan_path, &snapshot)?;
+    Ok(snapshot)
 }
 
-fn print_snapshot_summary(path: &Path, snapshot: &Snapshot) {
-    println!("RepoPilot Snapshot");
-    println!();
-    println!("Snapshot written to: {}", path.display());
-    println!("HEAD: {}", snapshot.head);
-    println!(
-        "Working tree at snapshot time: {}",
-        if snapshot.dirty { "dirty" } else { "clean" }
-    );
-    if let Some(baseline) = &snapshot.baseline {
-        println!(
-            "Baseline: {baseline} (pinned as {}; edits made before this snapshot stay out of the review)",
-            baseline::BASELINE_REF
-        );
+fn session_read_error(error: SnapshotError) -> SnapshotError {
+    let action = match &error {
+        SnapshotError::Missing { .. } => RecoveryAction::StartNewSession,
+        SnapshotError::Json { .. }
+        | SnapshotError::InvalidSnapshot { .. }
+        | SnapshotError::UnsupportedSchemaVersion { .. }
+        | SnapshotError::UnsafePath { .. } => RecoveryAction::RepairSessionRecord,
+        _ => return error,
+    };
+    SnapshotError::RecoveryRequired {
+        action,
+        details: error.to_string(),
     }
-    println!();
-    println!("Review everything since this point with:");
-    println!("  repopilot review --since-snapshot");
 }

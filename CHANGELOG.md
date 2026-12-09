@@ -6,6 +6,14 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- Versioned session records bind client/session identity, worktree, review
+  boundary, baseline state, completion status, and a stored result reference.
+  Worktree/session-scoped refs and atomic writes make parallel sessions
+  independent and interrupted writes recoverable; schema 1 snapshots remain
+  readable.
+
 ## [0.29.0] - 2026-11-30
 
 ### Added
