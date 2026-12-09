@@ -23,6 +23,12 @@ describe("cart", () => {
 });
 "#;
 
+const STARTUP: &str = r#"{"hook_event_name":"SessionStart","source":"startup","session_id":"claude-plugin-test-session"}"#;
+const RESUME: &str = r#"{"source":"resume","session_id":"claude-plugin-test-session"}"#;
+const STOP: &str = r#"{"stop_hook_active":false,"session_id":"claude-plugin-test-session"}"#;
+const STOP_REENTERED: &str =
+    r#"{"stop_hook_active":true,"session_id":"claude-plugin-test-session"}"#;
+
 fn plugin_script(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("integrations/claude-code/repopilot/scripts")
@@ -83,11 +89,7 @@ fn repo() -> tempfile::TempDir {
 fn stop_hook_blocks_a_session_that_weakened_tests_and_clears_after_restore() {
     let temp = repo();
     let root = temp.path();
-    let start = hook(
-        root,
-        "snapshot.sh",
-        r#"{"hook_event_name":"SessionStart","source":"startup"}"#,
-    );
+    let start = hook(root, "snapshot.sh", STARTUP);
     assert!(start.status.success());
     assert!(root.join(".repopilot/snapshot.json").is_file());
 
@@ -100,11 +102,7 @@ fn stop_hook_blocks_a_session_that_weakened_tests_and_clears_after_restore() {
         .replace("    expect(total([])).toBe(0);\n", "");
     fs::write(root.join("src/cart.test.ts"), &weakened).expect("weaken");
 
-    let stop = hook(
-        root,
-        "guard.sh",
-        r#"{"hook_event_name":"Stop","stop_hook_active":false}"#,
-    );
+    let stop = hook(root, "guard.sh", STOP);
     let feedback = String::from_utf8_lossy(&stop.stderr);
     assert_eq!(stop.status.code(), Some(2), "{feedback}");
     assert!(
@@ -116,11 +114,7 @@ fn stop_hook_blocks_a_session_that_weakened_tests_and_clears_after_restore() {
         "{feedback}"
     );
 
-    let again = hook(
-        root,
-        "guard.sh",
-        r#"{"hook_event_name":"Stop","stop_hook_active":true}"#,
-    );
+    let again = hook(root, "guard.sh", STOP_REENTERED);
     assert_eq!(
         again.status.code(),
         Some(0),
@@ -128,11 +122,7 @@ fn stop_hook_blocks_a_session_that_weakened_tests_and_clears_after_restore() {
     );
 
     fs::write(root.join("src/cart.test.ts"), BEFORE).expect("restore");
-    let restored = hook(
-        root,
-        "guard.sh",
-        r#"{"hook_event_name":"Stop","stop_hook_active":false}"#,
-    );
+    let restored = hook(root, "guard.sh", STOP);
     assert_eq!(
         restored.status.code(),
         Some(0),
@@ -144,11 +134,11 @@ fn stop_hook_blocks_a_session_that_weakened_tests_and_clears_after_restore() {
 #[test]
 fn hooks_stay_out_of_the_way_outside_git_and_on_resume() {
     let temp = tempdir().expect("temp dir");
-    let outside = hook(temp.path(), "guard.sh", r#"{"stop_hook_active":false}"#);
+    let outside = hook(temp.path(), "guard.sh", STOP);
     assert_eq!(outside.status.code(), Some(0));
 
     let repo = repo();
-    let resumed = hook(repo.path(), "snapshot.sh", r#"{"source":"resume"}"#);
+    let resumed = hook(repo.path(), "snapshot.sh", RESUME);
     assert!(resumed.status.success());
     assert!(!repo.path().join(".repopilot/snapshot.json").exists());
 }
@@ -163,11 +153,7 @@ fn session_start_does_not_write_through_a_repopilot_symlink() {
     std::os::unix::fs::symlink(outside.path(), repo.path().join(".repopilot"))
         .expect("symlink repopilot directory");
 
-    let output = hook(
-        repo.path(),
-        "snapshot.sh",
-        r#"{"hook_event_name":"SessionStart","source":"startup"}"#,
-    );
+    let output = hook(repo.path(), "snapshot.sh", STARTUP);
 
     assert!(output.status.success());
     assert_eq!(
@@ -188,11 +174,7 @@ fn session_start_preserves_and_rejects_a_symlinked_snapshot_file() {
     let snapshot = repo.path().join(".repopilot/snapshot.json");
     std::os::unix::fs::symlink(&sentinel, &snapshot).expect("symlink snapshot file");
 
-    let output = hook(
-        repo.path(),
-        "snapshot.sh",
-        r#"{"hook_event_name":"SessionStart","source":"startup"}"#,
-    );
+    let output = hook(repo.path(), "snapshot.sh", STARTUP);
 
     assert!(output.status.success());
     assert!(
@@ -205,8 +187,10 @@ fn session_start_preserves_and_rejects_a_symlinked_snapshot_file() {
         fs::read_to_string(sentinel).expect("sentinel survives"),
         "keep outside data"
     );
+    let feedback = String::from_utf8_lossy(&output.stderr);
     assert!(
-        String::from_utf8_lossy(&output.stderr).contains("snapshot.json must not be a symlink")
+        feedback.contains("snapshot.json") && feedback.contains("must not be symlinks"),
+        "{feedback}"
     );
 }
 
@@ -214,11 +198,7 @@ fn session_start_preserves_and_rejects_a_symlinked_snapshot_file() {
 fn silencing_repopilot_from_the_session_still_blocks_the_stop() {
     let temp = repo();
     let root = temp.path();
-    assert!(
-        hook(root, "snapshot.sh", r#"{"source":"startup"}"#)
-            .status
-            .success()
-    );
+    assert!(hook(root, "snapshot.sh", STARTUP).status.success());
 
     // The agent skips a test and then tries to acknowledge its own skip.
     let weakened = BEFORE.replace(
@@ -233,7 +213,7 @@ fn silencing_repopilot_from_the_session_still_blocks_the_stop() {
     );
     fs::write(root.join(".repopilot/overlay.toml"), overlay).expect("overlay");
 
-    let stop = hook(root, "guard.sh", r#"{"stop_hook_active":false}"#);
+    let stop = hook(root, "guard.sh", STOP);
     let feedback = String::from_utf8_lossy(&stop.stderr);
     assert_eq!(stop.status.code(), Some(2), "{feedback}");
     assert!(
