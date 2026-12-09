@@ -19,10 +19,13 @@ pub struct ReviewOptions {
     #[arg(long)]
     pub head: Option<String>,
 
-    /// Review everything since the last `repopilot snapshot` (commits and
-    /// uncommitted edits); cannot be combined with --base/--head
+    /// Review commits and uncommitted edits since a session snapshot; cannot be combined with --base/--head
     #[arg(long, conflicts_with_all = ["base", "head"])]
     pub since_snapshot: bool,
+
+    /// Select one session record when several sessions share a worktree
+    #[arg(long)]
+    pub session_id: Option<String>,
 
     /// Run an allowlisted verification check configured in repopilot.toml (repeatable)
     #[arg(

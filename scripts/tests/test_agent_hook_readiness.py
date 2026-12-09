@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -18,15 +19,44 @@ HOOKS = {
     "cursor-stop": "integrations/cursor/hooks/repopilot-guard.sh",
 }
 FAKE_CLI = """#!/bin/sh
+if [ "$1" = snapshot ] && [ "$2" = --help ]; then
+  echo 'Usage: repopilot snapshot --transition start|resume|finish'
+  exit 0
+fi
 case "$1" in
   --version) echo "${TEST_CLI_VERSION:-repopilot 0.24.0}" ;;
   snapshot)
-    [ "${TEST_SNAPSHOT_FAILURE:-0}" = 1 ] && exit 7
-    mkdir -p .repopilot
-    echo ready > .repopilot/snapshot.json ;;
+    shift
+    transition=
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --transition) transition=$2; shift 2 ;;
+        *) shift ;;
+      esac
+    done
+    state=${TEST_SESSION_RECORD:-.repopilot/sessions/readiness.json}
+    case "$transition" in
+      start)
+        if [ "${TEST_SNAPSHOT_FAILURE:-0}" = 1 ]; then
+          echo 'snapshot write failed' >&2
+          exit 7
+        fi
+        mkdir -p "${state%/*}" || { echo 'write permission denied for session state' >&2; exit 7; }
+        echo ready > "$state" || { echo 'write permission denied for session state' >&2; exit 7; }
+        echo ready > .repopilot/snapshot.json || { echo 'write permission denied for snapshot' >&2; exit 7; } ;;
+      resume)
+        [ -f "$state" ] || { echo 'snapshot is missing for this session' >&2; exit 7; }
+        echo ready > .repopilot/snapshot.json || { echo 'write permission denied for snapshot' >&2; exit 7; } ;;
+      finish)
+        [ -f "$state" ] || { echo 'snapshot is missing for this session' >&2; exit 7; }
+        echo ready > "$state" || { echo 'write permission denied for session state' >&2; exit 7; } ;;
+    esac ;;
   review)
-    [ "${TEST_REVIEW_FAILURE:-0}" = 1 ] && exit 7
-    echo 'RepoPilot Review' ;;
+    if [ "${TEST_REVIEW_FAILURE:-0}" = 1 ]; then
+      echo 'review failed' >&2
+      exit 7
+    fi
+    echo '{"tiered_signals":{"definitely":[],"maybe":[]}}' ;;
   *) exit 8 ;;
 esac
 """
@@ -40,7 +70,7 @@ class AgentHookReadinessTests(unittest.TestCase):
         self.repo = Path(self.temp.name)
         self.bin = self.repo / "bin"
         self.bin.mkdir()
-        for name in ("cat", "awk", "tr", "sed", "mkdir", "rm"):
+        for name in ("cat", "awk", "tr", "sed", "grep", "mkdir", "rm"):
             executable = shutil.which(name)
             if executable is None:
                 self.skipTest(f"{name} is required by POSIX hooks")
@@ -48,6 +78,9 @@ class AgentHookReadinessTests(unittest.TestCase):
         self.write_executable("git", "#!/bin/sh\ncase \"$*\" in\n"
                               "  'rev-parse --is-inside-work-tree') echo true ;;\n"
                               "  'rev-parse --show-toplevel') pwd ;;\n"
+                              "  *' hash-object --stdin') echo readiness-session-hash ;;\n"
+                              "  *' rev-parse --git-path repopilot-raised-signals-'*)\n"
+                              "    echo \".repopilot/$5\" ;;\n"
                               "  *) exit 1 ;;\nesac\n")
         (self.repo / ".repopilot").mkdir()
         self.snapshot = self.repo / ".repopilot/snapshot.json"
@@ -58,11 +91,21 @@ class AgentHookReadinessTests(unittest.TestCase):
         path.write_text(text)
         path.chmod(0o755)
 
+    def session_record_for(self, name: str) -> Path:
+        client = "cursor" if name.startswith("cursor") else "claude-code"
+        session_id = f"{client}-readiness-test-session"
+        key = hashlib.sha256(session_id.encode()).hexdigest()
+        return self.repo / ".repopilot/sessions" / f"{key}.json"
+
     def run_hook(self, name: str, *, shell: str = "sh",
                  **variables: str) -> subprocess.CompletedProcess:
-        env = dict(os.environ, PATH=str(self.bin), **variables)
+        client = "cursor" if name.startswith("cursor") else "claude-code"
+        session_id = f"{client}-readiness-test-session"
+        env = dict(os.environ, PATH=str(self.bin),
+                   TEST_SESSION_RECORD=str(self.session_record_for(name)), **variables)
         payload = {"source": "startup", "stop_hook_active": False,
-                   "status": "completed", "loop_count": 0}
+                   "status": "completed", "loop_count": 0,
+                   "session_id": session_id}
         result = subprocess.run([shutil.which(shell), str(ROOT / HOOKS[name])],
                                 cwd=self.repo, env=env, input=json.dumps(payload),
                                 text=True, capture_output=True, check=True)
@@ -80,7 +123,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                 self.assertIn("unavailable", result.stderr)
                 self.assertIn("repopilot", result.stderr)
                 if name.endswith("start"):
-                    self.assertFalse(self.snapshot.exists())
+                    self.assertFalse(self.session_record_for(name).exists())
 
     def test_old_cli_does_not_create_or_review_a_session_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
@@ -91,7 +134,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                 self.assertIn("0.24", result.stderr)
                 self.assertIn("unavailable", result.stderr)
                 if name.endswith("start"):
-                    self.assertFalse(self.snapshot.exists())
+                    self.assertFalse(self.session_record_for(name).exists())
                 else:
                     self.assertEqual(self.snapshot.read_text(), "prior baseline")
 
@@ -109,7 +152,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                     stopped = self.run_hook(stop)
                     self.assertIn("snapshot is missing", stopped.stderr)
 
-    def test_failed_snapshot_invalidates_the_prior_session_baseline(self) -> None:
+    def test_failed_snapshot_does_not_reuse_a_legacy_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
         for name in ("claude-start", "cursor-start"):
             with self.subTest(hook=name):
@@ -117,7 +160,10 @@ class AgentHookReadinessTests(unittest.TestCase):
                 result = self.run_hook(name, TEST_SNAPSHOT_FAILURE="1")
                 self.assertIn("snapshot", result.stderr)
                 self.assertIn("unavailable", result.stderr)
-                self.assertFalse(self.snapshot.exists())
+                self.assertFalse(self.session_record_for(name).exists())
+                stop = "cursor-stop" if name.startswith("cursor") else "claude-stop"
+                stopped = self.run_hook(stop)
+                self.assertIn("snapshot is missing", stopped.stderr)
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0,
                      "Root bypasses the permission failure under test")
@@ -131,10 +177,10 @@ class AgentHookReadinessTests(unittest.TestCase):
                 self.snapshot.chmod(0o444)
                 state.chmod(0o555)
                 try:
-                    started = self.run_hook(start, TEST_SNAPSHOT_FAILURE="1")
+                    started = self.run_hook(start)
                     self.assertIn("write permission", started.stderr)
                     stopped = self.run_hook(stop)
-                    self.assertIn("write permission", stopped.stderr)
+                    self.assertIn("snapshot is missing", stopped.stderr)
                     self.assertIn("unavailable", stopped.stderr)
                 finally:
                     state.chmod(0o755)
@@ -145,10 +191,12 @@ class AgentHookReadinessTests(unittest.TestCase):
         for name in ("claude-stop", "cursor-stop"):
             with self.subTest(hook=name):
                 self.snapshot.write_text("prior baseline")
+                start = "cursor-start" if name.startswith("cursor") else "claude-start"
+                self.run_hook(start)
                 failed = self.run_hook(name, TEST_REVIEW_FAILURE="1")
                 self.assertIn("review", failed.stderr)
                 self.assertIn("unavailable", failed.stderr)
-                self.snapshot.unlink()
+                self.session_record_for(name).unlink()
                 missing = self.run_hook(name)
                 self.assertIn("snapshot", missing.stderr)
                 self.assertIn("unavailable", missing.stderr)
@@ -167,7 +215,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                     for shell in shells:
                         with self.subTest(shell=shell):
                             started = self.run_hook(start, shell=shell)
-                            self.assertIn("could not be invalidated", started.stderr)
+                            self.assertIn("write permission", started.stderr)
                             stopped = self.run_hook(stop, shell=shell)
                             self.assertIn("write permission", stopped.stderr)
                             self.assertIn("unavailable", stopped.stderr)
@@ -175,7 +223,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                     os.chflags(self.snapshot, 0)
 
     @unittest.skipUnless(sys.platform == "darwin", "macOS deletion ACL regression")
-    def test_delete_denied_acl_invalidates_writable_metadata(self) -> None:
+    def test_delete_denied_acl_does_not_reuse_a_legacy_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
         for start in ("claude-start", "cursor-start"):
             with self.subTest(hook=start):
@@ -185,7 +233,10 @@ class AgentHookReadinessTests(unittest.TestCase):
                 try:
                     result = self.run_hook(start, TEST_SNAPSHOT_FAILURE="1")
                     self.assertIn("unavailable", result.stderr)
-                    self.assertNotEqual(self.snapshot.read_text(), "prior baseline")
+                    self.assertFalse(self.session_record_for(start).exists())
+                    stop = "cursor-stop" if start.startswith("cursor") else "claude-stop"
+                    stopped = self.run_hook(stop)
+                    self.assertIn("snapshot is missing", stopped.stderr)
                 finally:
                     subprocess.run([shutil.which("chmod"), "-N", str(self.snapshot)],
                                    check=True)

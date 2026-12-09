@@ -110,7 +110,7 @@ fn stop_hook_follows_up_on_weakened_tests_once_and_clears_after_restore() {
     let stop = hook(
         root,
         "repopilot-guard.sh",
-        r#"{"status":"completed","loop_count":0}"#,
+        r#"{"status":"completed","loop_count":0,"session_id":"s1"}"#,
     );
     let message = stop["followup_message"]
         .as_str()
@@ -126,8 +126,8 @@ fn stop_hook_follows_up_on_weakened_tests_once_and_clears_after_restore() {
     assert!(message.contains("\"applies the discount\""), "{message}");
 
     for input in [
-        r#"{"status":"completed","loop_count":1}"#,
-        r#"{"status":"aborted","loop_count":0}"#,
+        r#"{"status":"completed","loop_count":1,"session_id":"s1"}"#,
+        r#"{"status":"aborted","loop_count":0,"session_id":"s1"}"#,
     ] {
         assert_eq!(
             hook(root, "repopilot-guard.sh", input),
@@ -140,7 +140,7 @@ fn stop_hook_follows_up_on_weakened_tests_once_and_clears_after_restore() {
     let restored = hook(
         root,
         "repopilot-guard.sh",
-        r#"{"status":"completed","loop_count":0}"#,
+        r#"{"status":"completed","loop_count":0,"session_id":"s1"}"#,
     );
     assert_eq!(restored, serde_json::json!({}));
 }

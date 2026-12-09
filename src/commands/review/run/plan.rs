@@ -60,6 +60,9 @@ fn validate_options(options: &ReviewOptions) -> Result<(), CliExit> {
             "`--since-snapshot` cannot be used with --base or --head",
         ));
     }
+    if options.session_id.is_some() && !options.since_snapshot {
+        return Err(usage_error("`--session-id` requires --since-snapshot"));
+    }
     Ok(())
 }
 
@@ -111,7 +114,12 @@ fn load_input(
 ) -> Result<(repopilot::review::ReviewInput, u64), Box<dyn Error>> {
     let started = Instant::now();
     let input = if options.since_snapshot {
-        let snapshot = crate::commands::snapshot::read_snapshot(&options.path)?;
+        let snapshot = match options.session_id.as_deref() {
+            Some(session_id) => {
+                crate::commands::snapshot::read_snapshot_for_session(&options.path, session_id)?
+            }
+            None => crate::commands::snapshot::read_snapshot(&options.path)?,
+        };
         load_review_input_since(&options.path, snapshot.review_base())?
     } else {
         load_review_input(

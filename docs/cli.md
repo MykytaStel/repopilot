@@ -209,19 +209,32 @@ per-file cache decisions, and cache timing impact.
 Marks the Git starting point before a person or coding agent begins a change.
 
 ```bash
-repopilot snapshot
+repopilot snapshot --client cli --session-id s-123
 # perform the change
-repopilot review --since-snapshot
+repopilot snapshot --transition resume --client cli --session-id s-123
+repopilot review --since-snapshot --session-id s-123
+repopilot snapshot --transition finish --client cli --session-id s-123
 ```
 
-The snapshot stores the current `HEAD` and whether the working tree is dirty.
-When it is dirty, the snapshot also writes a baseline commit holding the exact
-working tree (tracked edits and untracked, non-ignored files) and pins it as
-`refs/repopilot/snapshot`; `review --since-snapshot` compares the current state
-with that baseline, so edits that predate the snapshot stay out. A clean tree,
-or a snapshot written before 0.24, compares with `HEAD`. The snapshot does not
-change the index, the working tree, or any branch, and it does not prove who
-authored each change.
+Each session record binds the client and session ID to a Git worktree, the
+selected `since_session_start` boundary, baseline state, lifecycle status, and
+a result reference. Dirty worktrees use a pinned commit of the exact pre-session
+tree; edits already present then stay out. Baseline refs include a worktree and
+session key, so independent worktrees cannot overwrite them. Snapshot schema 1
+files remain readable.
+
+Repeated `start` with the same identity keeps its original boundary.
+`resume` checks the worktree and revision history without moving that
+boundary. `finish` marks completion and can atomically store a JSON review
+result under `.repopilot/results/`. A missing record or a checkout that moved
+outside the recorded history returns a recovery action instead of silently
+changing scope.
+
+Several sessions can have separate records in one worktree, but Git's diff
+cannot identify which session authored each later edit. Their contract marks
+that scope as shared. Starting another session while one is active, or starting
+in a dirty worktree, marks every active record in that worktree as shared. The
+snapshot does not change the index or any branch.
 
 ---
 
@@ -294,6 +307,7 @@ repopilot r [PATH] [OPTIONS]
 | `--base` | git ref | — | Base ref for the diff; without this, compares working tree to `HEAD` |
 | `--head` | git ref | `HEAD` | Head ref; requires `--base` |
 | `--since-snapshot` | flag | — | Review committed and uncommitted work since the last `repopilot snapshot` |
+| `--session-id` | string | — | Select one session record; requires `--since-snapshot` |
 | `--verify` | check ID | — | Run one configured local verification check; repeat to select more |
 | `--explain-signal` | signal ID | — | Explain one signal from this review as JSON; use with `--explain-signal-path` and/or `--explain-signal-line` if the ID repeats |
 | `--explain-signal-path` | path | — | Narrow `--explain-signal` to an emitted review path |
