@@ -73,6 +73,7 @@ fn ownership_summary_covers_changed_and_transitively_impacted_paths() {
         path: PathBuf::from("src/auth/session.rs"),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let impact = ImpactPaths {

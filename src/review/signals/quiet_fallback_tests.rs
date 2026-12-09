@@ -14,6 +14,7 @@ fn signals(source: &str, path: &str, language: &str, changed_line: usize) -> Vec
             start: changed_line,
             end: changed_line,
         }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let source = ReviewSource::new(source.to_string(), Some(language.to_string()));

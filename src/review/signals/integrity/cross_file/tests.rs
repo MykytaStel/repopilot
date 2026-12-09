@@ -31,12 +31,14 @@ fn renamed_test_is_not_counted_as_an_unchanged_importer() {
         path: PathBuf::from("src/checks.py"),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 1, end: 20 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let moved_test_file = ChangedFile {
         path: PathBuf::from("src/tests/test_checks.py"),
         status: ChangeStatus::Renamed,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     };
     let helper_pre = ReviewSource::new(helper_before.to_string(), Some("Python".to_string()));
@@ -200,6 +202,7 @@ fn changed_helper_signals(
         path: PathBuf::from(helper_path),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 1, end: 100 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let before = ReviewSource::new(before_text.to_string(), Some(language.to_string()));

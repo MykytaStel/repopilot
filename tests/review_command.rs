@@ -5,6 +5,9 @@ use std::path::Path;
 use std::process::Command;
 use tempfile::tempdir;
 
+#[path = "review_command/git_inputs.rs"]
+mod git_inputs;
+
 fn repopilot() -> Command {
     Command::new(env!("CARGO_BIN_EXE_repopilot"))
 }

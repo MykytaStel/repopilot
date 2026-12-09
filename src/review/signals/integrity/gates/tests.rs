@@ -8,6 +8,7 @@ fn relaxed(path: &str, before: &str, after: &str) -> Vec<String> {
         path: PathBuf::from(path),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 3, end: 3 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let pre = ReviewSource::new(before.to_string(), None);
@@ -23,6 +24,7 @@ fn deleted(path: &str, before: &str) -> Vec<String> {
         path: PathBuf::from(path),
         status: ChangeStatus::Deleted,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     };
     let pre = ReviewSource::new(before.to_string(), None);

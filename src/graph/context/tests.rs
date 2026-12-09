@@ -88,6 +88,7 @@ fn repository_context_state_patch_removes_deleted_targets() {
         path: PathBuf::from("b.rs"),
         status: ChangeStatus::Deleted,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     };
 
@@ -224,6 +225,7 @@ fn summary_changed_blast_radius_lists_direct_importers() {
         path: shared.clone(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
 
@@ -254,6 +256,7 @@ fn summary_orders_tied_metrics_and_retains_isolated_files() {
         path: shared.clone(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
 
@@ -302,18 +305,21 @@ fn changed_graph_patch_matches_full_rebuild_for_add_modify_delete() {
             path: PathBuf::from("src/a.ts"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         },
         ChangedFile {
             path: PathBuf::from("src/new.ts"),
             status: ChangeStatus::Added,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         },
         ChangedFile {
             path: PathBuf::from("src/old.ts"),
             status: ChangeStatus::Deleted,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         },
     ];
@@ -360,6 +366,7 @@ fn added_target_rechecks_unchanged_unresolved_importer() {
         path: PathBuf::from("src/new.ts"),
         status: ChangeStatus::Added,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let patch_files = vec![file_fact("src/new.ts", &[])];
@@ -407,6 +414,7 @@ fn deleted_preferred_target_rechecks_unchanged_importer_for_fallback() {
         path: PathBuf::from("src/foo.ts"),
         status: ChangeStatus::Deleted,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
 

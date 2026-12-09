@@ -24,6 +24,7 @@ fn report(mode: ScanMode, discovered: usize, analyzed: usize) -> ReviewReport {
             path: PathBuf::from("src/lib.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         })
         .collect();
@@ -804,6 +805,7 @@ fn delivery_changed_file() -> ChangedFile {
         path: PathBuf::from(".github/workflows/ci.yml"),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 4, end: 4 }],
+        previous_path: None,
         hunks: vec![DiffHunk {
             header: None,
             old_range: Some(ChangedRange { start: 4, end: 1 }),
@@ -819,6 +821,7 @@ fn limited_runtime_changed_file() -> ChangedFile {
         path: PathBuf::from(".env"),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 1, end: 1 }],
+        previous_path: None,
         hunks: vec![DiffHunk {
             header: None,
             new_range: Some(ChangedRange { start: 1, end: 1 }),

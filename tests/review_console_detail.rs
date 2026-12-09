@@ -138,6 +138,7 @@ fn report_with_changed_files() -> ReviewReport {
                 path: PathBuf::from(path),
                 status: ChangeStatus::Modified,
                 ranges: Vec::new(),
+                previous_path: None,
                 hunks: Vec::new(),
             })
             .collect(),

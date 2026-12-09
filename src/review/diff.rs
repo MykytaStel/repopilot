@@ -5,9 +5,12 @@ use std::process::Command;
 
 mod batch;
 mod error;
+mod parser;
+pub(crate) mod review_target;
 mod since_base;
 pub(crate) use batch::{BatchedContent, git_show_many};
 pub use error::GitDiffError;
+pub use parser::parse_diff;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiffTarget<'a> {
@@ -62,6 +65,9 @@ impl OwnedDiffTarget {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ChangedFile {
     pub path: PathBuf,
+    /// Original repository-relative path when Git detects a rename.
+    #[serde(skip)]
+    pub previous_path: Option<PathBuf>,
     pub status: ChangeStatus,
     pub ranges: Vec<ChangedRange>,
     /// Per-hunk added/removed line content. Internal to the review layer's
@@ -288,147 +294,6 @@ pub(crate) fn target_file_inventory(
             })
             .collect(),
     )
-}
-
-pub fn parse_diff(diff: &str) -> Vec<ChangedFile> {
-    let mut files = Vec::new();
-    let mut current: Option<ChangedFile> = None;
-    let mut hunk: Option<DiffHunk> = None;
-
-    for line in diff.lines() {
-        consume_diff_line(line, &mut files, &mut current, &mut hunk);
-    }
-
-    if let Some(file) = current {
-        files.push(finalize_file(file, hunk.take()));
-    }
-
-    files
-}
-
-fn consume_diff_line(
-    line: &str,
-    files: &mut Vec<ChangedFile>,
-    current: &mut Option<ChangedFile>,
-    hunk: &mut Option<DiffHunk>,
-) {
-    if let Some((_, new_path)) = parse_diff_git_line(line) {
-        finish_current_file(files, current, hunk.take());
-        *current = Some(ChangedFile {
-            path: PathBuf::from(new_path),
-            status: ChangeStatus::Modified,
-            ranges: Vec::new(),
-            hunks: Vec::new(),
-        });
-        return;
-    }
-
-    let Some(file) = current.as_mut() else {
-        return;
-    };
-    if update_file_status(line, file) {
-        return;
-    }
-    if update_file_path(line, file) {
-        return;
-    }
-    if line.starts_with("@@") {
-        finish_hunk(file, hunk);
-        *hunk = Some(DiffHunk {
-            header: parse_hunk_header(line),
-            new_range: parse_hunk_added_range(line),
-            old_range: parse_hunk_removed_range(line),
-            added_lines: Vec::new(),
-            removed_lines: Vec::new(),
-        });
-        return;
-    }
-    append_hunk_line(line, hunk);
-}
-
-fn parse_hunk_header(line: &str) -> Option<String> {
-    let (_, suffix) = line.strip_prefix("@@")?.split_once("@@")?;
-    let header = suffix.trim();
-    (!header.is_empty()).then(|| header.to_string())
-}
-
-fn finish_current_file(
-    files: &mut Vec<ChangedFile>,
-    current: &mut Option<ChangedFile>,
-    trailing: Option<DiffHunk>,
-) {
-    if let Some(file) = current.take() {
-        files.push(finalize_file(file, trailing));
-    }
-}
-
-fn update_file_status(line: &str, file: &mut ChangedFile) -> bool {
-    let status = if line.starts_with("new file mode ") {
-        Some(ChangeStatus::Added)
-    } else if line.starts_with("deleted file mode ") {
-        Some(ChangeStatus::Deleted)
-    } else if line.starts_with("rename from ") {
-        Some(ChangeStatus::Renamed)
-    } else {
-        None
-    };
-    if let Some(status) = status {
-        file.status = status;
-        true
-    } else {
-        false
-    }
-}
-
-fn update_file_path(line: &str, file: &mut ChangedFile) -> bool {
-    if let Some(path) = line.strip_prefix("+++ ") {
-        if let Some(path) = normalize_single_diff_path(path)
-            && file.status != ChangeStatus::Deleted
-        {
-            file.path = PathBuf::from(path);
-        }
-        return true;
-    }
-    if let Some(path) = line.strip_prefix("--- ") {
-        if let Some(path) = normalize_single_diff_path(path)
-            && file.status == ChangeStatus::Deleted
-        {
-            file.path = PathBuf::from(path);
-        }
-        return true;
-    }
-    false
-}
-
-fn finish_hunk(file: &mut ChangedFile, hunk: &mut Option<DiffHunk>) {
-    if let Some(done) = hunk.take() {
-        file.hunks.push(done);
-    }
-}
-
-fn append_hunk_line(line: &str, hunk: &mut Option<DiffHunk>) {
-    let Some(active) = hunk.as_mut() else {
-        return;
-    };
-    if let Some(added) = line.strip_prefix('+') {
-        active.added_lines.push(added.to_string());
-    } else if let Some(removed) = line.strip_prefix('-') {
-        active.removed_lines.push(removed.to_string());
-    }
-}
-
-/// Push the trailing hunk (if any) and derive the public `ranges` view from the
-/// captured hunks so existing range consumers see exactly what they did before.
-fn finalize_file(mut file: ChangedFile, trailing: Option<DiffHunk>) -> ChangedFile {
-    if let Some(done) = trailing {
-        file.hunks.push(done);
-    }
-    file.ranges = file
-        .hunks
-        .iter()
-        .filter_map(|hunk| hunk.new_range)
-        .collect();
-    file
 }
 
 include!("diff/helpers.rs");

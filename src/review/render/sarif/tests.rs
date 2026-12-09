@@ -137,6 +137,7 @@ fn review_sarif_proof_uses_the_review_gate() {
         path: PathBuf::from("src/app.py"),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let review_gate = ReviewSignalGateResult {

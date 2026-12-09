@@ -126,6 +126,7 @@ fn csharp_changed_property_assignment_with_unchanged_execution() {
         path: PathBuf::from("src/Controller.cs"),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 3, end: 3 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let signals = detect_taint(&file, Some(&source));

@@ -71,6 +71,7 @@ fn v028_python_competing_module_and_package_targets_do_not_get_attributed() {
         path: PathBuf::from("checks.py"),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start: 1, end: 20 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let before = ReviewSource::new(

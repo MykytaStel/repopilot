@@ -185,6 +185,7 @@ fn changed_file(path: &str) -> ChangedFile {
         path: PathBuf::from(path),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }
 }

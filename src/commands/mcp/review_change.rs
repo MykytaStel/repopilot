@@ -2,7 +2,7 @@
 //! audit, wrapping the same scan + review pipeline the `review` command uses.
 
 use super::verification_consent::{self, EffectiveConfigSource};
-use crate::commands::product_scan::{ProductScanMode, ProductScanRequest, run_product_scan};
+use crate::commands::product_scan::{ProductScanMode, ProductScanRequest, run_review_scan};
 use crate::commands::review_verification::{
     ApprovalHooks, ReviewVerificationEvent, VerificationApproval, run_selected_with_approval,
 };
@@ -142,22 +142,25 @@ pub(super) fn call_with_context(
     };
     let filter = super::scan::parse_filters(arguments)?;
 
-    let scan_result = run_product_scan(ProductScanRequest {
-        path: path.clone(),
-        config_path,
-        overrides: ScanConfigOverrides::default(),
-        preset: None,
-        mode,
-        // The stdio transport owns stdout; progress would corrupt the JSON-RPC
-        // stream, so it is always disabled here.
-        no_progress: true,
-        ignore_feedback: false,
-        visibility_profile,
-        pre_visibility_filter: FindingFilter {
-            min_priority: None,
-            ..filter.clone()
+    let scan_result = run_review_scan(
+        ProductScanRequest {
+            path: path.clone(),
+            config_path,
+            overrides: ScanConfigOverrides::default(),
+            preset: None,
+            mode,
+            // The stdio transport owns stdout; progress would corrupt the JSON-RPC
+            // stream, so it is always disabled here.
+            no_progress: true,
+            ignore_feedback: false,
+            visibility_profile,
+            pre_visibility_filter: FindingFilter {
+                min_priority: None,
+                ..filter.clone()
+            },
         },
-    })
+        &input,
+    )
     .map_err(|error| format!("scan failed: {error}"))?;
 
     if scan_result.session.revision() != &starting_revision {

@@ -59,6 +59,7 @@ fn a_changed_scan_reports_framework_rules_for_changed_files_only() {
         path: "src/changed.ts".into(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let review =

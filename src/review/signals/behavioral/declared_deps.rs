@@ -132,6 +132,7 @@ mod tests {
             path: PathBuf::from("src/helper.rs"),
             status: ChangeStatus::Added,
             ranges: vec![ChangedRange { start: 1, end: 3 }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let src = ReviewSource::new(

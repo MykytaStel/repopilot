@@ -149,6 +149,7 @@ mod tests {
             path: PathBuf::from("src/old.rs"),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: vec![DiffHunk {
                 header: None,
                 new_range: None,
@@ -166,6 +167,7 @@ mod tests {
             path: PathBuf::from("src/new.rs"),
             status: ChangeStatus::Added,
             ranges: vec![ChangedRange { start: 1, end: 5 }],
+            previous_path: None,
             hunks: vec![DiffHunk {
                 header: None,
                 new_range: Some(ChangedRange { start: 1, end: 5 }),
@@ -197,6 +199,7 @@ mod tests {
             path: new_file.path.clone(),
             status: ChangeStatus::Added,
             ranges: new_file.ranges.clone(),
+            previous_path: None,
             hunks: vec![DiffHunk {
                 added_lines: changed_after
                     .content()

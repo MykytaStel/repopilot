@@ -26,6 +26,7 @@ fn sink_outside_changed_lines_is_not_flagged() {
         status: ChangeStatus::Modified,
         // Only line 2 is "changed"; the sink sits on line 3.
         ranges: vec![ChangedRange { start: 2, end: 2 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let code = "\nconst id = req.query.id;\ndb.query(\"SELECT * FROM t WHERE id = \" + id);\n";
