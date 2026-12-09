@@ -14,6 +14,12 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   independent and interrupted writes recoverable; schema 1 snapshots remain
   readable.
 
+### Fixed
+
+- Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  and RUSTSEC-2026-0659; refresh `serde` and `pin-project-lite` off yanked
+  releases.
+
 ## [0.29.0] - 2026-11-30
 
 ### Added
