@@ -74,14 +74,14 @@ fn an_answered_signal_stops_the_agent_once_per_session() {
     );
 
     write(root, "src/cart.test.ts", TESTS);
-    start(root);
+    start_with_session(root, "fixture-session-2");
     write(
         root,
         "src/cart.test.ts",
         &tests_with_skips(&["applies the discount"]),
     );
     assert_eq!(
-        stop(root).0,
+        stop_with_session(root, "fixture-session-2").0,
         Some(2),
         "a new session starts with nothing raised"
     );

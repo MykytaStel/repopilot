@@ -20,6 +20,7 @@ pub(super) fn run_with_changed_lines(
         path: PathBuf::from(path),
         status: ChangeStatus::Modified,
         ranges: vec![ChangedRange { start, end }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let source = ReviewSource::new(code.to_string(), Some(label.to_string()));

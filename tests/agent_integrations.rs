@@ -51,6 +51,7 @@ fn assert_literal_plugin_scripts(plugin: &Path, hooks_file: &str) {
             .expect("command");
         let script = command
             .strip_prefix("${CLAUDE_PLUGIN_ROOT}/")
+            .and_then(|rest| rest.split_whitespace().next())
             .filter(|rest| {
                 rest.chars()
                     .all(|c| c.is_ascii_alphanumeric() || "._/-".contains(c))
@@ -84,8 +85,8 @@ fn gemini_settings_run_the_shared_scripts_and_register_mcp() {
     let stop = settings["hooks"]["AfterAgent"][0]["hooks"][0]["command"]
         .as_str()
         .unwrap();
-    assert_eq!(start, "sh .gemini/hooks/repopilot-snapshot.sh");
-    assert_eq!(stop, "sh .gemini/hooks/repopilot-guard.sh");
+    assert_eq!(start, "sh .gemini/hooks/repopilot-snapshot.sh gemini-cli");
+    assert_eq!(stop, "sh .gemini/hooks/repopilot-guard.sh gemini-cli");
     assert_eq!(settings["mcpServers"]["repopilot"]["args"][0], "mcp");
 }
 

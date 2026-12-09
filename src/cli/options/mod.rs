@@ -14,7 +14,7 @@ pub use init::{InitOptions, McpClientArg};
 pub use mcp::McpOptions;
 pub use review::ReviewOptions;
 pub use scan::ScanOptions;
-pub use snapshot::SnapshotOptions;
+pub use snapshot::{SnapshotOptions, SnapshotTransitionArg};
 
 use clap::Subcommand;
 
@@ -106,14 +106,17 @@ repopilot review . --format json --output review.json"
     #[command(
         display_order = 3,
         about = "Mark the repository state before an agent or manual change",
-        long_about = "Records the current HEAD commit (and whether the working tree is already\n\
-dirty) to .repopilot/snapshot.json — a \"before\" marker you take right before an\n\
-AI agent or a manual edit changes the repository.\n\n\
-Afterwards, `repopilot review --since-snapshot` reviews everything that happened\n\
-since the marker: commits made on top of it and any uncommitted edits.",
+        long_about = "Records a versioned session boundary under .repopilot. The record binds a client\n\
+and session id to this Git worktree, pins a worktree-scoped baseline, and tracks\n\
+active/completed state. Schema 1 snapshot files remain readable.\n\n\
+Use --transition resume to continue the same session without moving its boundary,\n\
+and --transition finish to record completion and a review-result reference.\n\
+--session-id is required for resume/finish; a CLI start creates one when omitted.",
         after_help = "EXAMPLES:\n  \
-repopilot snapshot                          # mark the current state\n  \
-repopilot review --since-snapshot           # review everything since the marker"
+repopilot snapshot --client claude-code --session-id s-123\n  \
+repopilot snapshot --transition resume --client claude-code --session-id s-123\n  \
+repopilot snapshot --transition finish --client claude-code --session-id s-123\n  \
+repopilot review --since-snapshot --session-id s-123"
     )]
     Snapshot(SnapshotOptions),
 

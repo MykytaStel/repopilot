@@ -73,7 +73,14 @@ pub fn validate_review_target(
     let status = Command::new("git")
         .arg("-C")
         .arg(root)
-        .args(["status", "--porcelain=v1", "-z", "-uall"])
+        .args([
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "-uall",
+            "--no-renames",
+            "--ignore-submodules=none",
+        ])
         .output()
         .map_err(|error| {
             VerificationPolicyError(format!("failed to inspect checkout state: {error}"))

@@ -8,6 +8,7 @@ use repopilot::findings::feedback::apply_local_feedback;
 use repopilot::findings::filter::FindingFilter;
 use repopilot::findings::visibility::{FindingVisibilityProfile, apply_visibility_profile};
 use repopilot::knowledge::{active_overlay, init_active_overlay, init_active_overlay_disabled};
+use repopilot::review::ReviewInput;
 use repopilot::review::diff::ChangedFile;
 use repopilot::scan::scanner::{
     scan_changed_session, scan_resolved_changed_session, scan_session,
@@ -18,6 +19,10 @@ use repopilot::scan::types::{ScanDiagnostic, ScanSummary};
 use repopilot::scan::workspace_scan::scan_workspace_session;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
+
+#[path = "product_scan/review_snapshot.rs"]
+mod review_snapshot;
+use review_snapshot::ReviewSnapshot;
 
 pub enum ProductScanMode {
     Full,
@@ -53,18 +58,26 @@ pub struct ProductScanResult {
 pub fn run_product_scan(
     request: ProductScanRequest,
 ) -> Result<ProductScanResult, Box<dyn std::error::Error>> {
-    run_product_scan_internal(request, false)
+    run_product_scan_internal(request, false, None)
+}
+
+pub fn run_review_scan(
+    request: ProductScanRequest,
+    input: &ReviewInput,
+) -> Result<ProductScanResult, Box<dyn std::error::Error>> {
+    run_product_scan_internal(request, false, Some(input))
 }
 
 pub fn run_product_scan_with_facts_summary(
     request: ProductScanRequest,
 ) -> Result<ProductScanResult, Box<dyn std::error::Error>> {
-    run_product_scan_internal(request, true)
+    run_product_scan_internal(request, true, None)
 }
 
 fn run_product_scan_internal(
     request: ProductScanRequest,
     include_repo_facts_summary: bool,
+    review: Option<&ReviewInput>,
 ) -> Result<ProductScanResult, Box<dyn std::error::Error>> {
     let mut repo_config = match &request.config_path {
         Some(config_path) => load_optional_config(config_path)?,
@@ -87,6 +100,11 @@ fn run_product_scan_internal(
         request.visibility_profile,
     );
     debug_assert!(!session.revision().id().is_empty());
+    let snapshot = review
+        .map(|input| ReviewSnapshot::prepare(input, &session))
+        .transpose()?
+        .flatten();
+    let scan_input = snapshot.as_ref().map_or(&session, ReviewSnapshot::session);
 
     if request.ignore_feedback {
         init_active_overlay_disabled();
@@ -102,10 +120,10 @@ fn run_product_scan_internal(
     let scan_start = Instant::now();
     let scan_result = match &request.mode {
         ProductScanMode::Full if include_repo_facts_summary => {
-            scan_session_with_facts_summary(&session)
+            scan_session_with_facts_summary(scan_input)
                 .map(|(summary, facts_summary)| (summary, Some(facts_summary)))
         }
-        ProductScanMode::Full => scan_session(&session).map(|summary| (summary, None)),
+        ProductScanMode::Full => scan_session(scan_input).map(|summary| (summary, None)),
         ProductScanMode::Workspace => {
             scan_workspace_session(&session).map(|summary| (summary, None))
         }
@@ -115,13 +133,22 @@ fn run_product_scan_internal(
         ProductScanMode::ResolvedChanged {
             changed_files,
             base_ref,
-        } => scan_resolved_changed_session(&session, changed_files.clone(), base_ref.as_deref())
+        } => scan_resolved_changed_session(scan_input, changed_files.clone(), base_ref.as_deref())
             .map(|summary| (summary, None)),
     };
     let scan_elapsed = scan_start.elapsed();
     finish_spinner(pb);
 
     let (mut summary, repo_facts_summary) = scan_result?;
+    if let Some(snapshot) = &snapshot {
+        snapshot.rebase_summary(&mut summary, &session);
+    } else if let Some(input) = review {
+        repopilot::verification::validate_review_target(
+            &input.repo_root,
+            &input.target,
+            &session.repo_config().scan.ignore,
+        )?;
+    }
 
     summary
         .artifacts

@@ -6,6 +6,29 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- Add four independently invoked Claude Code and Codex skills for preparing,
+  reviewing, verifying, and handing off a change.
+- Versioned session records bind client/session identity, worktree, review
+  boundary, baseline state, completion status, and a stored result reference.
+  Worktree/session-scoped refs and atomic writes make parallel sessions
+  independent and interrupted writes recoverable; schema 1 snapshots remain
+  readable.
+
+### Fixed
+
+- Preserve Git diff paths, statuses, and hunk content with spaces, Unicode,
+  active-hunk header-like lines, and user prefix settings; retain rename
+  source paths for before-change analysis.
+- Resolve ref-range scans from the requested head and a consistent merge base,
+  and reject verification when the review target cannot be validated against
+  the checkout.
+- Avoid cloning all retained MCP review signals when returning a single page.
+- Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  and RUSTSEC-2026-0659; refresh `serde` and `pin-project-lite` off yanked
+  releases.
+
 ## [0.29.0] - 2026-11-30
 
 ### Added

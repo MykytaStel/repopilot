@@ -176,6 +176,7 @@ mod tests {
             path: PathBuf::from("src/mod.rs"),
             status: ChangeStatus::Added,
             ranges: vec![ChangedRange { start: 1, end: 3 }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let source = ReviewSource::new(code.to_string(), Some("Rust".to_string()));
@@ -195,6 +196,7 @@ mod tests {
             path: PathBuf::from("src/client.rs"),
             status: ChangeStatus::Added,
             ranges: vec![ChangedRange { start: 1, end: 1 }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let source = ReviewSource::new(code.to_string(), Some("Rust".to_string()));

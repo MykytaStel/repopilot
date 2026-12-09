@@ -91,15 +91,21 @@ fn paginate_signals(
         .and_then(Value::as_object_mut)
         .ok_or_else(|| "review report has no tiered_signals object".to_string())?;
     let tier_names = ["definitely", "maybe", "noise"];
-    let flattened = flatten_signals(tiers, &tier_names);
-    let total = flattened.len();
+    let total = tier_names
+        .iter()
+        .filter_map(|tier| tiers.get(*tier).and_then(Value::as_array))
+        .map(Vec::len)
+        .sum();
     let (start, end) = page_bounds(page.offset, limit, total);
     let mut paged_tiers = vec![Vec::new(); tier_names.len()];
-    for (tier_index, signal) in flattened.into_iter().skip(start).take(end - start) {
-        paged_tiers[tier_index].push(signal);
+    for (tier_index, signal) in flatten_signals(tiers, &tier_names)
+        .skip(start)
+        .take(end - start)
+    {
+        paged_tiers[tier_index].push(signal.clone());
     }
     for (tier, signals) in tier_names.into_iter().zip(paged_tiers) {
-        tiers.insert(tier.to_string(), json!(signals));
+        tiers.insert(tier.to_string(), Value::Array(signals));
     }
     metadata.insert(
         "signals".to_string(),
@@ -108,19 +114,18 @@ fn paginate_signals(
     Ok(())
 }
 
-fn flatten_signals(tiers: &serde_json::Map<String, Value>, names: &[&str]) -> Vec<(usize, Value)> {
-    names
-        .iter()
-        .enumerate()
-        .flat_map(|(index, tier)| {
-            tiers
-                .get(*tier)
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .map(move |signal| (index, signal.clone()))
-        })
-        .collect()
+fn flatten_signals<'a>(
+    tiers: &'a serde_json::Map<String, Value>,
+    names: &'a [&str],
+) -> impl Iterator<Item = (usize, &'a Value)> + 'a {
+    names.iter().enumerate().flat_map(move |(index, tier)| {
+        tiers
+            .get(*tier)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(move |signal| (index, signal))
+    })
 }
 
 fn page_bounds(offset: usize, limit: usize, total: usize) -> (usize, usize) {

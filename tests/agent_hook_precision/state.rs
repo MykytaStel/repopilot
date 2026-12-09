@@ -21,23 +21,25 @@ fn session_state_stays_out_of_git_status() {
     let status = git(root, &["status", "--porcelain"]);
     assert!(!status.contains(".repopilot"), "{status}");
     let exclude = fs::read_to_string(root.join(".git/info/exclude")).expect("exclude");
-    assert_eq!(
-        exclude.matches("/.repopilot/snapshot.json\n").count(),
-        1,
-        "{exclude}"
+    assert_eq!(exclude.matches("/.repopilot/\n").count(), 1, "{exclude}");
+    let ignored = git(
+        root,
+        &[
+            "check-ignore",
+            ".repopilot/snapshot.json",
+            ".repopilot/cache/marker",
+            ".repopilot/sessions/session.json",
+            ".repopilot/results/review.json",
+        ],
     );
-    assert_eq!(
-        exclude.matches("/.repopilot/cache/\n").count(),
-        1,
-        "{exclude}"
-    );
+    assert_eq!(ignored.lines().count(), 4, "{ignored}");
 }
 
 #[test]
 fn cursor_follows_up_once_per_session_and_not_on_review_context() {
     let temp = repo(&[]);
     let root = temp.path();
-    assert!(run(root, CURSOR_SNAPSHOT, "{}").status.success());
+    assert!(run(root, CURSOR_SNAPSHOT, CURSOR_START).status.success());
     let follow_up = |root: &Path| -> Value {
         let output = run(root, CURSOR_GUARD, CURSOR_STOP);
         assert!(output.status.success(), "{output:?}");

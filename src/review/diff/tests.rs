@@ -17,6 +17,24 @@ fn decodes_git_quoted_control_and_quote_escapes() {
 }
 
 #[test]
+fn keeps_hunk_lines_that_look_like_patch_headers() {
+    let files = parse_diff(concat!(
+        "diff --git a/notes.md b/notes.md\n",
+        "--- a/notes.md\n",
+        "+++ b/notes.md\n",
+        "@@ -1 +1 @@\n",
+        "--- previously copied text\n",
+        "+++ newly copied text\n",
+    ));
+    assert_eq!(files[0].path, PathBuf::from("notes.md"));
+    assert_eq!(
+        files[0].hunks[0].removed_lines,
+        ["-- previously copied text"]
+    );
+    assert_eq!(files[0].hunks[0].added_lines, ["++ newly copied text"]);
+}
+
+#[test]
 fn repopilot_internal_paths_are_excluded_from_review_scope() {
     assert!(is_repopilot_internal_path(Path::new(
         ".repopilot/cache/repo_context.json"

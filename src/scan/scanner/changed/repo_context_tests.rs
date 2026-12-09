@@ -17,6 +17,7 @@ fn changed_context_graph_is_stable_between_cold_and_cached_scans() {
         path: "coverage/ignored.rs".into(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let config = ScanConfig {
@@ -87,6 +88,7 @@ fn oversized_modified_file_is_removed_from_cold_and_cached_context_graphs() {
         path: "src/large.rs".into(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let config = ScanConfig {
@@ -158,6 +160,7 @@ fn a_change_to_a_policy_skipped_test_file_uses_the_context_cache() {
         path: "tests/target.rs".into(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let config = ScanConfig::default();
@@ -212,6 +215,7 @@ fn cold_and_cached_changed_scans_report_the_same_findings() {
         path: "src/render.rs".into(),
         status: ChangeStatus::Modified,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }];
     let config = ScanConfig::default();

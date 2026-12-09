@@ -110,6 +110,7 @@ fn jvm_serialized_context_patch_rebuilds_inventory_after_ambiguity_disappears() 
             path: deleted,
             status: ChangeStatus::Deleted,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }],
         &[],

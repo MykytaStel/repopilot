@@ -336,6 +336,7 @@ fn changed(path: &str, status: ChangeStatus) -> ChangedFile {
         path: PathBuf::from(path),
         status,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     }
 }

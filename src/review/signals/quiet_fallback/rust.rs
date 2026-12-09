@@ -188,6 +188,7 @@ mod tests {
                 start: changed_line,
                 end: changed_line,
             }],
+            previous_path: None,
             hunks: Vec::new(),
         };
         let src = ReviewSource::new(source.to_string(), Some("Rust".to_string()));

@@ -11,6 +11,7 @@ fn file_with_range(path: &str, status: ChangeStatus, start: usize, end: usize) -
         path: PathBuf::from(path),
         status,
         ranges: vec![ChangedRange { start, end }],
+        previous_path: None,
         hunks: Vec::new(),
     }
 }
@@ -214,6 +215,7 @@ fn migration_added_path() {
         path: PathBuf::from("db/migrations/20260601_init.sql"),
         status: ChangeStatus::Added,
         ranges: vec![ChangedRange { start: 1, end: 1 }],
+        previous_path: None,
         hunks: Vec::new(),
     };
     let source = ReviewSource::new("".to_string(), None);
@@ -237,6 +239,7 @@ fn file_with_hunk(
         path: PathBuf::from(path),
         status,
         ranges: new_range.map(|r| vec![r]).unwrap_or_default(),
+        previous_path: None,
         hunks: vec![DiffHunk {
             header: None,
             new_range,
@@ -254,6 +257,7 @@ fn test_deleted_or_emptied() {
         path: PathBuf::from("src/app.test.js"),
         status: ChangeStatus::Deleted,
         ranges: Vec::new(),
+        previous_path: None,
         hunks: Vec::new(),
     };
     let signals_del = detect_behavioral_removed(&file_del, None, None);

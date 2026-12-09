@@ -1,7 +1,7 @@
 use super::ReviewPlan;
 use crate::cli::{ReviewFailOnArg, ReviewOptions, ReviewScopeArg, ScanProfileArg};
 use crate::commands::filters::{review_pre_diff_filter, review_priority_filter};
-use crate::commands::product_scan::{ProductScanMode, ProductScanRequest, run_product_scan};
+use crate::commands::product_scan::{ProductScanMode, ProductScanRequest, run_review_scan};
 use crate::commands::review::run::duration_us;
 use crate::commands::scan_config::ScanConfigOverrides;
 use crate::commands::{CliExit, EXIT_USAGE};
@@ -19,6 +19,7 @@ use repopilot::review::{
 };
 use repopilot::scan::session::AnalysisSession;
 use repopilot::scan::types::ScanSummary;
+use repopilot::verification::validate_review_target;
 use std::error::Error;
 use std::fmt;
 use std::time::Instant;
@@ -31,6 +32,14 @@ pub(super) fn prepare(options: &ReviewOptions) -> Result<ReviewPlan, Box<dyn Err
     let visibility_profile = visibility_profile(options, scope);
     let review_gate_policy = review_gate_policy(options, &config);
     let (review_input, diff_loading_us) = load_input(options)?;
+    if !options.verify.is_empty() {
+        validate_review_target(
+            &review_input.repo_root,
+            &review_input.target,
+            &config.scan.ignore,
+        )
+        .map_err(|error| usage_error(error.to_string()))?;
+    }
     let intent = load_intent(options, &review_input, &config)?;
     Ok(ReviewPlan {
         priority_filter: review_priority_filter(options),
@@ -60,13 +69,16 @@ fn validate_options(options: &ReviewOptions) -> Result<(), CliExit> {
             "`--since-snapshot` cannot be used with --base or --head",
         ));
     }
+    if options.session_id.is_some() && !options.since_snapshot {
+        return Err(usage_error("`--session-id` requires --since-snapshot"));
+    }
     Ok(())
 }
 
-fn usage_error(message: &str) -> CliExit {
+fn usage_error(message: impl Into<String>) -> CliExit {
     CliExit {
         code: EXIT_USAGE,
-        message: message.to_string(),
+        message: message.into(),
     }
 }
 
@@ -111,7 +123,12 @@ fn load_input(
 ) -> Result<(repopilot::review::ReviewInput, u64), Box<dyn Error>> {
     let started = Instant::now();
     let input = if options.since_snapshot {
-        let snapshot = crate::commands::snapshot::read_snapshot(&options.path)?;
+        let snapshot = match options.session_id.as_deref() {
+            Some(session_id) => {
+                crate::commands::snapshot::read_snapshot_for_session(&options.path, session_id)?
+            }
+            None => crate::commands::snapshot::read_snapshot(&options.path)?,
+        };
         load_review_input_since(&options.path, snapshot.review_base())?
     } else {
         load_review_input(
@@ -150,22 +167,25 @@ pub(super) fn scan(
         },
         ReviewScope::Full => ProductScanMode::Full,
     };
-    run_product_scan(ProductScanRequest {
-        path: options.path.clone(),
-        config_path: options.config.clone(),
-        overrides: ScanConfigOverrides {
-            max_file_loc: options.max_file_loc,
-            max_directory_modules: options.max_directory_modules,
-            max_directory_depth: options.max_directory_depth,
-            ..ScanConfigOverrides::default()
+    run_review_scan(
+        ProductScanRequest {
+            path: options.path.clone(),
+            config_path: options.config.clone(),
+            overrides: ScanConfigOverrides {
+                max_file_loc: options.max_file_loc,
+                max_directory_modules: options.max_directory_modules,
+                max_directory_depth: options.max_directory_depth,
+                ..ScanConfigOverrides::default()
+            },
+            preset: None,
+            mode,
+            no_progress: options.no_progress,
+            ignore_feedback: options.ignore_feedback,
+            visibility_profile: plan.visibility_profile,
+            pre_visibility_filter: review_pre_diff_filter(options),
         },
-        preset: None,
-        mode,
-        no_progress: options.no_progress,
-        ignore_feedback: options.ignore_feedback,
-        visibility_profile: plan.visibility_profile,
-        pre_visibility_filter: review_pre_diff_filter(options),
-    })
+        &plan.review_input,
+    )
 }
 
 pub(super) fn build_report(

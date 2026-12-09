@@ -13,6 +13,7 @@ pub(super) fn changed(path: &str, status: ChangeStatus) -> ChangedFile {
             start: 1,
             end: 10_000,
         }],
+        previous_path: None,
         hunks: Vec::new(),
     }
 }

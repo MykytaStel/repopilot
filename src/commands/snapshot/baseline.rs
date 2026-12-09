@@ -4,15 +4,15 @@
 //! the session to it. The baseline stages the working tree into a temporary
 //! index (seeded from the real one, so unchanged files are not rehashed),
 //! writes it as a tree, wraps it in a commit whose parent is `HEAD`, and pins
-//! it under `refs/repopilot/snapshot` so garbage collection keeps it. The
-//! user's index, working tree, and branches are untouched.
+//! it under a worktree- and session-scoped RepoPilot ref so concurrent
+//! worktrees do not overwrite one another. The user's index, working tree,
+//! and branches are untouched.
 
 use super::SnapshotError;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub(super) const BASELINE_REF: &str = "refs/repopilot/snapshot";
 const IDENTITY: [(&str, &str); 4] = [
     ("GIT_AUTHOR_NAME", "RepoPilot"),
     ("GIT_AUTHOR_EMAIL", "repopilot@localhost"),
@@ -20,10 +20,22 @@ const IDENTITY: [(&str, &str); 4] = [
     ("GIT_COMMITTER_EMAIL", "repopilot@localhost"),
 ];
 
-pub(super) fn record(repo_root: &Path, head: &str) -> Result<String, SnapshotError> {
+pub(super) fn record(
+    repo_root: &Path,
+    head: &str,
+    baseline_ref: &str,
+    session_key: &str,
+) -> Result<String, SnapshotError> {
     let index = PathBuf::from(git(
         repo_root,
-        &["rev-parse", "--git-path", "repopilot-snapshot.index"],
+        &[
+            "rev-parse",
+            "--git-path",
+            &format!(
+                "repopilot-snapshot-{session_key}-{}.index",
+                std::process::id()
+            ),
+        ],
         &[],
     )?);
     let index = if index.is_absolute() {
@@ -59,11 +71,16 @@ pub(super) fn record(repo_root: &Path, head: &str) -> Result<String, SnapshotErr
             ],
             &[],
         )?;
-        git(repo_root, &["update-ref", BASELINE_REF, &commit], &[])?;
+        git(repo_root, &["update-ref", baseline_ref, &commit], &[])?;
         Ok(commit)
     })();
     let _ = fs::remove_file(&index);
     result
+}
+
+pub(super) fn pin(repo_root: &Path, head: &str, baseline_ref: &str) -> Result<(), SnapshotError> {
+    git(repo_root, &["update-ref", baseline_ref, head], &[])?;
+    Ok(())
 }
 
 fn git(repo_root: &Path, args: &[&str], env: &[(&str, String)]) -> Result<String, SnapshotError> {

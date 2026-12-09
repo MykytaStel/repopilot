@@ -202,6 +202,7 @@ mod tests {
         ChangedFile {
             path: PathBuf::from(path),
             status: ChangeStatus::Modified,
+            previous_path: None,
             hunks: Vec::new(),
             ranges: Vec::new(),
         }

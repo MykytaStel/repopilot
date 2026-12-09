@@ -190,6 +190,7 @@ mod tests {
             path: PathBuf::from(path),
             status: ChangeStatus::Modified,
             ranges: Vec::new(),
+            previous_path: None,
             hunks: Vec::new(),
         }
     }

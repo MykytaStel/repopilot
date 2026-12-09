@@ -132,5 +132,10 @@ pub(crate) use state::RepositoryContextState;
 pub use summary::summarize_context_graph;
 pub(crate) use summary::summarize_repository_context_state;
 
+#[doc(hidden)]
+pub fn refresh_risky_clusters(summary: &mut ContextGraphSummary, findings: &[Finding]) {
+    summary.risky_clusters = summary::risky_clusters(findings).0;
+}
+
 #[cfg(test)]
 mod tests;

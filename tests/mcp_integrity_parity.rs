@@ -31,7 +31,8 @@ fn mcp_review_returns_the_integrity_signals_the_cli_reports() {
     let temp = tempfile::tempdir().expect("temp dir");
     let root = temp.path();
     fs::create_dir_all(root.join("src")).expect("src dir");
-    fs::write(root.join("src/cart.test.ts"), BEFORE).expect("seed test");
+    let path = "src/cart totals.test.ts";
+    fs::write(root.join(path), BEFORE).expect("seed test");
     for args in [
         &["init", "-q"][..],
         &["config", "user.email", "test@example.com"],
@@ -56,7 +57,7 @@ fn mcp_review_returns_the_integrity_signals_the_cli_reports() {
             "toEqual({ total: 5, count: 2 })",
             "toEqual(expect.objectContaining({ total: 5 }))",
         );
-    fs::write(root.join("src/cart.test.ts"), weakened).expect("weaken");
+    fs::write(root.join(path), weakened).expect("weaken");
 
     let cli = Command::new(env!("CARGO_BIN_EXE_repopilot"))
         .args(["review", ".", "--format", "json"])
@@ -65,6 +66,8 @@ fn mcp_review_returns_the_integrity_signals_the_cli_reports() {
         .expect("run review");
     let cli: Value = serde_json::from_slice(&cli.stdout).expect("cli json");
     let mcp = mcp_review(root);
+    assert_eq!(mcp["changed_files"], cli["changed_files"]);
+    assert_eq!(mcp["changed_files"][0]["path"], path);
 
     let cli_signals = integrity_signals(&cli);
     assert_eq!(
