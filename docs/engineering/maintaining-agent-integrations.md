@@ -9,8 +9,8 @@ belong in [the roadmap](../roadmap.md).
 
 | Client | Shipped integration | Evidence required for a compatibility claim |
 |---|---|---|
-| Claude Code | Marketplace plugin, SessionStart/Stop, MCP, skill | Manifest validation, scripted hooks, observed client loading/trust |
-| Codex | Same plugin, Codex manifest and hooks | Plugin discovery, explicit hook trust, scripted hooks, observed session |
+| Claude Code | Marketplace plugin, SessionStart/Stop, MCP, skills | Manifest validation, scripted hooks, observed client loading/trust |
+| Codex | Same plugin, Codex manifest and hooks, skills | Plugin discovery, explicit hook trust, scripted hooks, observed session |
 | Gemini CLI | Extension, SessionStart/AfterAgent, MCP | Extension discovery/validation, hook consent, scripted hooks, observed session |
 | Google Antigravity | Generic stdio MCP and manual snapshot/review | Native MCP loading and correct workspace root; migrated hooks require their own session proof |
 | Cursor | Project hooks | Valid JSON replies, one follow-up, observed hook loading |
