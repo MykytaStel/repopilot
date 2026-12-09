@@ -86,54 +86,118 @@ impl ReviewSnapshot {
     pub(super) fn rebase_summary(&self, summary: &mut ScanSummary, original: &AnalysisSession) {
         let from = self.session.workspace_root();
         let to = original.workspace_root();
-        let rebase = |path: PathBuf| match path.strip_prefix(from) {
-            Ok(relative) => to.join(relative),
-            Err(_) => path,
-        };
-        let from_text = from.to_string_lossy();
-        let to_text = to.to_string_lossy();
-        let rebase_text = |text: &mut String| {
-            if text.contains(from_text.as_ref()) {
-                *text = text.replace(from_text.as_ref(), to_text.as_ref());
-            }
-        };
-
         summary.metadata.root_path = original.analysis_path().to_path_buf();
-        summary.metadata.repopilotignore_path =
-            summary.metadata.repopilotignore_path.take().map(&rebase);
-        // The snapshot cache is removed with its checkout.
-        summary.artifacts.context_graph_cache = None;
-        for finding in &mut summary.artifacts.findings {
-            rebase_text(&mut finding.description);
-            rebase_text(&mut finding.recommendation);
-            for signal in &mut finding.risk.signals {
-                rebase_text(&mut signal.reason);
-            }
-            for evidence in &mut finding.evidence {
-                evidence.path = rebase(std::mem::take(&mut evidence.path));
-            }
+        rebase_metadata_paths(summary, from, to);
+        rebase_artifact_paths(summary, from, to);
+    }
+}
+
+fn rebase_metadata_paths(summary: &mut ScanSummary, from: &Path, to: &Path) {
+    summary.metadata.repopilotignore_path = summary
+        .metadata
+        .repopilotignore_path
+        .take()
+        .map(|path| rebase_path(path, from, to));
+    if let Some(feedback) = &mut summary.metadata.local_feedback {
+        feedback.feedback_path = feedback
+            .feedback_path
+            .take()
+            .map(|path| rebase_path(path, from, to));
+        if let Some(message) = &mut feedback.parse_error {
+            rebase_text(message, from, to);
         }
-        for project in &mut summary.artifacts.framework_projects {
-            project.path = rebase(std::mem::take(&mut project.path));
+    }
+    if let Some(telemetry) = &mut summary.metadata.cache_telemetry {
+        for file in &mut telemetry.changed_files {
+            file.path = rebase_path(std::mem::take(&mut file.path), from, to);
+            rebase_text(&mut file.cache_reason, from, to);
         }
-        for diagnostic in &mut summary.artifacts.diagnostics {
-            diagnostic.path = diagnostic.path.take().map(&rebase);
-            rebase_text(&mut diagnostic.message);
+    }
+}
+
+fn rebase_artifact_paths(summary: &mut ScanSummary, from: &Path, to: &Path) {
+    for finding in &mut summary.artifacts.findings {
+        rebase_text(&mut finding.description, from, to);
+        rebase_text(&mut finding.recommendation, from, to);
+        for signal in &mut finding.risk.signals {
+            rebase_text(&mut signal.reason, from, to);
         }
-        if let Some(graph) = &mut summary.artifacts.coupling_graph {
-            graph.nodes = std::mem::take(&mut graph.nodes)
+        for evidence in &mut finding.evidence {
+            evidence.path = rebase_path(std::mem::take(&mut evidence.path), from, to);
+        }
+    }
+    for project in &mut summary.artifacts.framework_projects {
+        project.path = rebase_path(std::mem::take(&mut project.path), from, to);
+    }
+    for diagnostic in &mut summary.artifacts.diagnostics {
+        diagnostic.path = diagnostic
+            .path
+            .take()
+            .map(|path| rebase_path(path, from, to));
+        rebase_text(&mut diagnostic.message, from, to);
+    }
+    // The snapshot cache is removed with its checkout.
+    summary.artifacts.context_graph_cache = None;
+    rebase_context_graph(summary, from, to);
+    rebase_coupling_graph(summary, from, to);
+}
+
+fn rebase_context_graph(summary: &mut ScanSummary, from: &Path, to: &Path) {
+    let Some(graph) = &mut summary.artifacts.context_graph_summary else {
+        return;
+    };
+    for file in graph.top_hubs.iter_mut().chain(&mut graph.top_dependencies) {
+        file.path = rebase_path(std::mem::take(&mut file.path), from, to);
+    }
+    graph.cycles = std::mem::take(&mut graph.cycles)
+        .into_iter()
+        .map(|cycle| {
+            cycle
                 .into_iter()
-                .map(&rebase)
-                .collect();
-            for edges in [&mut graph.edges, &mut graph.deferred_edges] {
-                *edges = std::mem::take(edges)
+                .map(|path| rebase_path(path, from, to))
+                .collect()
+        })
+        .collect();
+    graph.changed_blast_radius = std::mem::take(&mut graph.changed_blast_radius)
+        .into_iter()
+        .map(|path| rebase_path(path, from, to))
+        .collect();
+}
+
+fn rebase_coupling_graph(summary: &mut ScanSummary, from: &Path, to: &Path) {
+    let Some(graph) = &mut summary.artifacts.coupling_graph else {
+        return;
+    };
+    graph.nodes = std::mem::take(&mut graph.nodes)
+        .into_iter()
+        .map(|path| rebase_path(path, from, to))
+        .collect();
+    for edges in [&mut graph.edges, &mut graph.deferred_edges] {
+        *edges = std::mem::take(edges)
+            .into_iter()
+            .map(|(source, targets)| {
+                let source = rebase_path(source, from, to);
+                let targets = targets
                     .into_iter()
-                    .map(|(source, targets)| {
-                        (rebase(source), targets.into_iter().map(&rebase).collect())
-                    })
+                    .map(|path| rebase_path(path, from, to))
                     .collect();
-            }
-        }
+                (source, targets)
+            })
+            .collect();
+    }
+}
+
+fn rebase_path(path: PathBuf, from: &Path, to: &Path) -> PathBuf {
+    match path.strip_prefix(from) {
+        Ok(relative) => to.join(relative),
+        Err(_) => path,
+    }
+}
+
+fn rebase_text(text: &mut String, from: &Path, to: &Path) {
+    let from = from.to_string_lossy();
+    if text.contains(from.as_ref()) {
+        *text = text.replace(from.as_ref(), &to.to_string_lossy());
     }
 }
 

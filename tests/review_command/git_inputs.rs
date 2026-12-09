@@ -156,7 +156,10 @@ fn ref_range_uses_merge_base_and_the_requested_head() {
                 }),
             "{report}"
         );
-        assert!(!report.to_string().contains("repopilot-review-"));
+        assert!(
+            !report.to_string().contains("repopilot-review-"),
+            "temporary review checkout leaked into report: {report}"
+        );
     }
     assert!(!root.join("feature.ts").exists());
     assert_eq!(
