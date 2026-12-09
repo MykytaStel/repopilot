@@ -146,8 +146,9 @@ reaching SQL or a shell. Claude gets the list with file and line and must
 restore each check or explain why the change is intended. Each signal is raised
 once per session. Other sensitive changes, such as a dependency bump or an
 edited workflow, stay in the review report and do not stop Claude. It also registers the
-MCP server below and a `review-session` skill. Outside a Git repository the hooks
-do nothing. Inside Git, unavailable review is reported in the hook diagnostics.
+MCP server below and the `prepare-change`, `review-session`, `verify-change`, and
+`handoff-change` skills. Outside a Git repository the hooks do nothing. Inside
+Git, unavailable review is reported in the hook diagnostics.
 
 ## Claude Code: wire the hooks by hand
 
@@ -221,7 +222,8 @@ automation you have already vetted, `--dangerously-bypass-hook-trust` runs them
 without that step. After that, `SessionStart` takes a snapshot and `Stop` runs
 the review. Codex then works the same way as Claude Code: the stop is blocked
 once and the list goes back to the agent. The plugin also registers the MCP
-server and the `review-session` skill.
+server and the `prepare-change`, `review-session`, `verify-change`, and
+`handoff-change` skills.
 
 The hooks run the `repopilot` found on `PATH`. Test-integrity signals need
 RepoPilot 0.24 or newer; check with `repopilot --version`.
