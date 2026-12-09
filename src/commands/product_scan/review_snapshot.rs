@@ -146,6 +146,7 @@ fn rebase_context_graph(summary: &mut ScanSummary, from: &Path, to: &Path) {
     let Some(graph) = &mut summary.artifacts.context_graph_summary else {
         return;
     };
+    repopilot::graph::context::refresh_risky_clusters(graph, &summary.artifacts.findings);
     for file in graph.top_hubs.iter_mut().chain(&mut graph.top_dependencies) {
         file.path = rebase_path(std::mem::take(&mut file.path), from, to);
     }
