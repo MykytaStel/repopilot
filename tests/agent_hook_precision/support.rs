@@ -10,9 +10,12 @@ pub const CLAUDE_SNAPSHOT: &str = "integrations/claude-code/repopilot/scripts/sn
 pub const CLAUDE_GUARD: &str = "integrations/claude-code/repopilot/scripts/guard.sh";
 pub const CURSOR_SNAPSHOT: &str = "integrations/cursor/hooks/repopilot-snapshot.sh";
 pub const CURSOR_GUARD: &str = "integrations/cursor/hooks/repopilot-guard.sh";
-pub const STARTUP: &str = r#"{"hook_event_name":"SessionStart","source":"startup"}"#;
-pub const STOP: &str = r#"{"hook_event_name":"Stop","stop_hook_active":false}"#;
-pub const CURSOR_STOP: &str = r#"{"status":"completed","loop_count":0}"#;
+pub const STARTUP: &str =
+    r#"{"hook_event_name":"SessionStart","source":"startup","session_id":"fixture-session"}"#;
+pub const CURSOR_START: &str =
+    r#"{"hook_event_name":"sessionStart","session_id":"fixture-session"}"#;
+pub const CURSOR_STOP: &str =
+    r#"{"status":"completed","loop_count":0,"session_id":"fixture-session"}"#;
 
 pub const TESTS: &str = r#"import { describe, expect, it } from "vitest";
 
@@ -96,9 +99,23 @@ pub fn start(root: &Path) {
     assert!(run(root, CLAUDE_SNAPSHOT, STARTUP).status.success());
 }
 
+pub fn start_with_session(root: &Path, session_id: &str) {
+    let input = format!(
+        r#"{{"hook_event_name":"SessionStart","source":"startup","session_id":"{session_id}"}}"#
+    );
+    assert!(run(root, CLAUDE_SNAPSHOT, &input).status.success());
+}
+
 /// Stop the Claude Code session; returns the exit code and the feedback.
 pub fn stop(root: &Path) -> (Option<i32>, String) {
-    let output = run(root, CLAUDE_GUARD, STOP);
+    stop_with_session(root, "fixture-session")
+}
+
+pub fn stop_with_session(root: &Path, session_id: &str) -> (Option<i32>, String) {
+    let input = format!(
+        r#"{{"hook_event_name":"Stop","stop_hook_active":false,"session_id":"{session_id}"}}"#
+    );
+    let output = run(root, CLAUDE_GUARD, &input);
     let feedback = String::from_utf8_lossy(&output.stderr).into_owned();
     (output.status.code(), feedback)
 }
