@@ -85,7 +85,7 @@ fn start(
             ensure_identity(&existing, worktree, client, session_id)?;
             ensure_revision(root, &existing)?;
             write_session_snapshot(&existing, path)?;
-            print_summary(path, &existing, "continued existing session");
+            print_summary(&existing, "continued existing session");
             return Ok(());
         }
         Err(SnapshotError::Missing { .. }) => {}
@@ -154,7 +154,7 @@ fn start(
         }),
     };
     write_session_snapshot(&snapshot, path)?;
-    print_summary(path, &snapshot, "started");
+    print_summary(&snapshot, "started");
     Ok(())
 }
 
@@ -197,7 +197,7 @@ fn resume(
     session.completed_at = None;
     session.result_ref = None;
     write_session_snapshot(&snapshot, path)?;
-    print_summary(path, &snapshot, "resumed");
+    print_summary(&snapshot, "resumed");
     Ok(())
 }
 
@@ -216,7 +216,7 @@ fn finish(
     if snapshot.session.as_ref().is_some_and(|session| {
         session.status == SessionStatus::Completed && result_ref.is_none() && result_json.is_none()
     }) {
-        print_summary(path, &snapshot, "already completed");
+        print_summary(&snapshot, "already completed");
         return Ok(());
     }
     let session = snapshot.session.as_mut().expect("validated session record");
@@ -231,7 +231,7 @@ fn finish(
         _ => format!("repopilot review --since-snapshot --session-id {session_id}"),
     });
     write_session_snapshot(&snapshot, path)?;
-    print_summary(path, &snapshot, "completed");
+    print_summary(&snapshot, "completed");
     Ok(())
 }
 

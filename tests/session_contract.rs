@@ -92,6 +92,10 @@ fn repeated_start_resume_and_finish_preserve_the_session_boundary() {
         "{}",
         String::from_utf8_lossy(&finished.stderr)
     );
+    let summary = String::from_utf8_lossy(&finished.stdout);
+    assert!(summary.contains("Result: available"));
+    assert!(!summary.contains("s-123"));
+    assert!(!summary.contains(".repopilot/sessions/"));
     let state = session_json(repo.path(), "s-123");
     assert_eq!(state["session"]["status"], "completed");
     assert!(state["session"]["completed_at"].as_str().is_some());
@@ -215,7 +219,7 @@ fn session_record_path(root: &Path, session_id: &str) -> PathBuf {
             return path;
         }
     }
-    panic!("missing session {session_id}");
+    panic!("session record not found");
 }
 
 fn run_with_input(root: &Path, args: &[&str], input: &[u8]) -> Output {

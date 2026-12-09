@@ -75,7 +75,7 @@ fn session_path(root: &Path, session_id: &str) -> std::path::PathBuf {
             return path;
         }
     }
-    panic!("session {session_id} missing");
+    panic!("session record not found");
 }
 
 fn run(root: &Path, args: &[&str]) -> Output {

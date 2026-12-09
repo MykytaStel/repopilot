@@ -36,9 +36,16 @@ fn snapshot_writes_default_marker_with_current_head() {
     );
 
     let stdout = String::from_utf8_lossy(&output.stdout);
+    let session_id = snapshot["session"]["session_id"]
+        .as_str()
+        .expect("snapshot session id");
     assert!(stdout.contains("RepoPilot Snapshot"));
     assert!(stdout.contains("Snapshot written to:"));
-    assert!(stdout.contains("repopilot review --since-snapshot"));
+    assert!(
+        stdout.contains("Review with: repopilot review --since-snapshot --session-id <session-id>")
+    );
+    assert!(!stdout.contains(session_id));
+    assert!(!stdout.contains(".repopilot/sessions/"));
 }
 
 #[cfg(unix)]

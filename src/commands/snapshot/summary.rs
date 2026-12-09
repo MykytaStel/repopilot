@@ -1,11 +1,10 @@
 use super::Snapshot;
-use std::path::Path;
 
-pub(super) fn print_summary(path: &Path, snapshot: &Snapshot, transition: &str) {
+pub(super) fn print_summary(snapshot: &Snapshot, transition: &str) {
     println!("RepoPilot Snapshot");
-    println!("Record: {}", path.display());
+    println!("Record: worktree-local session state");
     println!("Session transition: {transition}");
-    println!("Snapshot written to: {}", path.display());
+    println!("Snapshot written to: worktree-local session store");
     println!(
         "Client: {}",
         snapshot
@@ -17,7 +16,6 @@ pub(super) fn print_summary(path: &Path, snapshot: &Snapshot, transition: &str) 
         println!("Baseline: {baseline} (pinned for this worktree and session)");
     }
     if let Some(session) = &snapshot.session {
-        println!("Session ID: {}", session.session_id);
         println!("Worktree: {}", session.worktree.id);
         println!("Status: {:?}", session.status);
         println!(
@@ -30,12 +28,9 @@ pub(super) fn print_summary(path: &Path, snapshot: &Snapshot, transition: &str) 
                 session.review_boundary.attribution_limit
             );
         }
-        if let Some(result) = &session.result_ref {
-            println!("Result: {result}");
+        if session.result_ref.is_some() {
+            println!("Result: available");
         }
-        println!(
-            "Review with: repopilot review --since-snapshot --session-id {}",
-            session.session_id
-        );
+        println!("Review with: repopilot review --since-snapshot --session-id <session-id>");
     }
 }
