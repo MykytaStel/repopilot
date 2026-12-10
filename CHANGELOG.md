@@ -8,6 +8,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Add MCP change-workflow routing for preparation, exact evidence explanation,
+  and single-check selection; review results include a bounded machine summary
+  shared with their legacy-readable text, including scope, decision, coverage,
+  evidence location, revision handle, and next action.
 - Share Claude Code and Codex session hook decisions: record a session baseline,
   distinguish review and gate outcomes, reuse an unchanged result, and provide
   one actionable stop response without repeating an active prompt.

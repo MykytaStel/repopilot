@@ -55,6 +55,15 @@ idempotent, closed-world behavior. The review tool's annotations describe its wo
 `openWorldHint=true`, because its optional `verify` input can run configured
 checks.
 
+Review results add `structuredContent.workflow_summary`, a bounded projection
+of the existing decision and evidence contract. It carries the review scope,
+decision, coverage and verification state, one evidence occurrence with its
+locator, the `analysisHandle`, `workspaceRevision`, and the canonical next
+action. The Markdown content block renders these same fields for clients that
+only read legacy text responses. Full findings and signals remain available in
+the report and through pagination. `repopilot://analyses` lists retained
+handles and a `stale` flag so clients can select a report before continuing.
+
 The default review analysis does not run configured verification checks. A
 non-empty `verify` array requests configured check IDs; each check runs only
 after a separate form-mode Elicitation approval from a client that negotiated
@@ -283,8 +292,31 @@ explicitly selects an allowlisted repository check through `verify`.
 
 ## Prompts
 
-- `review-change`: prepare an agent to inspect the current change.
-- `fix-top-risk`: prepare a constrained remediation pass over the highest risk.
+- `review-change`: retains its original prompt name and accepts an optional
+  `workflow` argument: `review` (default), `prepare`, `explain-evidence`, or
+  `choose-check`. The other optional arguments pass a path/base, an existing
+  analysis handle, one finding or signal ID and occurrence locator, or one
+  configured check ID. Use `prompts/list` to discover the argument descriptions.
+- `fix-top-risk`: retains its original prompt name; it now asks for one exact
+  finding occurrence, explains it from the originating scan handle, and plans
+  one bounded remediation.
+
+The workflow order is deliberate:
+
+| Scenario | MCP prompt | Tools-only route | Manual CLI route |
+|---|---|---|---|
+| Prepare a change | `review-change` with `workflow=prepare` | `repopilot_review_change` → `repopilot_context` with the returned `analysis_handle` | `repopilot ai context PATH`, then `repopilot review PATH --format json --detail full` (add the same `--base REF` when reviewing a branch) |
+| Explain one occurrence | `review-change` with `workflow=explain-evidence` | `repopilot_explain_finding` or `repopilot_explain_review_signal` with the selected ID, occurrence locator, and review `analysis_handle` | `repopilot review PATH --format json --detail full`; for a signal, use `--explain-signal ID` and its `--explain-signal-path` / `--explain-signal-line` options |
+| Select one check | `review-change` with `workflow=choose-check` | Make a fresh `repopilot_review_change` call with the same path/base and exactly one configured `verify` ID; the client may request one-time consent | `repopilot review PATH --verify CHECK_ID` with the same scope and `--base REF` if used |
+
+After the first MCP review, pass its handle to context, explain, and pagination
+calls so they use the same retained report and workspace revision. Review pages
+accept the handle with offsets; only pagination/detail inputs may accompany it.
+If a handle is stale or the workspace changes, obtain a fresh review before
+continuing. Verification selection cannot be appended to a retained handle:
+repeat the review with its original scope and selected check to create a fresh
+analysis. Clients that do not support MCP prompts can follow the tools-only
+route from the `initialize` instructions and tool descriptions.
 
 ## Lifecycle
 

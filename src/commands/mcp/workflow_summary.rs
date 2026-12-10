@@ -1,0 +1,177 @@
+use serde_json::{Value, json};
+
+const MAX_SUMMARY_LIMITS: usize = 4;
+
+pub(super) fn from_review(
+    report: &Value,
+    analysis_handle: Option<&str>,
+    workspace_revision: &str,
+) -> Value {
+    let empty = Value::Null;
+    let evidence = report.get("evidence").unwrap_or(&empty);
+    let proof = report.get("change_proof").unwrap_or(&empty);
+    let scope = evidence_scope(evidence, proof);
+    let provenance = evidence.get("provenance").unwrap_or(&empty);
+    let decision = report.get("decision").unwrap_or(&empty);
+    let sources = primary_source(report).into_iter().collect::<Vec<_>>();
+    let omitted_sources = source_count(report).saturating_sub(sources.len());
+
+    json!({
+        "scope": scope_summary(scope, provenance),
+        "decision": decision_summary(decision),
+        "coverage": coverage_summary(evidence, scope, provenance, proof),
+        "sources": sources,
+        "omitted_sources": omitted_sources,
+        "next_action": value(decision, "next_action"),
+        "analysis_handle": analysis_handle,
+        "workspace_revision": workspace_revision
+    })
+}
+
+fn evidence_scope<'a>(evidence: &'a Value, proof: &'a Value) -> &'a Value {
+    let empty = evidence;
+    evidence
+        .get("scope")
+        .or_else(|| proof.get("coverage"))
+        .unwrap_or(empty)
+}
+
+fn scope_summary(scope: &Value, provenance: &Value) -> Value {
+    json!({
+        "mode": value(scope, "scope"),
+        "requested_files": value(scope, "requested_files"),
+        "analyzed_files": value(scope, "analyzed_files"),
+        "excluded_files": value(scope, "excluded_files"),
+        "unsupported_files": value(scope, "unsupported_files"),
+        "policy_skipped_files": value(scope, "policy_skipped_files"),
+        "base_ref": value(provenance, "base_ref"),
+        "base_commit": value(provenance, "base_commit"),
+        "head_commit": value(provenance, "head_commit")
+    })
+}
+
+fn decision_summary(decision: &Value) -> Value {
+    json!({
+        "verdict": value(decision, "verdict"),
+        "why": value(decision, "why"),
+        "gates": value(decision, "gates")
+    })
+}
+
+fn coverage_summary(evidence: &Value, scope: &Value, provenance: &Value, proof: &Value) -> Value {
+    let limits = bounded_items(evidence.get("coverage_limits"), MAX_SUMMARY_LIMITS);
+    let total_limits = evidence
+        .get("coverage_limits")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    let (capability_gaps, total_capability_gaps) = capability_gaps(proof);
+    json!({
+        "status": value(evidence, "coverage_status"),
+        "scope": scope.clone(),
+        "limits": limits,
+        "omitted_limits": total_limits.saturating_sub(MAX_SUMMARY_LIMITS),
+        "capability_gaps": capability_gaps,
+        "omitted_capability_gaps": total_capability_gaps.saturating_sub(MAX_SUMMARY_LIMITS),
+        "selected_checks": value(provenance, "selected_checks"),
+        "verification_obligations": value(proof, "obligations")
+    })
+}
+
+fn capability_gaps(proof: &Value) -> (Vec<Value>, usize) {
+    let gaps = proof
+        .get("capability_coverage")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter(|item| item.get("status").and_then(Value::as_str) != Some("assessed"))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    let total = gaps.len();
+    (gaps.into_iter().take(MAX_SUMMARY_LIMITS).collect(), total)
+}
+
+fn value(parent: &Value, key: &str) -> Value {
+    parent.get(key).cloned().unwrap_or(Value::Null)
+}
+
+fn bounded_items(value: Option<&Value>, limit: usize) -> Vec<Value> {
+    value
+        .and_then(Value::as_array)
+        .map(|items| items.iter().take(limit).cloned().collect())
+        .unwrap_or_default()
+}
+
+fn primary_source(report: &Value) -> Option<Value> {
+    primary_finding(report).or_else(|| primary_signal(report))
+}
+
+fn primary_finding(report: &Value) -> Option<Value> {
+    report
+        .get("findings")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter(|finding| finding.get("in_diff").and_then(Value::as_bool) != Some(false))
+        .find_map(finding_source)
+}
+
+fn primary_signal(report: &Value) -> Option<Value> {
+    ["definitely", "maybe"]
+        .into_iter()
+        .filter_map(|tier| report.pointer(&format!("/tiered_signals/{tier}")))
+        .filter_map(Value::as_array)
+        .flat_map(|signals| signals.iter())
+        .find_map(signal_source)
+}
+
+fn source_count(report: &Value) -> usize {
+    let findings = report
+        .get("findings")
+        .and_then(Value::as_array)
+        .map_or(0, |findings| {
+            findings
+                .iter()
+                .filter(|finding| finding.get("in_diff").and_then(Value::as_bool) != Some(false))
+                .filter(|finding| finding_source(finding).is_some())
+                .count()
+        });
+    findings
+        + ["definitely", "maybe"]
+            .into_iter()
+            .filter_map(|tier| report.pointer(&format!("/tiered_signals/{tier}")))
+            .filter_map(Value::as_array)
+            .map(|signals| {
+                signals
+                    .iter()
+                    .filter(|signal| signal_source(signal).is_some())
+                    .count()
+            })
+            .sum::<usize>()
+}
+
+fn finding_source(finding: &Value) -> Option<Value> {
+    let evidence = finding
+        .get("evidence")
+        .and_then(Value::as_array)
+        .and_then(|items| items.first());
+    let id = finding.get("id").and_then(Value::as_str)?;
+    let path = evidence?.get("path")?;
+    Some(json!({
+        "kind": "finding",
+        "id": id,
+        "path": path,
+        "line_start": evidence.and_then(|item| item.get("line_start"))
+    }))
+}
+
+fn signal_source(signal: &Value) -> Option<Value> {
+    let path = signal.get("path").filter(|path| path.is_string())?;
+    Some(json!({
+        "kind": "review_signal",
+        "id": signal.get("signal_id")?.as_str()?,
+        "path": path,
+        "line": signal.get("line").or_else(|| signal.get("line_start")).cloned().unwrap_or(Value::Null)
+    }))
+}

@@ -926,7 +926,7 @@ def check_mcp_verification_docs(
     review_rows = [
         line
         for line in mcp_docs.splitlines()
-        if line.strip().startswith("|") and "`repopilot_review_change`" in line
+        if line.strip().startswith("| `repopilot_review_change` |")
     ]
     normalized = " ".join(mcp_docs.casefold().split())
     required = (
