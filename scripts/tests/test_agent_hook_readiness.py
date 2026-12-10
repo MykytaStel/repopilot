@@ -30,16 +30,35 @@ case "$1" in
       exit 7
     fi
     session_id=
+    transition=
     for arg in "$@"; do
-      if [ "$previous" = --session-id ]; then session_id=$arg; fi
-      previous=$arg
+      case "$arg" in
+        --session-id) previous=--session-id ;;
+        --transition) previous=--transition ;;
+        *)
+          if [ "$previous" = --session-id ]; then session_id=$arg; fi
+          if [ "$previous" = --transition ]; then transition=$arg; fi
+          previous=$arg
+          ;;
+      esac
     done
-    mkdir -p .repopilot/sessions || exit 7
     record=".repopilot/sessions/${session_id}.json"
-    temporary=".repopilot/sessions/.${session_id}.tmp"
-    echo ready > "$temporary" || exit 7
-    mv -f "$temporary" "$record" || exit 7
-    echo ready > .repopilot/snapshot.json || exit 7
+    case "$transition" in
+      start)
+        mkdir -p .repopilot/sessions || exit 7
+        temporary=".repopilot/sessions/.${session_id}.tmp"
+        echo ready > "$temporary" || exit 7
+        mv -f "$temporary" "$record" || exit 7
+        echo ready > .repopilot/snapshot.json || exit 7
+        ;;
+      resume|finish)
+        [ "$(cat "$record" 2>/dev/null)" = ready ] || {
+          echo "session baseline missing" >&2
+          exit 7
+        }
+        ;;
+      *) exit 8 ;;
+    esac
     ;;
   review)
     if [ "$2" = --help ]; then
@@ -211,17 +230,32 @@ class AgentHookReadinessTests(unittest.TestCase):
         stopped = self.run_hook("claude-stop")
         message = self.claude_message(stopped)
         self.assertIn("review not run", message)
+        self.assertIn("gate not run", message)
         self.assertIn("review failed", message)
         self.assertIn("review tool exited unsuccessfully", message)
         self.assertIn("session baseline missing", self.result_text(stopped))
 
-    def test_failed_snapshot_invalidates_the_prior_session_baseline(self) -> None:
+    def test_failed_snapshot_does_not_reuse_a_legacy_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
         for name in ("claude-start", "cursor-start"):
             with self.subTest(hook=name):
                 result = self.run_hook(name, TEST_SNAPSHOT_FAILURE="1")
                 self.assertIn("snapshot", self.result_text(result).lower())
+                self.assertTrue(
+                    "baseline not prepared" in self.result_text(result)
+                    or "unavailable" in self.result_text(result)
+                )
                 self.assertFalse((self.repo / ".repopilot/sessions/test-session.json").exists())
+                stop_name = name.replace("start", "stop")
+                stopped = self.run_hook(stop_name)
+                if stop_name == "claude-stop":
+                    message = self.claude_message(stopped)
+                    self.assertIn("review not run", message)
+                    self.assertIn("gate not run", message)
+                    self.assertIn("session baseline missing", self.result_text(stopped))
+                else:
+                    self.assertIn("session review unavailable", self.result_text(stopped))
+                    self.assertIn("session baseline missing", self.result_text(stopped))
 
     def test_failed_review_and_missing_snapshot_are_visible(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
@@ -274,22 +308,28 @@ class AgentHookReadinessTests(unittest.TestCase):
             os.chflags(record, 0)
 
     @unittest.skipUnless(sys.platform == "darwin", "macOS deletion ACL regression")
-    def test_delete_denied_acl_invalidates_writable_metadata(self) -> None:
+    def test_delete_denied_acl_does_not_reuse_a_legacy_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
         record = self.repo / ".repopilot/sessions/test-session.json"
-        record.write_text("prior baseline")
-        subprocess.run(
-            [shutil.which("chmod"), "+a", "everyone deny delete", str(record)],
-            check=True,
-        )
-        try:
-            started = self.run_hook("claude-start")
-            self.assertIn("baseline not prepared", self.result_text(started))
-            stopped = self.run_hook("claude-stop")
-            self.assertIn("review not run", self.claude_message(stopped))
-            self.assertIn("session baseline missing", self.result_text(stopped))
-        finally:
-            subprocess.run([shutil.which("chmod"), "-N", str(record)], check=True)
+        for name in ("claude-start", "cursor-start"):
+            with self.subTest(hook=name):
+                record.write_text("prior baseline")
+                subprocess.run(
+                    [shutil.which("chmod"), "+a", "everyone deny delete", str(record)],
+                    check=True,
+                )
+                try:
+                    started = self.run_hook(name, TEST_SNAPSHOT_FAILURE="1")
+                    self.assertTrue(
+                        "baseline not prepared" in self.result_text(started)
+                        or "unavailable" in self.result_text(started)
+                    )
+                    stop_name = name.replace("start", "stop")
+                    stopped = self.run_hook(stop_name)
+                    self.assertIn("baseline missing", self.result_text(stopped))
+                    self.assertNotIn("review performed", self.result_text(stopped))
+                finally:
+                    subprocess.run([shutil.which("chmod"), "-N", str(record)], check=True)
 
     def test_current_prerelease_and_new_major_versions_keep_healthy_hooks_quiet(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
