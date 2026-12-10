@@ -330,16 +330,33 @@ class AgentHookReadinessTests(unittest.TestCase):
     def test_immutable_metadata_cannot_be_reused_after_failed_start(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
         record = self.repo / ".repopilot/sessions/test-session.json"
-        record.write_text("prior baseline")
-        os.chflags(record, stat.UF_IMMUTABLE)
-        try:
-            started = self.run_hook("claude-start")
-            self.assertIn("baseline not prepared", self.result_text(started))
-            stopped = self.run_hook("claude-stop")
-            self.assertIn("review not run", self.claude_message(stopped))
-            self.assertIn("session baseline missing", self.result_text(stopped))
-        finally:
-            os.chflags(record, 0)
+        pairs = (
+            ("claude-start", "claude-stop"),
+            ("cursor-start", "cursor-stop"),
+        )
+        shells = ("sh", "dash") if shutil.which("dash") else ("sh",)
+        for start_name, stop_name in pairs:
+            for shell in shells:
+                with self.subTest(hook=start_name, shell=shell):
+                    record.write_text("prior baseline")
+                    os.chflags(record, stat.UF_IMMUTABLE)
+                    try:
+                        started = self.run_hook(start_name, shell=shell)
+                        start_text = self.result_text(started).lower()
+                        self.assertTrue(
+                            "permission" in start_text or "operation not permitted" in start_text
+                        )
+                        stopped = self.run_hook(stop_name, shell=shell)
+                        stop_text = self.result_text(stopped)
+                        self.assertIn("baseline missing", stop_text)
+                        self.assertNotIn("review performed", stop_text)
+                        if stop_name == "claude-stop":
+                            self.assertIn("review not run", self.claude_message(stopped))
+                            self.assertIn("gate not run", self.claude_message(stopped))
+                        else:
+                            self.assertIn("session review unavailable", stop_text)
+                    finally:
+                        os.chflags(record, 0)
 
     @unittest.skipUnless(sys.platform == "darwin", "macOS deletion ACL regression")
     def test_delete_denied_acl_does_not_reuse_a_legacy_baseline(self) -> None:
