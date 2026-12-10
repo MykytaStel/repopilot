@@ -7,6 +7,7 @@ use crate::review::intent::IntentContext;
 use crate::review::ownership::{OwnershipDiagnostic, OwnershipSummary};
 use crate::review::signals::BoundarySignal;
 use crate::review::signals::tiered::TieredSignals;
+use crate::review::symbol_impact::SymbolImpactMap;
 use crate::review::verification::VerificationPolicy;
 use crate::scan::types::ScanSummary;
 use crate::verification::VerificationOutcome;
@@ -46,6 +47,8 @@ pub struct ReviewReport {
     pub changed_files: Vec<ChangedFile>,
     pub blast_radius: Vec<PathBuf>,
     pub impact_paths: ImpactPaths,
+    /// Bounded JS/TS declaration-to-caller/test map for changed symbols.
+    pub symbol_impact: Option<SymbolImpactMap>,
     pub ownership: OwnershipSummary,
     pub ownership_diagnostics: Vec<OwnershipDiagnostic>,
     pub boundary_signals: Vec<BoundarySignal>,

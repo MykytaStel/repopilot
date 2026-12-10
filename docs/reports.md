@@ -320,6 +320,12 @@ finding-only `ci_gate`. `review_timings` reports `diff_loading_us`,
 `review_signals_us`, `gating_us`, `rendering_us`, and `integrity_us` (the integrity
 analysis share of `review_signals_us`).
 
+When a changed JS/TS declaration index is available, review reports also include
+`symbol_impact`: matched declaration changes, before/after direct callers and
+test calls, coverage limits, and unresolved or ambiguous call reasons. This
+field is informational and does not affect findings or gates. SARIF carries the
+same map under `runs[].properties.symbolImpact`.
+
 `impact_paths.files` retains `direct_dependents` and `transitive_dependents` and
 adds `routes`. Each route names a `dependent` and a deterministic shortest
 static import path in `files`, beginning with the changed file and ending at

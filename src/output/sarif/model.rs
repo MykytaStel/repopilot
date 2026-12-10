@@ -29,6 +29,8 @@ pub struct SarifRunProperties {
     pub evidence: Option<serde_json::Value>,
     #[serde(rename = "proofReceipt", skip_serializing_if = "Option::is_none")]
     pub proof_receipt: Option<serde_json::Value>,
+    #[serde(rename = "symbolImpact", skip_serializing_if = "Option::is_none")]
+    pub symbol_impact: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verification: Option<Vec<crate::verification::VerificationOutcome>>,
 }

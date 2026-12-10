@@ -482,6 +482,7 @@ fn report_with_ownership(ownership: OwnershipSummary) -> ReviewReport {
         }],
         blast_radius: Vec::new(),
         impact_paths: Default::default(),
+        symbol_impact: None,
         ownership,
         ownership_diagnostics: Vec::new(),
         boundary_signals: Vec::new(),

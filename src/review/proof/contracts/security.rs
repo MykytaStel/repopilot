@@ -205,6 +205,7 @@ mod tests {
             changed_files,
             blast_radius: Vec::new(),
             impact_paths: impact,
+            symbol_impact: None,
             ownership: Default::default(),
             ownership_diagnostics: Vec::new(),
             boundary_signals: vec![BoundarySignal {

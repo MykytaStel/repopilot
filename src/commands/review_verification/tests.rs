@@ -155,6 +155,7 @@ pub(super) fn empty_report(root: &std::path::Path) -> ReviewReport {
         changed_files: Vec::new(),
         blast_radius: Vec::new(),
         impact_paths: Default::default(),
+        symbol_impact: None,
         ownership: Default::default(),
         ownership_diagnostics: Vec::new(),
         boundary_signals: Vec::new(),

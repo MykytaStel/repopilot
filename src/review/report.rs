@@ -16,6 +16,7 @@ use crate::review::model::{ReviewFindingStatus, ReviewReport, ReviewTimings};
 use crate::review::ownership::{OwnershipIndex, OwnershipSummary};
 use crate::review::paths::normalized_review_path;
 use crate::review::signals::{BoundarySignal, composites, tiered};
+use crate::review::symbol_impact::for_review;
 use crate::review::verification::VerificationPolicy;
 use crate::risk::{apply_blast_radius_overlay, apply_review_overlay};
 use crate::scan::session::AnalysisSession;
@@ -116,10 +117,10 @@ pub fn build_review_report_from_input(
         target,
         changed_files,
     } = input;
-    let target = target.as_borrowed();
+    let symbol_impact = for_review(&repo_root, target.as_borrowed(), &changed_files, &summary);
     let (boundary_signals, content_signals) = detect_review_signals(
         &repo_root,
-        target,
+        target.as_borrowed(),
         &changed_files,
         &config.security_boundary,
         ContentToggles {
@@ -143,6 +144,7 @@ pub fn build_review_report_from_input(
         changed_files,
         boundary_signals,
         content_signals,
+        symbol_impact,
         config.review.impact_path_depth,
     );
     report.intent.critical_paths = config.review.critical_paths.clone();
@@ -156,6 +158,7 @@ fn classify_findings(
     changed_files: Vec<ChangedFile>,
     mut boundary_signals: Vec<BoundarySignal>,
     content_signals: super::content_signals::ContentSignals,
+    symbol_impact: Option<crate::review::symbol_impact::SymbolImpactMap>,
     impact_path_depth: usize,
 ) -> ReviewReport {
     let mut summary = baseline_report.summary;
@@ -226,6 +229,7 @@ fn classify_findings(
         changed_files,
         blast_radius,
         impact_paths,
+        symbol_impact,
         ownership,
         ownership_diagnostics: ownership_discovery.diagnostics,
         boundary_signals,

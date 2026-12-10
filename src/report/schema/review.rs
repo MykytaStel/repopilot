@@ -10,6 +10,7 @@ use crate::review::proof::{
 };
 use crate::review::signals::BoundarySignal;
 use crate::review::signals::tiered::TieredSignals;
+use crate::review::symbol_impact::SymbolImpactMap;
 
 #[derive(Debug, Serialize)]
 pub struct ReviewJsonReport<'a> {
@@ -37,6 +38,8 @@ pub struct ReviewJsonReport<'a> {
     /// `boundary_signals` remains as a compatibility view and feeds the
     /// `definitely` tier.
     pub tiered_signals: &'a TieredSignals,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub symbol_impact: Option<&'a SymbolImpactMap>,
     pub review_timings: crate::review::model::ReviewTimings,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scan_timings: Option<&'a ScanTimings>,
@@ -102,6 +105,7 @@ impl<'a> ReviewJsonReport<'a> {
             proof_receipt,
             boundary_signals: &report.boundary_signals,
             tiered_signals: &report.tiered_signals,
+            symbol_impact: report.symbol_impact.as_ref(),
             review_timings: report.timings,
             scan_timings: report.summary.scan_timings.as_ref(),
             context_graph_summary: report.summary.artifacts.context_graph_summary.as_ref(),

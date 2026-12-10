@@ -48,6 +48,10 @@ pub fn render_markdown_with_gates(
     render_markdown_blast_radius(&mut output, report);
     render_markdown_impact_paths(&mut output, report);
     render_markdown_tiered_signals(&mut output, report);
+    super::symbol_impact_render::render_optional_markdown(
+        &mut output,
+        report.symbol_impact.as_ref(),
+    );
     render_markdown_verification(&mut output, report);
     render_markdown_findings_group(
         &mut output,

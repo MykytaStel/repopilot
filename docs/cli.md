@@ -268,6 +268,12 @@ Use `--scope full --profile strict` for the previous full-repository audit view.
 
 When coupling data is available, review also shows **blast radius**: files that import changed files and may need extra attention.
 
+For changed JS/TS declarations, review can also show **Symbol impact** with
+direct identifier callers and test calls from the observed importer inventory.
+This bounded map is informational: it does not alter findings or gates. Its
+coverage status lists omitted or unsupported inputs, and unresolved or
+ambiguous calls include their reason and observed candidates when available.
+
 By default, review compares the working tree against `HEAD` (staged, unstaged, and untracked changes). Pass `--base` to review a branch range for CI.
 
 Review has two independent gate axes (see [Gates](#gates)): the **finding gate**
@@ -626,7 +632,7 @@ repopilot mcp [--root PATH]
 
 | Tool | Description |
 |------|-------------|
-| `repopilot_review_change` | Changed/full review with findings, tiered signals, blast radius, and gate result |
+| `repopilot_review_change` | Changed/full review with findings, tiered signals, blast radius, JS/TS symbol impact, and gate result |
 | `repopilot_scan` | Full repository audit as a JSON report |
 | `repopilot_context` | Budgeted, AI-ready Markdown brief (optional `focus`, `budget`) |
 | `repopilot_explain_file` | How one file is classified and which rules and signals apply |

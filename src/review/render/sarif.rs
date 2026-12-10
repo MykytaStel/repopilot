@@ -110,6 +110,9 @@ pub fn render_review_sarif_with_gates(
         run.properties.decision = Some(serde_json::to_value(decision)?);
         run.properties.evidence = Some(serde_json::to_value(evidence)?);
         run.properties.proof_receipt = Some(serde_json::to_value(proof_receipt)?);
+        if let Some(symbol_impact) = &report.symbol_impact {
+            run.properties.symbol_impact = Some(serde_json::to_value(symbol_impact)?);
+        }
         if !report.verification.is_empty() {
             run.properties.verification = Some(report.verification.clone());
         }

@@ -62,11 +62,19 @@ pub fn render_review_html(
             review_gate,
         ),
         change_map = html_sections::render_change_map(report, &proof),
-        impact = html_sections::render_impact(report),
+        impact = render_impact_with_symbols(report),
         signals = html_sections::render_signals(&report.tiered_signals),
         verification = html_sections::render_verification(report, &proof),
         findings = html_sections::render_findings(report),
     )
+}
+
+fn render_impact_with_symbols(report: &ReviewReport) -> String {
+    let mut impact = html_sections::render_impact(report);
+    impact.push_str(&super::symbol_impact_render::render_html(
+        report.symbol_impact.as_ref(),
+    ));
+    impact
 }
 
 fn render_proof_card(

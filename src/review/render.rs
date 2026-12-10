@@ -6,6 +6,7 @@ mod html_assets;
 mod json;
 mod markdown;
 mod sarif;
+mod symbol_impact_render;
 
 use crate::baseline::gate::CiGateResult;
 use crate::output::{DetailLevel, FindingRenderLimit, OutputFormat};

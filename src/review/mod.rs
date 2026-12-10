@@ -21,6 +21,7 @@ mod report;
 pub(crate) mod revisions;
 mod signal_pass;
 pub mod signals;
+pub mod symbol_impact;
 pub mod verification;
 
 pub use blast_radius::compute_blast_radius;

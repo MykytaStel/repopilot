@@ -358,6 +358,7 @@ mod tests {
         .with_javascript_symbols(Some(JavaScriptSymbolFacts {
             exports: vec![ExportedSymbolFact {
                 name: "loadUser".to_string(),
+                local_name: Some("loadUser".to_string()),
                 kind: SymbolKind::Value,
                 line_start: 1,
                 line_end: 1,
