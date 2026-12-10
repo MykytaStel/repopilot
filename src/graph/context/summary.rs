@@ -213,6 +213,7 @@ pub(super) fn build_language_summary(
             |(name, files_analyzed)| crate::scan::types::LanguageSummary {
                 name,
                 files_analyzed,
+                ..Default::default()
             },
         )
         .collect::<Vec<_>>();

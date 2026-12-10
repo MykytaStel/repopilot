@@ -11,7 +11,7 @@ use crate::review::model::{ReviewReport, SeverityCounts};
 use crate::risk::RiskSummary;
 use crate::scan::types::{
     AssessmentStatus, HiddenSuggestionSummary, LanguageSummary, ScanCacheTelemetry, ScanDiagnostic,
-    ScanMode, ScanSummary, ScanTimings,
+    ScanMode, ScanSummary, ScanTimings, WorkspacePackageCoverage,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -115,6 +115,8 @@ pub struct ScanJsonReport<'a> {
     pub visibility_profile: Option<&'a str>,
     pub files_skipped_by_limit: usize,
     pub files_skipped_repopilotignore: usize,
+    #[serde(skip_serializing_if = "workspace_coverage_empty")]
+    pub workspace_coverage: &'a [WorkspacePackageCoverage],
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repopilotignore_path: Option<&'a PathBuf>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -180,6 +182,7 @@ impl<'a> ScanJsonReport<'a> {
             visibility_profile: summary.visibility_profile.as_deref(),
             files_skipped_by_limit: summary.metrics.files_skipped_by_limit,
             files_skipped_repopilotignore: summary.metrics.files_skipped_repopilotignore,
+            workspace_coverage: &summary.artifacts.workspace_coverage,
             repopilotignore_path: summary.repopilotignore_path.as_ref(),
             scan_timings: summary.scan_timings.as_ref(),
             cache_telemetry: summary.cache_telemetry.as_ref(),
@@ -193,6 +196,10 @@ impl<'a> ScanJsonReport<'a> {
             rule_false_positive_notes: rule_false_positive_notes(&summary.artifacts.findings),
         }
     }
+}
+
+fn workspace_coverage_empty(coverage: &&[WorkspacePackageCoverage]) -> bool {
+    coverage.is_empty()
 }
 
 fn rule_false_positive_notes(

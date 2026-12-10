@@ -4,6 +4,7 @@ use crate::frameworks::FrameworkProject;
 use crate::frameworks::ReactNativeArchitectureProfile;
 use crate::scan::types::LanguageSummary;
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -20,6 +21,7 @@ pub struct ScanFacts {
     pub binary_files_skipped: usize,
     pub skipped_bytes: u64,
     pub languages: Vec<LanguageSummary>,
+    pub language_skipped: HashMap<String, usize>,
     pub files: Vec<FileFacts>,
     pub artifacts: BTreeMap<PathBuf, ParsedArtifact>,
     /// Current content hashes keyed by file path. Repository context persists

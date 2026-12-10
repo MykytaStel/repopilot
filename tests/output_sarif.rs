@@ -156,6 +156,21 @@ fn sarif_result_includes_partial_fingerprints() {
 }
 
 #[test]
+fn sarif_location_normalizes_windows_separators_and_unicode() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let mut finding = make_finding_with_package("test.rule", None);
+    finding.evidence[0].path = PathBuf::from("packages\\api\\src\\звіт.rs");
+
+    let sarif = findings_to_sarif(&[finding], temp.path());
+    let value = serde_json::to_value(&sarif).expect("SARIF JSON");
+
+    assert_eq!(
+        value["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        "packages/api/src/звіт.rs"
+    );
+}
+
+#[test]
 fn sarif_result_properties_include_category() {
     let finding = make_finding_with_package("security.secret-candidate", None);
     let sarif = findings_to_sarif(&[finding], &PathBuf::from("."));

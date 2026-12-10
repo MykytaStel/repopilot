@@ -111,6 +111,7 @@ output excerpts, not complete input fixtures for a report reader.
 | `signal_quality` | object | Compatibility alias for `visible_signal_quality`. |
 | `cache_telemetry` | object | Optional changed-scan cache summary with hits, misses, changed-file reasons, per-file cache decisions, and cache timing impact. |
 | `scan_timings` | object | Optional engine timing metadata. `file_scan_us` remains the compatibility aggregate; newer fields break out `discovery_us`, `file_analysis_us`, `parse_us` (tree-sitter parsing within file analysis), `enrichment_us`, `risk_scoring_us`, `contract_validation_us`, and `report_finalization_us`. |
+| `workspace_coverage` | array | Present for `scan --workspace`; one file-coverage record for the workspace root and each detected package. |
 | `local_feedback` | object | Optional summary of `.repopilot/feedback.yml` suppressions applied during this scan or review. |
 | `diagnostics` | array | Optional structured warnings/errors captured during a scan, such as workspace partial failures. |
 | `rule_false_positive_notes` | object | Optional map of rule id → registry false-positive notes for every rule that fired, so consumers can self-triage without a catalog lookup. |
@@ -123,6 +124,27 @@ requested report/receipt and then exits with RepoPilot runtime code `3`.
 `schema_version` is intentionally separate from the binary version. Patch releases
 may fix bugs without changing the report schema, while future minor releases can
 evolve the schema in a documented way.
+
+### Workspace file coverage
+
+`scan --workspace --format json` adds `workspace_coverage`. Each entry contains a
+repo-relative package `path`, discovered and analyzed counts, skipped and
+unsupported counts, a language breakdown, and bounded reasons where evidence is
+incomplete. The root entry covers files outside detected packages; package entries
+cover each package separately.
+
+`files_discovered` follows the scan counters after ignore and exclude filters.
+`files_skipped` sums low-signal, oversized, binary, and `--max-files` skips.
+`repopilotignore_skipped` is reported separately because those files are excluded
+before discovery. `files_unsupported` counts files whose language has no registered
+language support profile; those files still receive generic file checks, so this
+count can overlap `files_analyzed`. Recognized languages also carry a
+`support_level`. Language rows count analyzed and per-file skipped files; package
+limit and ignore exclusions are only available in the package totals.
+
+Each `reasons` item has a stable `code`, count, explanation, and up to three
+repo-relative `examples`. Current reasons identify low-signal policy skips,
+parser syntax failures, unresolved local imports, and package scan failures.
 
 Binary `0.29.0` emits schema `0.27` for scan, baseline-scan, and review; 0.23–0.27 changes to that schema are additive.
 Schema numbers are monotonic contract revisions, not predictions of the next

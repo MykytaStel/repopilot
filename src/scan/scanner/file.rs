@@ -440,9 +440,11 @@ fn record_analyzed_file(
 ) {
     facts.files_analyzed += 1;
     facts.non_empty_lines += file_facts.non_empty_lines;
-    if let Some(language_name) = &file_facts.language {
-        *languages.entry(language_name.clone()).or_insert(0) += 1;
-    }
+    let language_name = file_facts
+        .language
+        .clone()
+        .unwrap_or_else(|| "Unknown".to_string());
+    *languages.entry(language_name).or_insert(0) += 1;
 }
 
 fn record_skip(
@@ -452,6 +454,8 @@ fn record_skip(
     reason: SkipReason,
     skipped_bytes: u64,
 ) {
+    let language_name = language.as_deref().unwrap_or("Unknown").to_string();
+    *facts.language_skipped.entry(language_name).or_insert(0) += 1;
     match reason {
         SkipReason::None => {}
         SkipReason::LargeFile => track_skipped_file(facts, skipped_bytes),

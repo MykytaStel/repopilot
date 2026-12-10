@@ -74,7 +74,7 @@ impl<'a> ChangedScanEngine<'a> {
         }
 
         facts.directories_count = directories.len();
-        facts.languages = build_language_summary(languages);
+        facts.languages = build_language_summary(languages, facts.language_skipped.clone());
 
         let parse_us =
             crate::analysis::parse::parse_nanos_total().saturating_sub(parse_nanos_before) / 1_000;
@@ -205,9 +205,11 @@ impl<'a> ChangedScanEngine<'a> {
             SkipReason::None => {
                 facts.files_analyzed += 1;
                 facts.non_empty_lines += per_file.file_facts.non_empty_lines;
-                if let Some(language) = &per_file.language {
-                    *languages.entry(language.clone()).or_insert(0) += 1;
-                }
+                let language = per_file
+                    .language
+                    .clone()
+                    .unwrap_or_else(|| "Unknown".to_string());
+                *languages.entry(language).or_insert(0) += 1;
 
                 if let Some(artifact) = per_file.artifact.as_ref() {
                     let context = &artifact.context;
@@ -280,15 +282,18 @@ impl<'a> ChangedScanEngine<'a> {
                 cache_reason = "large-file";
                 facts.large_files_skipped += 1;
                 facts.skipped_bytes = facts.skipped_bytes.saturating_add(per_file.skipped_bytes);
+                record_language_skip(facts, per_file.language.as_deref());
             }
             SkipReason::Binary => {
                 cache_reason = "binary-file";
                 facts.binary_files_skipped += 1;
                 facts.skipped_bytes = facts.skipped_bytes.saturating_add(per_file.skipped_bytes);
+                record_language_skip(facts, per_file.language.as_deref());
             }
             SkipReason::LowSignal => {
                 cache_reason = "low-signal-file";
                 facts.files_skipped_low_signal += 1;
+                record_language_skip(facts, per_file.language.as_deref());
             }
         }
 
@@ -392,6 +397,11 @@ impl<'a> ChangedScanEngine<'a> {
                 cache_reason: "unchanged-content-and-config".to_string(),
             });
     }
+}
+
+fn record_language_skip(facts: &mut ScanFacts, language: Option<&str>) {
+    let language = language.unwrap_or("Unknown").to_string();
+    *facts.language_skipped.entry(language).or_insert(0) += 1;
 }
 
 fn prepare_changed_file(

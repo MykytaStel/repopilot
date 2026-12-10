@@ -3,6 +3,7 @@
 //! `maybe` integrity signal such as a skipped test is reported without
 //! failing the gate.
 
+use serde_json::Value;
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -38,6 +39,26 @@ fn a_committed_focused_test_fails_the_definitely_gate() {
 
     let json = review(root, &["--format", "json"]);
     assert!(stdout(&json).contains("integrity.test-focused"));
+}
+
+#[test]
+fn json_decision_records_the_gate_that_sets_the_cli_exit_code() {
+    let temp = tempdir().expect("temp dir");
+    let root = temp.path();
+    seed(root);
+    let focused = CART_TEST.replace("it(\"applies", "it.only(\"applies");
+    fs::write(root.join("src/cart.test.ts"), focused).expect("focus test");
+
+    let gated = review(
+        root,
+        &["--format", "json", "--fail-on-review", "definitely"],
+    );
+    assert_eq!(gated.status.code(), Some(1), "{}", stderr(&gated));
+    let report: Value =
+        serde_json::from_slice(&gated.stdout).expect("JSON report before gate exit");
+    assert_eq!(report["decision"]["gates"]["review"], "failed");
+    assert_eq!(report["decision"]["verdict"], "REVIEW");
+    assert!(report["decision"]["next_action"].as_str().is_some());
 }
 
 #[test]

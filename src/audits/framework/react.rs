@@ -215,6 +215,7 @@ mod tests {
         facts.languages.push(LanguageSummary {
             name: "TypeScript React".to_string(),
             files_analyzed: 5,
+            ..Default::default()
         });
         facts.files.push(FileFacts {
             path: file_path,

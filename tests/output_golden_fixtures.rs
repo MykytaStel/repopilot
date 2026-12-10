@@ -105,10 +105,12 @@ fn golden_summary() -> ScanSummary {
                 LanguageSummary {
                     name: "Rust".to_string(),
                     files_analyzed: 1,
+                    ..Default::default()
                 },
                 LanguageSummary {
                     name: "TypeScript".to_string(),
                     files_analyzed: 1,
+                    ..Default::default()
                 },
             ],
             ..Default::default()

@@ -1,12 +1,47 @@
 use crate::baseline::diff::BaselineScanReport;
 use crate::baseline::gate::CiGateResult;
+use crate::findings::record::FindingRecord;
+use crate::findings::types::Finding;
 use crate::report::schema::{BaselineJsonReport, ScanJsonReport};
-use crate::scan::types::ScanSummary;
+use crate::review::paths::normalized_review_path;
+use crate::scan::types::{ScanDiagnostic, ScanSummary};
+use std::path::Path;
 
 pub use crate::report::schema::{REPOPILOT_VERSION, SCAN_REPORT_SCHEMA_VERSION};
 
 pub fn render(summary: &ScanSummary) -> Result<String, serde_json::Error> {
-    serde_json::to_string_pretty(&ScanJsonReport::from_summary(summary))
+    let findings = normalized_findings(&summary.artifacts.findings, &summary.root_path);
+    let diagnostics = normalized_diagnostics(&summary.artifacts.diagnostics, &summary.root_path);
+    let mut report = ScanJsonReport::from_summary(summary);
+    report.findings = findings.iter().map(FindingRecord::new).collect();
+    report.diagnostics = &diagnostics;
+    serde_json::to_string_pretty(&report)
+}
+
+fn normalized_findings(findings: &[Finding], root: &Path) -> Vec<Finding> {
+    findings
+        .iter()
+        .cloned()
+        .map(|mut finding| {
+            for evidence in &mut finding.evidence {
+                evidence.path = normalized_review_path(&evidence.path, root);
+            }
+            finding
+        })
+        .collect()
+}
+
+fn normalized_diagnostics(diagnostics: &[ScanDiagnostic], root: &Path) -> Vec<ScanDiagnostic> {
+    diagnostics
+        .iter()
+        .cloned()
+        .map(|mut diagnostic| {
+            if let Some(path) = &mut diagnostic.path {
+                *path = normalized_review_path(path, root);
+            }
+            diagnostic
+        })
+        .collect()
 }
 
 pub fn render_with_baseline(

@@ -79,6 +79,110 @@ fn review_paths_ignore_prefix_settings_and_keep_unquoted_unicode() {
 }
 
 #[test]
+fn nested_working_directory_keeps_review_and_sarif_paths_repo_relative() {
+    let repo = tempdir().unwrap();
+    let root = repo.path();
+    init_repo(root);
+    let source = root.join("packages/api/src/звіт.rs");
+    fs::create_dir_all(source.parent().unwrap()).unwrap();
+    fs::write(&source, "pub fn report() {}\n").unwrap();
+    commit_all(root, "base");
+    fs::write(&source, "pub fn report() {}\n// TODO: validate report\n").unwrap();
+    let nested = root.join("packages/api");
+
+    let json_output = repopilot()
+        .args(["review", ".", "--profile", "strict", "--format", "json"])
+        .current_dir(&nested)
+        .output()
+        .unwrap();
+    assert!(json_output.status.success());
+    let json: Value = serde_json::from_slice(&json_output.stdout).unwrap();
+    let expected_path = "packages/api/src/звіт.rs";
+    assert_eq!(json["changed_files"][0]["path"], expected_path);
+    let finding = json["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|finding| finding["rule_id"] == "code-marker.todo")
+        .expect("TODO finding");
+    assert_eq!(finding["evidence"][0]["path"], expected_path);
+
+    let sarif_output = repopilot()
+        .args([
+            "review",
+            ".",
+            "--profile",
+            "strict",
+            "--sarif-output",
+            "review.sarif",
+        ])
+        .current_dir(&nested)
+        .output()
+        .unwrap();
+    assert!(
+        sarif_output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&sarif_output.stderr)
+    );
+    let sarif: Value =
+        serde_json::from_slice(&fs::read(nested.join("review.sarif")).unwrap()).unwrap();
+    let result = sarif["runs"][0]["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|result| result["ruleId"] == "code-marker.todo")
+        .expect("TODO SARIF result");
+    assert_eq!(
+        result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        expected_path
+    );
+}
+
+#[test]
+fn linked_worktree_keeps_review_evidence_repo_relative() {
+    let repo = tempdir().unwrap();
+    let root = repo.path();
+    init_repo(root);
+    let source = root.join("src/звіт.rs");
+    fs::create_dir_all(source.parent().unwrap()).unwrap();
+    fs::write(&source, "pub fn report() {}\n").unwrap();
+    commit_all(root, "base");
+
+    let worktrees = tempdir().unwrap();
+    let linked = worktrees.path().join("checkout");
+    let linked_text = linked.to_string_lossy().to_string();
+    git(
+        root,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "linked-review",
+            linked_text.as_str(),
+            "HEAD",
+        ],
+    );
+    fs::write(
+        linked.join("src/звіт.rs"),
+        "pub fn report() {}\n// TODO: validate report\n",
+    )
+    .unwrap();
+
+    let report = run_review_json(
+        &linked,
+        &["review", ".", "--profile", "strict", "--format", "json"],
+    );
+    assert_eq!(report["changed_files"][0]["path"], "src/звіт.rs");
+    let finding = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|finding| finding["rule_id"] == "code-marker.todo")
+        .expect("TODO finding");
+    assert_eq!(finding["evidence"][0]["path"], "src/звіт.rs");
+}
+
+#[test]
 fn rename_keeps_comparing_the_original_test() {
     let repo = tempdir().unwrap();
     let root = repo.path();

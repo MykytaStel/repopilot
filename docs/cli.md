@@ -106,7 +106,7 @@ repopilot s <PATH> [OPTIONS]
 | `--include-low-signal` | flag | — | Analyze test, fixture, example, generated, and benchmark paths that are skipped by default |
 | `--max-file-size` | size | `2097152` | Skip files larger than this size; accepts bytes, `kb`, `mb`, or `gb`; `0` disables the guard |
 | `--max-files` | integer | — | Analyze at most this many discovered files after ignore and exclude filters |
-| `-w, --workspace` | flag | — | Scan each detected workspace package separately and group findings by package |
+| `-w, --workspace` | flag | — | Scan each detected package separately, group findings by package, and include per-package file coverage in JSON |
 | `--changed` | flag | — | Scan only files changed against `HEAD`, including untracked files; repo-level rules are skipped |
 | `--since` | git ref | — | Scan only files changed between `BASE...HEAD`; repo-level rules are skipped |
 | `--min-severity` | `info\|low\|medium\|high\|critical` | — | Only show findings at or above this severity |
@@ -120,6 +120,13 @@ repopilot s <PATH> [OPTIONS]
 | `--rule` | rule ID | — | Only show findings for specific rule IDs; repeatable |
 
 `files_discovered` in JSON output means files found after gitignore, `.repopilotignore`, built-in ignores, and `--exclude` filters. `files_analyzed` means analyzed text files; skipped large files, low-signal paths, binary/unreadable files, and files beyond `--max-files` are not included. JSON also includes `files_skipped_low_signal` and `binary_files_skipped`.
+
+With `--workspace`, JSON adds `workspace_coverage` for the root and each package.
+It reports analyzed, skipped, unsupported-language, and per-language counts, plus
+reasons for low-signal skips, parse failures, unresolved local imports, or package
+scan failures. `.repopilotignore` exclusions remain a separate count. Unknown
+languages still receive generic file checks; their unsupported count means no
+language-specific support profile is registered.
 
 Scan and baseline JSON include `assessment_status`: `assessed` when at least one
 file was analyzed and `not-assessed` when none were. A not-assessed scan exits

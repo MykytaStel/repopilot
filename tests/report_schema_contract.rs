@@ -80,6 +80,24 @@ fn strict_reader_accepts_current_scan_report_shape() {
 }
 
 #[test]
+fn older_scan_reader_ignores_additive_review_contract_fields() {
+    let mut report: Value = serde_json::from_str(&current_schema_fixture()).expect("fixture JSON");
+    report["decision"] = serde_json::json!({
+        "verdict": "REVIEW",
+        "next_action": "Inspect coverage limits."
+    });
+    report["change_proof"] = serde_json::json!({"verdict": "REVIEW"});
+    report["evidence"] = serde_json::json!({"coverage_status": "limited"});
+    report["proof_receipt"] = serde_json::json!({"schema_version": "1"});
+    report["workflow_summary"] = serde_json::json!({"decision": {"verdict": "REVIEW"}});
+
+    let parsed = parse_scan_summary_value(report).expect("older scan reader ignores new fields");
+
+    assert_eq!(parsed.metrics.files_analyzed, 2);
+    assert_eq!(parsed.metrics.files_discovered, 2);
+}
+
+#[test]
 fn strict_reader_accepts_previous_scan_report_shapes() {
     let previous_v026 = parse_scan_summary_json(include_str!("fixtures/reports/scan-v026.json"))
         .expect("0.26 report should parse during 0.27 transition");

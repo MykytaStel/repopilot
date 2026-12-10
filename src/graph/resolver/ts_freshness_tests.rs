@@ -76,3 +76,70 @@ fn readable_invalid_tsconfig_still_wins_over_jsconfig() {
     fs::remove_file(root.join("tsconfig.json")).unwrap();
     assert_eq!(tsconfig_paths(root)[0].roots, vec![root.join("one")]);
 }
+
+#[test]
+fn base_url_resolves_bare_imports_when_no_paths_entry_matches() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(
+        root.join("tsconfig.json"),
+        r#"{"compilerOptions":{"baseUrl":".","paths":{"@/*":["src/*"]}}}"#,
+    )
+    .unwrap();
+    let local = root.join("services/mail.ts");
+    let files = [local.clone()].into_iter().collect();
+
+    assert_eq!(
+        resolve_ts("services/mail", &root.join("consumer.ts"), root, &files),
+        Some(local)
+    );
+    assert!(!has_alias_candidates("services/mail", root));
+    assert!(
+        definitive_local_candidates("services/mail", &root.join("consumer.ts"), root).is_none(),
+        "baseUrl-only matches are ambiguous with ordinary package imports"
+    );
+    assert!(has_alias_candidates("@/missing", root));
+}
+
+#[test]
+fn matching_path_mapping_precedes_a_second_base_url_candidate() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(
+        root.join("tsconfig.json"),
+        r#"{"compilerOptions":{"baseUrl":".","paths":{"*":["src/*"]}}}"#,
+    )
+    .unwrap();
+    let mapped = root.join("src/services/mail.ts");
+    let base_url_candidate = root.join("services/mail.ts");
+    let files = [mapped.clone(), base_url_candidate].into_iter().collect();
+
+    assert_eq!(
+        resolve_ts("services/mail", &root.join("consumer.ts"), root, &files),
+        Some(mapped),
+        "the explicit paths mapping wins when both local files exist"
+    );
+}
+
+#[test]
+fn catch_all_path_mapping_resolves_local_files_without_claiming_missing_packages() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(
+        root.join("tsconfig.json"),
+        r#"{"compilerOptions":{"baseUrl":".","paths":{"*":["src/*"]}}}"#,
+    )
+    .unwrap();
+    let local = root.join("src/local-module.ts");
+    let files = [local.clone()].into_iter().collect();
+
+    assert_eq!(
+        resolve_ts("local-module", &root.join("consumer.ts"), root, &files),
+        Some(local)
+    );
+    assert!(!has_alias_candidates("react", root));
+    assert!(
+        definitive_local_candidates("react", &root.join("consumer.ts"), root).is_none(),
+        "a catch-all mapping must not turn arbitrary package imports into missing local targets"
+    );
+}

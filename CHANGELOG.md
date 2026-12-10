@@ -8,6 +8,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Workspace scans report per-package and per-language file coverage, with bounded
+  explanations for low-signal skips, parse failures, unresolved local imports,
+  and package scan failures.
 - Add MCP change-workflow routing for preparation, exact evidence explanation,
   and single-check selection; review results include a bounded machine summary
   shared with their legacy-readable text, including scope, decision, coverage,
@@ -25,6 +28,13 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Fixed
 
+- Resolve local TypeScript bare imports through `baseUrl` after configured path
+  mappings, keeping mapped targets ahead of a second matching local file.
+- Use repo-relative, slash-normalized paths for scan JSON evidence, explain
+  locations, and SARIF locations across nested roots and Unicode filenames.
+- Keep production modules under singular Rust `snapshot/` directories out of
+  test-leak findings while preserving plural and `__snapshots__` fixtures; use
+  recovery errors for missing session invariants instead of `expect()` panics.
 - Preserve Git diff paths, statuses, and hunk content with spaces, Unicode,
   active-hunk header-like lines, and user prefix settings; retain rename
   source paths for before-change analysis.

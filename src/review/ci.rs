@@ -63,6 +63,7 @@ pub fn review_report_for_ci(report: &ReviewReport) -> BaselineScanReport {
             coupling_graph: report.summary.artifacts.coupling_graph.clone(),
             context_graph_summary: report.summary.artifacts.context_graph_summary.clone(),
             context_graph_cache: report.summary.artifacts.context_graph_cache.clone(),
+            workspace_coverage: report.summary.artifacts.workspace_coverage.clone(),
             hidden_suggestions: Vec::new(),
             diagnostics: report.summary.artifacts.diagnostics.clone(),
             raw_signal_quality: in_diff_signal_quality.clone(),

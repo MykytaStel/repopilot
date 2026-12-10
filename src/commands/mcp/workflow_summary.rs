@@ -20,11 +20,26 @@ pub(super) fn from_review(
         "scope": scope_summary(scope, provenance),
         "decision": decision_summary(decision),
         "coverage": coverage_summary(evidence, scope, provenance, proof),
+        "provenance": provenance_summary(provenance),
         "sources": sources,
         "omitted_sources": omitted_sources,
         "next_action": value(decision, "next_action"),
         "analysis_handle": analysis_handle,
         "workspace_revision": workspace_revision
+    })
+}
+
+fn provenance_summary(provenance: &Value) -> Value {
+    json!({
+        "analyzer_version": value(provenance, "analyzer_version"),
+        "report_schema": value(provenance, "report_schema"),
+        "base_ref": value(provenance, "base_ref"),
+        "base_commit": value(provenance, "base_commit"),
+        "head_commit": value(provenance, "head_commit"),
+        "profile": value(provenance, "profile"),
+        "selected_checks": value(provenance, "selected_checks"),
+        "canonical_projection_hash": value(provenance, "canonical_projection_hash"),
+        "unavailable_inputs": value(provenance, "unavailable_inputs")
     })
 }
 
@@ -53,7 +68,9 @@ fn scope_summary(scope: &Value, provenance: &Value) -> Value {
 fn decision_summary(decision: &Value) -> Value {
     json!({
         "verdict": value(decision, "verdict"),
+        "meaning": value(decision, "meaning"),
         "why": value(decision, "why"),
+        "limitations": value(decision, "limitations"),
         "gates": value(decision, "gates")
     })
 }

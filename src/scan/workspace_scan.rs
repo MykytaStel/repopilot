@@ -5,13 +5,18 @@ use crate::risk::{apply_cluster_overlay, apply_workspace_hotspot_overlay, sort_f
 use crate::scan::config::ScanConfig;
 use crate::scan::scanner::scan_path_with_config;
 use crate::scan::session::AnalysisSession;
-use crate::scan::types::{LanguageSummary, ScanDiagnostic, ScanSummary};
+use crate::scan::types::{
+    LanguageSummary, ScanDiagnostic, ScanSummary, WorkspaceCoverageReason, WorkspacePackageCoverage,
+};
 use crate::scan::workspace::{WorkspacePackage, detect_workspace_packages};
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
+
+mod coverage;
+use coverage::package_coverage;
 
 pub fn scan_workspace_with_config(
     path: &Path,
@@ -58,6 +63,7 @@ struct WorkspaceScanPlan<'a> {
 
 struct PackageScanResult {
     name: String,
+    root: PathBuf,
     result: io::Result<ScanSummary>,
 }
 
@@ -73,18 +79,48 @@ impl<'a> WorkspaceScanPlan<'a> {
     fn execute(&self) -> io::Result<ScanSummary> {
         let wall_start = Instant::now();
         let mut merged = self.scan_root()?;
+        let mut coverage = vec![package_coverage("root", Path::new("."), &merged, self.root)];
 
         for package in self.scan_packages() {
             match package.result {
-                Ok(pkg_summary) => merge_package_summary(&mut merged, pkg_summary, &package.name),
-                Err(err) => merged.artifacts.diagnostics.push(ScanDiagnostic::warning(
-                    "workspace.package-scan-failed",
-                    format!("failed to scan workspace package '{}': {err}", package.name),
-                )),
+                Ok(pkg_summary) => {
+                    let package_path = workspace_relative_path(self.root, &package.root)
+                        .map(PathBuf::from)
+                        .unwrap_or_else(|| package.root.clone());
+                    coverage.push(package_coverage(
+                        &package.name,
+                        &package_path,
+                        &pkg_summary,
+                        self.root,
+                    ));
+                    merge_package_summary(&mut merged, pkg_summary, &package.name);
+                }
+                Err(err) => {
+                    merged.artifacts.diagnostics.push(ScanDiagnostic::warning(
+                        "workspace.package-scan-failed",
+                        format!("failed to scan workspace package '{}': {err}", package.name),
+                    ));
+                    coverage.push(WorkspacePackageCoverage {
+                        name: package.name,
+                        path: workspace_relative_path(self.root, &package.root)
+                            .map(PathBuf::from)
+                            .unwrap_or(package.root),
+                        reasons: vec![WorkspaceCoverageReason {
+                            code: "workspace.package-scan-failed".to_string(),
+                            count: 1,
+                            explanation:
+                                "The package scan failed before file coverage could be assessed."
+                                    .to_string(),
+                            examples: Vec::new(),
+                        }],
+                        ..WorkspacePackageCoverage::default()
+                    });
+                }
             }
         }
 
         finalize_workspace_summary(&mut merged, wall_start);
+        merged.artifacts.workspace_coverage = coverage;
         Ok(merged)
     }
 
@@ -98,6 +134,7 @@ impl<'a> WorkspaceScanPlan<'a> {
             .par_iter()
             .map(|pkg| PackageScanResult {
                 name: pkg.name.clone(),
+                root: pkg.root.clone(),
                 result: scan_path_with_config(&pkg.root, self.scan_config),
             })
             .collect()
@@ -185,22 +222,23 @@ fn deduplicate_workspace_findings(findings: &mut Vec<Finding>) {
 }
 
 fn merge_language_summaries(target: &mut Vec<LanguageSummary>, source: Vec<LanguageSummary>) {
-    let mut counts: HashMap<String, usize> = target
+    let mut counts: HashMap<String, LanguageSummary> = target
         .drain(..)
-        .map(|language| (language.name, language.files_analyzed))
+        .map(|language| (language.name.clone(), language))
         .collect();
 
     for language in source {
-        *counts.entry(language.name).or_insert(0) += language.files_analyzed;
+        let merged = counts.entry(language.name.clone()).or_default();
+        merged.name = language.name;
+        merged.files_analyzed += language.files_analyzed;
+        merged.files_skipped += language.files_skipped;
+        merged.files_unsupported += language.files_unsupported;
+        if merged.support_level.is_none() {
+            merged.support_level = language.support_level;
+        }
     }
 
-    let mut merged: Vec<_> = counts
-        .into_iter()
-        .map(|(name, files_analyzed)| LanguageSummary {
-            name,
-            files_analyzed,
-        })
-        .collect();
+    let mut merged: Vec<_> = counts.into_values().collect();
     merged.sort_by(|left, right| {
         right
             .files_analyzed

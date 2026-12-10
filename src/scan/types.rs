@@ -8,8 +8,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+mod coverage;
 mod support;
 
+pub use coverage::{LanguageSummary, WorkspaceCoverageReason, WorkspacePackageCoverage};
 pub use support::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -88,6 +90,8 @@ pub struct ScanArtifacts {
     pub context_graph_summary: Option<ContextGraphSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context_graph_cache: Option<ContextGraphCacheInfo>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub workspace_coverage: Vec<WorkspacePackageCoverage>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hidden_suggestions: Vec<HiddenSuggestionSummary>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -195,12 +199,6 @@ impl std::ops::DerefMut for ScanSummary {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.metadata
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct LanguageSummary {
-    pub name: String,
-    pub files_analyzed: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

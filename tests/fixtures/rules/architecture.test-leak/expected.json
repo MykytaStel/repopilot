@@ -9,6 +9,16 @@
     {
       "path": "false_positive",
       "expected_rule_ids": []
+    },
+    {
+      "path": "false_positive_snapshot_modules",
+      "expected_rule_ids": []
+    },
+    {
+      "path": "true_positive_snapshots_directory",
+      "expected_rule_ids": [
+        "architecture.test-leak"
+      ]
     }
   ]
 }
