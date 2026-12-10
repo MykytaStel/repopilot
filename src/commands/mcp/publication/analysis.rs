@@ -1,6 +1,7 @@
 use super::super::analysis_store::{self, AnalysisKind, AnalysisStore};
 use super::super::human_output;
 use super::super::review_projection;
+use super::super::workflow_summary;
 use super::{
     AnalysisPublication, AnalysisRequest, PreparedToolResult, ToolResultMetadata, error_result,
     tool_result,
@@ -25,21 +26,16 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
         publishable,
         structured_content,
     } = request;
-    let full_report = match outcome {
+    let full_report = match validate_full_report(
+        name,
+        outcome,
+        publishable,
+        workspace_revision,
+        state.max_response_bytes,
+    ) {
         Ok(report) => report,
-        Err(message) => {
-            return error_result(name, message, workspace_revision, state.max_response_bytes);
-        }
+        Err(result) => return result,
     };
-    if publishable && !AnalysisStore::can_store(&full_report) {
-        return error_result(
-            name,
-            "full analysis exceeds the session retention budget; narrow the scan scope or filters"
-                .to_string(),
-            workspace_revision,
-            state.max_response_bytes,
-        );
-    }
     let page = match prepare_page(kind, &full_report, arguments) {
         Ok(page) => page,
         Err(message) => {
@@ -52,6 +48,7 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
             .prospective_handle(kind, &full_report, workspace_revision)
     });
     let (result, client_report) = build_response(
+        kind,
         name,
         page,
         workspace_revision,
@@ -67,6 +64,27 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
         result,
         client_report,
     )
+}
+
+fn validate_full_report(
+    name: &str,
+    outcome: Result<String, String>,
+    publishable: bool,
+    workspace_revision: &str,
+    max_response_bytes: usize,
+) -> Result<String, PreparedToolResult> {
+    let report = outcome
+        .map_err(|message| error_result(name, message, workspace_revision, max_response_bytes))?;
+    if publishable && !AnalysisStore::can_store(&report) {
+        return Err(error_result(
+            name,
+            "full analysis exceeds the session retention budget; narrow the scan scope or filters"
+                .to_string(),
+            workspace_revision,
+            max_response_bytes,
+        ));
+    }
+    Ok(report)
 }
 
 fn finalize_analysis_result(
@@ -115,6 +133,7 @@ fn prepare_page(
 }
 
 fn build_response(
+    kind: AnalysisKind,
     name: &str,
     page: AnalysisPage,
     workspace_revision: &str,
@@ -122,17 +141,31 @@ fn build_response(
     max_response_bytes: usize,
     structured_content: Option<Value>,
 ) -> (Value, String) {
-    let client_report = page.text.clone();
+    let mut report = page.report;
+    let mut client_report = page.text;
+    let mut display = page.display;
+    let mut structured = structured_content.unwrap_or_else(|| report.clone());
+    if kind == AnalysisKind::Review {
+        let summary = workflow_summary::from_review(&report, handle, workspace_revision);
+        if let Some(object) = report.as_object_mut() {
+            object.insert("workflow_summary".to_string(), summary.clone());
+        }
+        if let Some(object) = structured.as_object_mut() {
+            object.insert("workflow_summary".to_string(), summary);
+        }
+        client_report = serde_json::to_string_pretty(&report).unwrap_or(client_report);
+        display = human_output::render(kind, &report, page.pagination.as_ref());
+    }
     let result = tool_result(
         name,
-        Ok(page.text),
+        Ok(client_report.clone()),
         ToolResultMetadata {
             workspace_revision,
             analysis_handle: handle,
             pagination: page.pagination,
             max_response_bytes,
-            structured_content: structured_content.or(Some(page.report)),
-            display_text: Some(page.display),
+            structured_content: Some(structured),
+            display_text: Some(display),
         },
     );
     (result, client_report)

@@ -7,6 +7,7 @@ mod explanations;
 mod file;
 mod finding;
 mod signal;
+mod workflow_summary;
 pub(super) use explanations::render_explanation;
 
 pub(super) fn render(kind: AnalysisKind, report: &Value, pagination: Option<&Value>) -> String {
@@ -38,6 +39,9 @@ fn render_scan(report: &Value, pagination: Option<&Value>) -> String {
 
 fn render_review(report: &Value, pagination: Option<&Value>) -> String {
     let mut output = String::from("# RepoPilot change review\n\n");
+    if let Some(summary) = report.get("workflow_summary") {
+        workflow_summary::render(&mut output, summary);
+    }
     let readiness = text(report.pointer("/merge_readiness/verdict")).unwrap_or("unknown");
     let proof = text(report.pointer("/change_proof/verdict")).unwrap_or("unknown");
     let _ = writeln!(output, "**Merge readiness:** {readiness}");

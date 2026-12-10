@@ -28,6 +28,7 @@ mod tool_paths;
 mod transport;
 mod verification_consent;
 mod worker;
+mod workflow_summary;
 
 #[cfg(test)]
 mod tests;

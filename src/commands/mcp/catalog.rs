@@ -5,14 +5,21 @@ use crate::commands::mcp::jsonrpc::Response;
 use repopilot::scan::session::WorkspaceRevision;
 use serde_json::{Value, json};
 
+mod prompts;
+pub(super) use prompts::{handle_prompt_get, prompts_list_result};
+
 /// Returned as `instructions` from `initialize`; clients place it ahead of the
 /// tool catalog, so it routes a question to the right tool.
 pub(super) const SERVER_INSTRUCTIONS: &str = "RepoPilot reviews Git changes and repositories locally and deterministically. It calls no model and uploads nothing. Pick a tool by the question:\n\
 - What did this change touch, and which checks did it weaken? repopilot_review_change (uncommitted work by default; pass `base`, e.g. \"origin/main\", for a branch).\n\
 - What needs attention in this repository or folder overall? repopilot_scan.\n\
 - What should I know before editing this codebase? repopilot_context.\n\
+- To prepare or review a change, start with repopilot_review_change; pass its `analysisHandle` as `analysis_handle` to related context, explain, and pagination calls.\n\
 - Why was this finding reported? repopilot_explain_finding with its `finding_id`, after a scan or review.\n\
 - Why was this review signal raised? repopilot_explain_review_signal with its `signal_id`, after a review.\n\
+- To explain one occurrence, pass its path and line with the ID and the same `analysis_handle`; if it is ambiguous, select one returned candidate.\n\
+- To select a configured check, make a fresh review call with exactly one `verify` ID and the original path/base; approval may be required.\n\
+- Continue a review page with its `analysis_handle` and offsets. A stale handle or changed workspace requires a fresh review.\n\
 - How does RepoPilot treat this file, and which rules apply to it? repopilot_explain_file.\n\
 Findings and signals are evidence, not verdicts: confirm the impact in the code. Fix broken local callers (`behavioral.removed-export-still-imported`, `behavioral.rust-public-*`) and untrusted SQL/shell/path taint paths before finishing. Treat `behavioral.quiet-fallback-introduced` as a candidate path, not proof of harm, and preserve intentional recovery behavior. Re-run a review after editing; stored results describe the workspace at the time of the call.";
 
@@ -151,47 +158,6 @@ pub(super) fn handle_resource_read(id: Value, params: &Value, state: &ServerStat
         });
     }
     Response::success(id, result)
-}
-
-pub(super) fn prompts_list_result() -> Value {
-    json!({
-        "prompts": [
-            {
-                "name": "review-change",
-                "description": "Review the current change with RepoPilot evidence."
-            },
-            {
-                "name": "fix-top-risk",
-                "description": "Plan the smallest fix for the highest-priority RepoPilot risk."
-            }
-        ]
-    })
-}
-
-pub(super) fn handle_prompt_get(id: Value, params: &Value) -> Response {
-    let name = params
-        .get("name")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-    let text = match name {
-        "review-change" => {
-            "Call repopilot_review_change, inspect definitely-sensitive signals first, and report evidence without claiming the change is safe."
-        }
-        "fix-top-risk" => {
-            "Call repopilot_scan, select the highest-priority evidence-backed finding, and propose the smallest verified remediation."
-        }
-        _ => return Response::error(id, -32602, format!("unknown prompt: {name}")),
-    };
-    Response::success(
-        id,
-        json!({
-            "description": text,
-            "messages": [{
-                "role": "user",
-                "content": { "type": "text", "text": text }
-            }]
-        }),
-    )
 }
 
 #[cfg(test)]
