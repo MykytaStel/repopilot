@@ -13,7 +13,7 @@ pub(super) fn record_signals(
     signal_keys: &[String],
 ) -> Result<(), SnapshotError> {
     let (path, mut snapshot) = session_record(scan_path, session_id)?;
-    let session = active_session_mut(&mut snapshot)?;
+    let session = active_session_mut(&mut snapshot, &path)?;
     session.last_hook_signals = signal_keys.to_vec();
     write_session_snapshot(&snapshot, &path)
 }
@@ -25,7 +25,7 @@ pub(super) fn finish(
     review_revision: Option<&str>,
 ) -> Result<String, SnapshotError> {
     let (path, mut snapshot) = session_record(scan_path, session_id)?;
-    let session = active_session_mut(&mut snapshot)?;
+    let session = active_session_mut(&mut snapshot, &path)?;
     let reference = write_result(
         &path_root(&path)?,
         session_id,
@@ -44,7 +44,7 @@ pub(super) fn finish(
 
 pub(super) fn resume(scan_path: &Path, session_id: &str) -> Result<(), SnapshotError> {
     let (path, mut snapshot) = session_record(scan_path, session_id)?;
-    let session = snapshot.session.as_mut().expect("validated session record");
+    let session = session_mut(&mut snapshot, &path)?;
     session.status = SessionStatus::Active;
     session.completed_at = None;
     session.result_ref = None;
@@ -55,19 +55,12 @@ pub(super) fn read_completed_result(
     scan_path: &Path,
     session_id: &str,
 ) -> Result<Option<serde_json::Value>, SnapshotError> {
-    let (_, snapshot) = session_record(scan_path, session_id)?;
-    let session = snapshot.session.as_ref().expect("validated session record");
+    let (path, snapshot) = session_record(scan_path, session_id)?;
+    let session = session_ref(&snapshot, &path)?;
     if session.status != SessionStatus::Completed {
         return Ok(None);
     }
-    read_result(
-        &path_root(&session_record_path(
-            &resolve_git_root(scan_path)?,
-            session_id,
-        ))?,
-        session_id,
-    )
-    .map(Some)
+    read_result(&path_root(&path)?, session_id).map(Some)
 }
 
 pub(super) fn result_reference(
@@ -87,10 +80,11 @@ fn session_record(
     Ok((session_record_path(&root, session_id), snapshot))
 }
 
-fn active_session_mut(
-    snapshot: &mut Snapshot,
-) -> Result<&mut super::contract::SessionContract, SnapshotError> {
-    let session = snapshot.session.as_mut().expect("validated session record");
+fn active_session_mut<'a>(
+    snapshot: &'a mut Snapshot,
+    path: &Path,
+) -> Result<&'a mut super::contract::SessionContract, SnapshotError> {
+    let session = session_mut(snapshot, path)?;
     if session.status == SessionStatus::Completed {
         return Err(SnapshotError::RecoveryRequired {
             action: RecoveryAction::ResumeRecordedIdentity,
@@ -98,6 +92,32 @@ fn active_session_mut(
         });
     }
     Ok(session)
+}
+
+fn session_mut<'a>(
+    snapshot: &'a mut Snapshot,
+    path: &Path,
+) -> Result<&'a mut super::contract::SessionContract, SnapshotError> {
+    snapshot
+        .session
+        .as_mut()
+        .ok_or_else(|| SnapshotError::InvalidSnapshot {
+            path: path.to_path_buf(),
+            reason: "validated session record has no session details".to_string(),
+        })
+}
+
+fn session_ref<'a>(
+    snapshot: &'a Snapshot,
+    path: &Path,
+) -> Result<&'a super::contract::SessionContract, SnapshotError> {
+    snapshot
+        .session
+        .as_ref()
+        .ok_or_else(|| SnapshotError::InvalidSnapshot {
+            path: path.to_path_buf(),
+            reason: "validated session record has no session details".to_string(),
+        })
 }
 
 fn path_root(session_path: &Path) -> Result<PathBuf, SnapshotError> {

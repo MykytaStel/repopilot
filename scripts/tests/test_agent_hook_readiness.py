@@ -117,7 +117,14 @@ class AgentHookReadinessTests(unittest.TestCase):
         path.write_text(text)
         path.chmod(0o755)
 
-    def run_hook(self, name: str, *, shell: str = "sh", **variables: str) -> subprocess.CompletedProcess:
+    def run_hook(
+        self,
+        name: str,
+        *,
+        shell: str = "sh",
+        client: str | None = None,
+        **variables: str,
+    ) -> subprocess.CompletedProcess:
         env = dict(os.environ, PATH=str(self.bin), **variables)
         payload = {
             "session_id": "test-session",
@@ -126,8 +133,11 @@ class AgentHookReadinessTests(unittest.TestCase):
             "status": "completed",
             "loop_count": 0,
         }
+        command = [shutil.which(shell), str(ROOT / HOOKS[name])]
+        if client:
+            command.append(client)
         result = subprocess.run(
-            [shutil.which(shell), str(ROOT / HOOKS[name])],
+            command,
             cwd=self.repo,
             env=env,
             input=json.dumps(payload),
@@ -146,6 +156,14 @@ class AgentHookReadinessTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         specific = payload.get("hookSpecificOutput", {})
         return payload.get("reason") or specific.get("additionalContext", "")
+
+    def client_message(self, result: subprocess.CompletedProcess, client: str) -> str:
+        if client == "claude-code":
+            return self.claude_message(result)
+        if not result.stdout:
+            return self.result_text(result)
+        payload = json.loads(result.stdout)
+        return payload.get("reason") or payload.get("systemMessage", "")
 
     def test_missing_cli_is_visible_without_blocking_the_agent(self) -> None:
         for name in HOOKS:
@@ -168,6 +186,24 @@ class AgentHookReadinessTests(unittest.TestCase):
                 result = self.run_hook(name, TEST_CLI_VERSION="repopilot 0.22.0")
                 self.assertIn("0.24", self.result_text(result))
                 self.assertFalse((self.repo / ".repopilot/sessions/test-session.json").exists())
+        for client in ("claude-code", "codex"):
+            with self.subTest(client=client):
+                start = self.run_hook(
+                    "claude-start",
+                    client=client,
+                    TEST_CLI_VERSION="repopilot 0.22.0",
+                )
+                self.assertIn("0.24", self.result_text(start))
+                self.assertFalse((self.repo / ".repopilot/sessions/test-session.json").exists())
+                stop = self.run_hook(
+                    "claude-stop",
+                    client=client,
+                    TEST_CLI_VERSION="repopilot 0.22.0",
+                )
+                message = self.client_message(stop, client)
+                self.assertIn("review not run", message)
+                self.assertIn("gate not run", message)
+                self.assertNotIn("review performed", message)
 
     def test_cli_repaired_mid_session_cannot_review_an_old_baseline(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)

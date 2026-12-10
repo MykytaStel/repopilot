@@ -1,20 +1,26 @@
 mod adapter;
+mod analysis;
 mod decision;
 mod lock;
 mod policy;
 mod signals;
 
 use crate::cli::ReviewOptions;
-use crate::commands::review::run::{finish, plan};
 use crate::commands::snapshot::{self, SnapshotError, contract::SessionStatus};
-use decision::{HookReviewDecision, HookReviewStatus};
+use analysis::{AnalysisOutcome, HookAnalysis, analyze};
+use decision::{HookGateStatus, HookReviewDecision, HookReviewStatus};
 use lock::{HookLock, LockError};
-use policy::{gate_summary, next_action, render_report};
+use policy::{gate_summary, next_action};
 use repopilot::review::diff::resolve_git_root;
 use std::error::Error;
 
 pub(super) fn run(options: ReviewOptions) -> Result<(), Box<dyn Error>> {
-    let client = options.hook_client.expect("hook mode has a client");
+    let client = options.hook_client.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "hook mode requires --hook-client",
+        )
+    })?;
     let decision = if options.hook_timeout {
         timeout_decision(&options)
     } else {
@@ -28,10 +34,12 @@ pub(super) fn run(options: ReviewOptions) -> Result<(), Box<dyn Error>> {
 }
 
 fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>> {
-    let session_id = options
-        .session_id
-        .as_deref()
-        .expect("hook requires session id");
+    let session_id = options.session_id.as_deref().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "hook mode requires --session-id",
+        )
+    })?;
     let root = resolve_git_root(&options.path)?;
     let initial = snapshot::read_snapshot_for_session(&options.path, session_id)?;
     let _lock = match HookLock::acquire(&root, session_id) {
@@ -58,31 +66,63 @@ fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>>
     let previous_keys = snapshot
         .session
         .as_ref()
-        .expect("validated session")
+        .ok_or_else(|| std::io::Error::other("validated session record has no session details"))?
         .last_hook_signals
         .clone();
+    match analyze(options)? {
+        AnalysisOutcome::Stale => Ok(stale_decision(options)),
+        AnalysisOutcome::Ready(analysis) => {
+            finish_review(options, session_id, &previous_keys, analysis)
+        }
+    }
+}
 
-    let review_plan = plan::prepare(options)?;
-    let scan = plan::scan(options, &review_plan)?;
-    let mut report = plan::build_report(options, &review_plan, scan.summary, &scan.session)?;
-    let gates = finish::assess(options, &review_plan, &scan.session, &mut report)?;
-    let captured_revision = repopilot::scan::session::WorkspaceRevision::capture(&options.path);
-    if report.analysis_revision.as_deref() != Some(captured_revision.id()) {
-        let mut decision = HookReviewDecision::unavailable(
-            HookReviewStatus::StaleSession,
-            format!(
-                "Run `{}` again after the worktree is stable.",
-                session_review_command(options)
-            ),
-        );
-        decision.should_block = !options.stop_hook_active;
+fn stale_decision(options: &ReviewOptions) -> HookReviewDecision {
+    let mut decision = HookReviewDecision::unavailable(
+        HookReviewStatus::StaleSession,
+        format!(
+            "Run `{}` again after the worktree is stable.",
+            session_review_command(options)
+        ),
+    );
+    decision.should_block = !options.stop_hook_active;
+    decision
+}
+
+fn finish_review(
+    options: &ReviewOptions,
+    session_id: &str,
+    previous_keys: &[String],
+    analysis: HookAnalysis,
+) -> Result<HookReviewDecision, Box<dyn Error>> {
+    let (decision, current_keys) =
+        decision_for_analysis(options, session_id, previous_keys, &analysis)?;
+    snapshot::record_hook_signals(&options.path, session_id, &current_keys)?;
+    if decision.should_block {
         return Ok(decision);
     }
-    let report_json = render_report(&report, &gates.ci, &gates.review)?;
-    let strict_gate_failed = gates.review.failed_signals > 0;
-    let signals = signals::blocking_signals(&report, strict_gate_failed);
+    let record = serde_json::json!({
+        "schema_version": 1,
+        "decision": decision,
+        "review": serde_json::from_str::<serde_json::Value>(&analysis.report_json)?,
+    });
+    snapshot::finish_hook_review(&options.path, session_id, &record, Some(&analysis.revision))?;
+    let mut completed: HookReviewDecision = serde_json::from_value(record["decision"].clone())?;
+    completed.should_block = false;
+    Ok(completed)
+}
+
+fn decision_for_analysis(
+    options: &ReviewOptions,
+    session_id: &str,
+    previous_keys: &[String],
+    analysis: &HookAnalysis,
+) -> Result<(HookReviewDecision, Vec<String>), Box<dyn Error>> {
+    let strict_gate_failed = analysis.gates.review.failed_signals > 0;
+    let signals = signals::blocking_signals(&analysis.report, strict_gate_failed);
     let mut current_keys: Vec<String> = signals.iter().map(|signal| signal.key.clone()).collect();
-    let ci_gate_key = gates
+    let ci_gate_key = analysis
+        .gates
         .ci
         .as_ref()
         .filter(|ci| !ci.passed())
@@ -90,17 +130,46 @@ fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>>
     if let Some(key) = &ci_gate_key {
         current_keys.push(key.clone());
     }
-    let fresh_keys = signals::fresh_keys(&current_keys, &previous_keys);
-    let fresh = signals::fresh_signals(signals, &previous_keys);
+    let fresh_keys = signals::fresh_keys(&current_keys, previous_keys);
+    let fresh = signals::fresh_signals(signals, previous_keys);
     let fresh_gate_failure = ci_gate_key
         .as_ref()
         .is_some_and(|key| fresh_keys.iter().any(|fresh| fresh == key));
     let fresh_signal = !fresh.is_empty();
     let should_block = (fresh_signal || fresh_gate_failure) && !options.stop_hook_active;
     let acknowledged = options.stop_hook_active && !current_keys.is_empty();
-    let (gate_ran, gate_status, gate_policy, gate_failures) =
-        gate_summary(&gates.ci, &gates.review);
+    let gate = gate_summary(&analysis.gates.ci, &analysis.gates.review);
     let result_ref = snapshot::hook_result_reference(&options.path, session_id)?;
+    let gate_failed = strict_gate_failed
+        || analysis
+            .gates
+            .ci
+            .as_ref()
+            .is_some_and(|gate| !gate.passed());
+    let decision = build_decision(
+        analysis,
+        fresh,
+        result_ref,
+        should_block,
+        acknowledged,
+        fresh_signal,
+        gate_failed,
+        gate,
+    );
+    Ok((decision, current_keys))
+}
+
+fn build_decision(
+    analysis: &HookAnalysis,
+    fresh: Vec<signals::BlockingSignal>,
+    result_ref: String,
+    should_block: bool,
+    acknowledged: bool,
+    fresh_signal: bool,
+    gate_failed: bool,
+    gate: (bool, HookGateStatus, String, usize),
+) -> HookReviewDecision {
+    let (gate_ran, gate_status, gate_policy, gate_failures) = gate;
     let decision = HookReviewDecision {
         status: if should_block {
             HookReviewStatus::Feedback
@@ -114,13 +183,13 @@ fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>>
         gate_status,
         gate_policy,
         gate_failures,
-        changed_files: report.changed_files.len(),
-        findings: report.in_diff_count(),
+        changed_files: analysis.report.changed_files.len(),
+        findings: analysis.report.in_diff_count(),
         signals: fresh.into_iter().map(|signal| signal.summary).collect(),
         next_action: next_action(
             should_block,
             acknowledged,
-            strict_gate_failed || gates.ci.as_ref().is_some_and(|gate| !gate.passed()),
+            gate_failed,
             fresh_signal,
             &result_ref,
         ),
@@ -128,24 +197,7 @@ fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>>
         result_ref: (!should_block).then_some(result_ref),
         should_block,
     };
-    snapshot::record_hook_signals(&options.path, session_id, &current_keys)?;
-    if should_block {
-        return Ok(decision);
-    }
-    let record = serde_json::json!({
-        "schema_version": 1,
-        "decision": decision,
-        "review": serde_json::from_str::<serde_json::Value>(&report_json)?,
-    });
-    snapshot::finish_hook_review(
-        &options.path,
-        session_id,
-        &record,
-        report.analysis_revision.as_deref(),
-    )?;
-    let mut completed: HookReviewDecision = serde_json::from_value(record["decision"].clone())?;
-    completed.should_block = false;
-    Ok(completed)
+    decision
 }
 
 fn reuse_or_reopen(
@@ -154,7 +206,10 @@ fn reuse_or_reopen(
     snapshot: &snapshot::Snapshot,
 ) -> Result<Option<HookReviewDecision>, Box<dyn Error>> {
     let revision = repopilot::scan::session::WorkspaceRevision::capture(&options.path);
-    let session = snapshot.session.as_ref().expect("validated session record");
+    let session = snapshot
+        .session
+        .as_ref()
+        .ok_or_else(|| std::io::Error::other("validated session record has no session details"))?;
     if session.last_review_revision.as_deref() == Some(revision.id()) {
         return completed_result(options, session_id).map(Some);
     }
