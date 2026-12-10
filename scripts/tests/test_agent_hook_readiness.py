@@ -346,6 +346,10 @@ class AgentHookReadinessTests(unittest.TestCase):
                         self.assertTrue(
                             "permission" in start_text or "operation not permitted" in start_text
                         )
+                        self.assertTrue(
+                            "baseline not prepared" in start_text
+                            or "session review unavailable" in start_text
+                        )
                         stopped = self.run_hook(stop_name, shell=shell)
                         stop_text = self.result_text(stopped)
                         self.assertIn("baseline missing", stop_text)
