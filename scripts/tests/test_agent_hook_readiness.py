@@ -375,14 +375,22 @@ class AgentHookReadinessTests(unittest.TestCase):
                 )
                 try:
                     started = self.run_hook(name, TEST_SNAPSHOT_FAILURE="1")
+                    self.assertEqual(started.returncode, 0)
+                    start_text = self.result_text(started)
                     self.assertTrue(
-                        "baseline not prepared" in self.result_text(started)
-                        or "unavailable" in self.result_text(started)
+                        "baseline not prepared" in start_text or "unavailable" in start_text
                     )
+                    self.assertEqual(record.read_text(), "prior baseline")
                     stop_name = name.replace("start", "stop")
                     stopped = self.run_hook(stop_name)
-                    self.assertIn("baseline missing", self.result_text(stopped))
-                    self.assertNotIn("review performed", self.result_text(stopped))
+                    stop_text = self.result_text(stopped)
+                    self.assertIn("baseline missing", stop_text)
+                    self.assertNotIn("review performed", stop_text)
+                    if stop_name == "claude-stop":
+                        self.assertIn("review not run", self.claude_message(stopped))
+                        self.assertIn("gate not run", self.claude_message(stopped))
+                    else:
+                        self.assertIn("session review unavailable", stop_text)
                 finally:
                     subprocess.run([shutil.which("chmod"), "-N", str(record)], check=True)
 
