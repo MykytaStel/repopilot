@@ -295,17 +295,33 @@ class AgentHookReadinessTests(unittest.TestCase):
         self.write_executable("repopilot", FAKE_CLI)
         state = self.repo / ".repopilot"
         sessions = state / "sessions"
-        state.chmod(0o555)
-        sessions.chmod(0o555)
-        try:
-            started = self.run_hook("claude-start")
-            self.assertIn("baseline not prepared", self.result_text(started))
-            stopped = self.run_hook("claude-stop")
-            self.assertIn("review not run", self.claude_message(stopped))
-            self.assertIn("gate not run", self.claude_message(stopped))
-        finally:
-            sessions.chmod(0o755)
-            state.chmod(0o755)
+        for start_name, stop_name in (
+            ("claude-start", "claude-stop"),
+            ("cursor-start", "cursor-stop"),
+        ):
+            with self.subTest(hook=start_name):
+                state.chmod(0o555)
+                sessions.chmod(0o555)
+                try:
+                    started = self.run_hook(start_name)
+                    start_text = self.result_text(started)
+                    expected_error = "permission" if start_name == "cursor-start" else "snapshot"
+                    self.assertIn(expected_error, start_text.lower())
+                    self.assertTrue(
+                        "baseline not prepared" in start_text or "unavailable" in start_text
+                    )
+                    stopped = self.run_hook(stop_name)
+                    stop_text = self.result_text(stopped)
+                    self.assertIn("baseline missing", stop_text)
+                    self.assertNotIn("review performed", stop_text)
+                    if stop_name == "claude-stop":
+                        self.assertIn("review not run", self.claude_message(stopped))
+                        self.assertIn("gate not run", self.claude_message(stopped))
+                    else:
+                        self.assertIn("session review unavailable", stop_text)
+                finally:
+                    sessions.chmod(0o755)
+                    state.chmod(0o755)
 
     @unittest.skipUnless(
         hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"),
