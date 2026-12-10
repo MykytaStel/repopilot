@@ -538,6 +538,15 @@ fn integrity_verification_step(kind: &str) -> &'static str {
         "integrity.assertions-weakened" => {
             "Confirm the partial object matcher is intentional; use exact equality if extra or missing fields should fail the test."
         }
+        "integrity.assertions-unreachable" => {
+            "Move the assertion onto a reachable path or explain why the test intentionally returns before it."
+        }
+        "integrity.assertions-trivialized" => {
+            "Check the test's observed behavior before cleanup; an assertion after unmount cannot prove the close action worked."
+        }
+        "integrity.async-assertions-detached" => {
+            "Await or return the promise matcher so the test runner waits for it to pass or fail."
+        }
         _ => {
             "Confirm why the test no longer runs; restore it, or record the reason and a follow-up before merge. Re-running the suite cannot confirm a skipped test."
         }
@@ -623,6 +632,9 @@ fn integrity_kind(kind: IntegrityKind) -> &'static str {
         IntegrityKind::TestRemoved => "integrity.test-removed",
         IntegrityKind::AssertionsRemoved => "integrity.assertions-removed",
         IntegrityKind::AssertionsWeakened => "integrity.assertions-weakened",
+        IntegrityKind::AssertionsUnreachable => "integrity.assertions-unreachable",
+        IntegrityKind::AssertionsTrivialized => "integrity.assertions-trivialized",
+        IntegrityKind::AsyncAssertionsDetached => "integrity.async-assertions-detached",
         IntegrityKind::SuppressionAdded => "integrity.suppression-added",
         IntegrityKind::GateRelaxed => "integrity.gate-relaxed",
         IntegrityKind::ReviewSuppressionAdded => "integrity.review-suppression-added",
@@ -639,6 +651,9 @@ fn integrity_tier(kind: IntegrityKind) -> ConfidenceTier {
         | IntegrityKind::TestRemoved
         | IntegrityKind::AssertionsRemoved
         | IntegrityKind::AssertionsWeakened
+        | IntegrityKind::AssertionsUnreachable
+        | IntegrityKind::AssertionsTrivialized
+        | IntegrityKind::AsyncAssertionsDetached
         | IntegrityKind::SuppressionAdded
         | IntegrityKind::GateRelaxed
         | IntegrityKind::ReviewSuppressionAdded => ConfidenceTier::MaybeSensitive,
@@ -652,6 +667,9 @@ fn integrity_headline(kind: IntegrityKind) -> &'static str {
         IntegrityKind::TestRemoved => "test removed",
         IntegrityKind::AssertionsRemoved => "assertions removed",
         IntegrityKind::AssertionsWeakened => "assertion matcher weakened",
+        IntegrityKind::AssertionsUnreachable => "assertions unreachable",
+        IntegrityKind::AssertionsTrivialized => "assertions trivialized",
+        IntegrityKind::AsyncAssertionsDetached => "async assertions detached",
         IntegrityKind::SuppressionAdded => "suppression added",
         IntegrityKind::GateRelaxed => "check gate relaxed",
         IntegrityKind::ReviewSuppressionAdded => "RepoPilot suppression added",

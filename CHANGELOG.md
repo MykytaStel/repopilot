@@ -8,6 +8,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Add bounded JavaScript/TypeScript, Rust, Python, and Go semantic IR/CFG facts
+  for assignments, calls, branches, returns, and source ranges. Review flags
+  newly unreachable assertions, negative DOM queries after a dominating
+  `unmount()`, and detached async promise matchers within the supported subset.
 - Add an informational JS/TS symbol-impact map to ordinary review, linking
   matched changed declarations to bounded direct callers and tests while
   retaining unresolved/ambiguous reasons and inventory coverage limits.

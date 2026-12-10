@@ -43,8 +43,10 @@ release operations. Product workflows are in the
 
 - [v0.29 roadmap](../roadmap/v0.29.md)
 - [v0.29 evidence ledger](v0.29-evidence-ledger.md)
+- [v0.30 development evidence ledger](v0.30-evidence-ledger.md)
 - [v0.30 semantic roadmap](../roadmap/v0.30.md)
 - [v0.30 bug and regression audit](v0.30-audit.md)
+- [RP30-11 semantic test-contract spec](rp30-11-semantic-test-contracts.md)
 
 ## Previous release — v0.27.0
 

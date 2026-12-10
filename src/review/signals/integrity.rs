@@ -26,6 +26,10 @@ mod moves;
 #[cfg(test)]
 mod rename_tests;
 mod scan;
+mod semantic;
+mod semantic_detect;
+#[cfg(test)]
+mod semantic_tests;
 mod suppressions;
 #[cfg(test)]
 mod suppressions_tests;
@@ -50,6 +54,9 @@ pub enum IntegrityKind {
     TestRemoved,
     AssertionsRemoved,
     AssertionsWeakened,
+    AssertionsUnreachable,
+    AssertionsTrivialized,
+    AsyncAssertionsDetached,
     SuppressionAdded,
     GateRelaxed,
     ReviewSuppressionAdded,
@@ -138,6 +145,7 @@ pub fn collect_file_evidence(
 pub fn detect_integrity(files: &[FileEvidence]) -> Vec<IntegritySignal> {
     let mut signals = markers::detect(files);
     signals.extend(accounting::detect(files));
+    signals.extend(semantic_detect::detect(files));
     signals.extend(suppressions::detect(files));
     signals.sort_by(|left, right| left.path.cmp(&right.path).then(left.line.cmp(&right.line)));
     signals
