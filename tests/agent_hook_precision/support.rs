@@ -4,6 +4,7 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use tempfile::{TempDir, tempdir};
 
 pub const CLAUDE_SNAPSHOT: &str = "integrations/claude-code/repopilot/scripts/snapshot.sh";
@@ -106,6 +107,48 @@ pub fn start_with_session(root: &Path, session_id: &str) {
     assert!(run(root, CLAUDE_SNAPSHOT, &input).status.success());
 }
 
+pub fn start_client(root: &Path, client: &str) {
+    static NEXT_SESSION: AtomicUsize = AtomicUsize::new(0);
+    let session_id = format!(
+        "test-session-{}",
+        NEXT_SESSION.fetch_add(1, Ordering::Relaxed)
+    );
+    fs::write(root.join(".test-session-id"), &session_id).expect("session id");
+    let input = format!(
+        r#"{{"hook_event_name":"SessionStart","source":"startup","session_id":"{session_id}"}}"#
+    );
+    let output = run_with_client(root, CLAUDE_SNAPSHOT, client, &input);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("baseline recorded"),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}
+
+pub fn resume_client(root: &Path, client: &str, source: &str) {
+    let session_id = fs::read_to_string(root.join(".test-session-id")).unwrap();
+    let input = format!(
+        r#"{{"hook_event_name":"SessionStart","source":"{source}","session_id":"{}"}}"#,
+        session_id.trim()
+    );
+    let output = run_with_client(root, CLAUDE_SNAPSHOT, client, &input);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("baseline recorded"),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}
+
 /// Stop the Claude Code session; returns the exit code and the feedback.
 pub fn stop(root: &Path) -> (Option<i32>, String) {
     stop_with_session(root, "fixture-session")
@@ -115,9 +158,75 @@ pub fn stop_with_session(root: &Path, session_id: &str) -> (Option<i32>, String)
     let input = format!(
         r#"{{"hook_event_name":"Stop","stop_hook_active":false,"session_id":"{session_id}"}}"#
     );
-    let output = run(root, CLAUDE_GUARD, &input);
-    let feedback = String::from_utf8_lossy(&output.stderr).into_owned();
-    (output.status.code(), feedback)
+    native_feedback(run_with_client(root, CLAUDE_GUARD, "claude-code", &input))
+}
+
+pub fn stop_with_active(
+    root: &Path,
+    client: &str,
+    stop_hook_active: bool,
+) -> (Option<i32>, String) {
+    native_feedback(run_with_client(
+        root,
+        CLAUDE_GUARD,
+        client,
+        &stop_input(root, stop_hook_active),
+    ))
+}
+
+pub fn stop_input(root: &Path, stop_hook_active: bool) -> String {
+    let session_id = fs::read_to_string(root.join(".test-session-id")).expect("session id");
+    format!(
+        r#"{{"hook_event_name":"Stop","stop_hook_active":{stop_hook_active},"session_id":"{}"}}"#,
+        session_id.trim()
+    )
+}
+
+fn native_feedback(output: Output) -> (Option<i32>, String) {
+    let payload: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
+    let blocked = payload["decision"] == "block" || payload["decision"] == "deny";
+    let feedback = payload["reason"]
+        .as_str()
+        .or_else(|| payload["hookSpecificOutput"]["additionalContext"].as_str())
+        .or_else(|| payload["systemMessage"].as_str())
+        .map(str::to_string)
+        .unwrap_or_else(|| String::from_utf8_lossy(&output.stderr).into_owned());
+    let code = if blocked {
+        Some(2)
+    } else if output.status.success() {
+        Some(0)
+    } else {
+        output.status.code()
+    };
+    (code, feedback)
+}
+
+fn run_with_client(root: &Path, script: &str, client: &str, input: &str) -> Output {
+    let bin_dir = Path::new(env!("CARGO_BIN_EXE_repopilot"))
+        .parent()
+        .expect("binary directory");
+    let path = format!(
+        "{}:{}",
+        bin_dir.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let mut child = Command::new("sh")
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join(script))
+        .arg(client)
+        .current_dir(root)
+        .env("PATH", path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("hook starts");
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().expect("hook finishes")
 }
 
 pub fn tests_with_skips(names: &[&str]) -> String {

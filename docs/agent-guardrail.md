@@ -42,6 +42,15 @@ start leaves other session records intact. The diagnostic includes a recovery
 action when a record is missing, corrupt, or belongs to a different worktree.
 Follow that action before treating a review as available.
 
+At stop, the shared lifecycle decision reports whether a review ran and whether
+the configured gate ran. Missing baseline, busy review, timeout, stale session,
+and review-tool failure have separate outcomes; none claims a successful review.
+An unchanged result is reused, and a changed workspace is reviewed again after
+feedback. Once the client marks the stop as already active, the hook
+acknowledges the existing feedback instead of starting a prompt loop. If a host
+refuses hook trust before launch, no baseline, review, or gate ran; use the
+manual review command below and resolve trust in the host settings when ready.
+
 Use `repopilot review --since-snapshot --detail full` for the full human-readable
 report. `REVIEW` means attention is needed; read its reasons and coverage.
 `VERIFIED` requires sufficient configured verification evidence, not just a

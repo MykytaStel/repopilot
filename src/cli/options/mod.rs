@@ -12,7 +12,7 @@ pub use baseline::{BaselineCommands, BaselineOptions};
 pub use cache::{CacheCommands, CacheOptions};
 pub use init::{InitOptions, McpClientArg};
 pub use mcp::McpOptions;
-pub use review::ReviewOptions;
+pub use review::{ReviewHookClientArg, ReviewOptions};
 pub use scan::ScanOptions;
 pub use snapshot::{SnapshotOptions, SnapshotTransitionArg};
 

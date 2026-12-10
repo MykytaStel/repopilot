@@ -74,26 +74,29 @@ fn cursor_follows_up_once_per_session_and_not_on_review_context() {
 }
 
 #[test]
-fn claude_code_and_cursor_hooks_share_identical_blocks() {
-    let blocks = |script: &str| -> Vec<String> {
-        let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(script))
-            .expect("hook script");
-        text.split("# --- shared: ")
-            .skip(1)
-            .map(|rest| {
-                rest.split("# --- end shared ---")
-                    .next()
-                    .unwrap()
-                    .to_string()
-            })
-            .collect()
-    };
-    for (claude, cursor) in [
-        (CLAUDE_GUARD, CURSOR_GUARD),
-        (CLAUDE_SNAPSHOT, CURSOR_SNAPSHOT),
-    ] {
-        let shared = blocks(claude);
-        assert_eq!(shared.len(), 1, "{claude}");
-        assert_eq!(shared, blocks(cursor), "{claude} and {cursor} drifted");
-    }
+fn claude_and_codex_hooks_delegate_to_the_shared_review_decision() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let guard = fs::read_to_string(root.join(CLAUDE_GUARD)).expect("guard script");
+    assert!(guard.contains("--hook-client \"$client\""));
+    assert!(!guard.contains("awk '"), "signal policy belongs to the CLI");
+    let claude: Value = serde_json::from_slice(
+        &fs::read(root.join("integrations/claude-code/repopilot/hooks/hooks.json")).unwrap(),
+    )
+    .unwrap();
+    let codex: Value = serde_json::from_slice(
+        &fs::read(root.join("integrations/claude-code/repopilot/hooks/codex-hooks.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        claude["hooks"]["Stop"][0]["hooks"][0]["command"]
+            .as_str()
+            .unwrap()
+            .ends_with("/scripts/guard.sh")
+    );
+    assert!(
+        codex["hooks"]["Stop"][0]["hooks"][0]["command"]
+            .as_str()
+            .unwrap()
+            .ends_with("/scripts/guard.sh codex")
+    );
 }

@@ -13,4 +13,10 @@ description: Use after code edits when the user asks to review a change or befor
 
 When integrity, broken-caller, security, or taint signals appear, follow the remediation guidance in the [review reference](../../../../../docs/agent-guardrail.md). Treat quiet-fallback signals as candidates to verify, not proof of harm. An execution check does not erase a finding about a weakened test: explain the changed check or restore it.
 
+Hook feedback includes whether review and the configured gate ran. Treat a
+missing baseline, busy review, timeout, stale session, or tool failure as
+unreviewed and use the manual command above. An already-active stop acknowledges
+existing feedback; do not issue it again as a new request. A host trust refusal
+precedes hook launch, so no review or gate ran until trust is resolved.
+
 Reference: [CLI guide](../../../../../docs/cli.md), [MCP tools](../../../../../docs/mcp.md).

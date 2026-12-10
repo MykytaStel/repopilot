@@ -10,6 +10,7 @@ mod baseline;
 pub mod contract;
 mod files;
 mod git;
+mod hook_session;
 mod session;
 mod storage;
 mod summary;
@@ -159,6 +160,43 @@ pub fn read_snapshot_for_session(
         storage::read_snapshot(scan_path, Some(session_id)).map_err(session_read_error)?;
     validation::validate_for_review(scan_path, &snapshot)?;
     Ok(snapshot)
+}
+
+/// Retain the last hook evidence set so an unchanged stop result is acknowledged once.
+pub fn record_hook_signals(
+    scan_path: &Path,
+    session_id: &str,
+    signal_keys: &[String],
+) -> Result<(), SnapshotError> {
+    hook_session::record_signals(scan_path, session_id, signal_keys)
+}
+
+/// Persist a completed hook report and mark its session finished atomically.
+pub fn finish_hook_review(
+    scan_path: &Path,
+    session_id: &str,
+    result: &serde_json::Value,
+    review_revision: Option<&str>,
+) -> Result<String, SnapshotError> {
+    hook_session::finish(scan_path, session_id, result, review_revision)
+}
+
+/// Reopen a completed session when later work changes the reviewed workspace.
+pub fn resume_hook_review(scan_path: &Path, session_id: &str) -> Result<(), SnapshotError> {
+    hook_session::resume(scan_path, session_id)
+}
+
+/// Read the stored hook report after a repeated stop event.
+pub fn read_hook_review_result(
+    scan_path: &Path,
+    session_id: &str,
+) -> Result<Option<serde_json::Value>, SnapshotError> {
+    hook_session::read_completed_result(scan_path, session_id)
+}
+
+/// Stable result path used by the hook decision before the result is written.
+pub fn hook_result_reference(scan_path: &Path, session_id: &str) -> Result<String, SnapshotError> {
+    hook_session::result_reference(scan_path, session_id)
 }
 
 fn session_read_error(error: SnapshotError) -> SnapshotError {

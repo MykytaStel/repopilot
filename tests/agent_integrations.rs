@@ -128,7 +128,7 @@ const BEFORE: &str = r#"describe("cart", () => {
 });
 "#;
 
-fn hook(root: &Path, script: &str, stdin: &str) -> Output {
+fn hook(root: &Path, script: &str, client: &str, stdin: &str) -> Output {
     let bin = Path::new(env!("CARGO_BIN_EXE_repopilot"))
         .parent()
         .unwrap()
@@ -140,6 +140,7 @@ fn hook(root: &Path, script: &str, stdin: &str) -> Output {
     );
     let mut child = Command::new("sh")
         .arg(self::root().join(PLUGIN).join("scripts").join(script))
+        .arg(client)
         .current_dir(root)
         .env("PATH", path)
         .stdin(Stdio::piped())
@@ -169,16 +170,20 @@ fn git(root: &Path, args: &[&str]) {
 
 #[test]
 fn codex_and_gemini_stop_inputs_block_a_weakened_session_once() {
-    for (start, stop, again) in [
+    for (client, start, stop, again, expected_block) in [
         (
+            "codex",
             r#"{"hook_event_name":"SessionStart","source":"startup","session_id":"s","cwd":"."}"#,
             r#"{"hook_event_name":"Stop","turn_id":"t1","stop_hook_active":false,"last_assistant_message":"Done.","session_id":"s","cwd":"."}"#,
             r#"{"hook_event_name":"Stop","turn_id":"t2","stop_hook_active":true,"last_assistant_message":"Done.","session_id":"s","cwd":"."}"#,
+            "block",
         ),
         (
+            "gemini-cli",
             r#"{"hook_event_name":"SessionStart","source":"startup","session_id":"s","cwd":".","timestamp":"2026-10-02T00:00:00Z"}"#,
             r#"{"hook_event_name":"AfterAgent","prompt":"fix the cart","prompt_response":"Done.","stop_hook_active":false,"session_id":"s","cwd":"."}"#,
             r#"{"hook_event_name":"AfterAgent","prompt":"fix the cart","prompt_response":"Done.","stop_hook_active":true,"session_id":"s","cwd":"."}"#,
+            "deny",
         ),
     ] {
         let temp = tempdir().expect("temp repo");
@@ -191,18 +196,24 @@ fn codex_and_gemini_stop_inputs_block_a_weakened_session_once() {
         git(repo, &["add", "."]);
         git(repo, &["commit", "-qm", "before"]);
 
-        assert!(hook(repo, "snapshot.sh", start).status.success());
+        assert!(hook(repo, "snapshot.sh", client, start).status.success());
         let weakened = BEFORE.replace("it(\"applies", "it.skip(\"applies");
         fs::write(repo.join("src/cart.test.ts"), weakened).unwrap();
 
-        let blocked = hook(repo, "guard.sh", stop);
-        let feedback = String::from_utf8_lossy(&blocked.stderr);
-        assert_eq!(blocked.status.code(), Some(2), "{feedback}");
+        let blocked = hook(repo, "guard.sh", client, stop);
+        assert!(blocked.status.success());
+        let blocked_json: Value = serde_json::from_slice(&blocked.stdout).unwrap();
+        assert_eq!(blocked_json["decision"], expected_block);
+        let feedback = blocked_json["reason"].as_str().unwrap();
         assert!(
             feedback.contains("test skipped — src/cart.test.ts"),
             "{feedback}"
         );
-        assert_eq!(hook(repo, "guard.sh", again).status.code(), Some(0));
+        let repeated = hook(repo, "guard.sh", client, again);
+        assert!(repeated.status.success());
+        let repeated_json: Value = serde_json::from_slice(&repeated.stdout).unwrap();
+        assert_ne!(repeated_json["decision"], "block");
+        assert_ne!(repeated_json["decision"], "deny");
     }
 }
 
