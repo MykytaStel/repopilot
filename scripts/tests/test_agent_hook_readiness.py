@@ -401,6 +401,7 @@ class AgentHookReadinessTests(unittest.TestCase):
                 with self.subTest(version=version, hook=name):
                     started = self.run_hook(name.replace("stop", "start"), TEST_CLI_VERSION=f"repopilot {version}")
                     self.assertEqual(started.stderr, "")
+                    self.assertTrue((self.repo / ".repopilot/snapshot.json").is_file())
                     if name.endswith("stop"):
                         result = self.run_hook(name, TEST_CLI_VERSION=f"repopilot {version}")
                         self.assertEqual(result.stderr, "")
