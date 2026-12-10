@@ -18,12 +18,42 @@ pub(super) fn sort_findings(findings: &mut [Finding]) {
     crate::risk::sort_findings(findings);
 }
 
-pub(super) fn build_language_summary(languages: HashMap<String, usize>) -> Vec<LanguageSummary> {
-    let mut summary: Vec<LanguageSummary> = languages
+pub(super) fn build_language_summary(
+    languages: HashMap<String, usize>,
+    skipped: HashMap<String, usize>,
+) -> Vec<LanguageSummary> {
+    let names = languages
+        .keys()
+        .chain(skipped.keys())
+        .cloned()
+        .collect::<std::collections::BTreeSet<_>>();
+    let mut summary: Vec<LanguageSummary> = names
         .into_iter()
-        .map(|(name, files_analyzed)| LanguageSummary {
-            name,
-            files_analyzed,
+        .map(|name| {
+            let files_analyzed = languages.get(&name).copied().unwrap_or_default();
+            let files_skipped = skipped.get(&name).copied().unwrap_or_default();
+            let language_id = crate::knowledge::language::language_id_for_name(&name);
+            let profile = language_id.and_then(crate::knowledge::language::profile_by_id);
+            let files_unsupported = if profile.is_none() {
+                files_analyzed.saturating_add(files_skipped)
+            } else {
+                0
+            };
+            LanguageSummary {
+                name,
+                files_analyzed,
+                files_skipped,
+                files_unsupported,
+                support_level: profile.map(|profile| {
+                    match profile.support {
+                        crate::knowledge::model::SupportLevel::DetectOnly => "detect-only",
+                        crate::knowledge::model::SupportLevel::ImportAware => "import-aware",
+                        crate::knowledge::model::SupportLevel::ContextAware => "context-aware",
+                        crate::knowledge::model::SupportLevel::RuleAware => "rule-aware",
+                    }
+                    .to_string()
+                }),
+            }
         })
         .collect();
 
@@ -31,6 +61,7 @@ pub(super) fn build_language_summary(languages: HashMap<String, usize>) -> Vec<L
         right
             .files_analyzed
             .cmp(&left.files_analyzed)
+            .then_with(|| right.files_skipped.cmp(&left.files_skipped))
             .then_with(|| left.name.cmp(&right.name))
     });
 
@@ -117,6 +148,7 @@ pub(super) fn build_scan_summary(
             coupling_graph: parts.coupling_graph,
             context_graph_summary,
             context_graph_cache: parts.context_graph_cache,
+            workspace_coverage: Vec::new(),
             hidden_suggestions: Vec::new(),
             diagnostics: parts.diagnostics,
             raw_signal_quality: signal_quality.clone(),

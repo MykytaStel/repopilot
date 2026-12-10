@@ -3,7 +3,7 @@
 //! integrity signals (id, kind, tier, path, line, detail) as
 //! `review --format json`, so an agent sees exactly what CI sees.
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -89,6 +89,43 @@ fn mcp_review_returns_the_integrity_signals_the_cli_reports() {
     );
     assert_eq!(cli["change_proof"]["verdict"], "REVIEW");
     assert_eq!(reason_codes(&mcp), reason_codes(&cli));
+    assert_eq!(
+        mcp["workflow_summary"]["decision"]["verdict"],
+        cli["decision"]["verdict"]
+    );
+    assert_eq!(
+        mcp["workflow_summary"]["next_action"],
+        cli["decision"]["next_action"]
+    );
+    assert_eq!(
+        mcp["workflow_summary"]["coverage"]["scope"],
+        mcp["evidence"]["scope"]
+    );
+    assert_eq!(
+        mcp["workflow_summary"]["coverage"]["status"],
+        mcp["evidence"]["coverage_status"]
+    );
+    assert_eq!(
+        mcp["workflow_summary"]["provenance"]["canonical_projection_hash"],
+        mcp["evidence"]["provenance"]["canonical_projection_hash"]
+    );
+    let full = mcp_review_with_detail(root, "full");
+    assert_eq!(
+        full["workflow_summary"]["decision"]["verdict"],
+        full["decision"]["verdict"]
+    );
+    for field in [
+        "decision",
+        "coverage",
+        "provenance",
+        "sources",
+        "next_action",
+    ] {
+        assert_eq!(
+            full["workflow_summary"][field], mcp["workflow_summary"][field],
+            "compact and full summaries disagree on {field}"
+        );
+    }
 }
 
 #[test]
@@ -201,6 +238,10 @@ fn reason_codes(report: &Value) -> Vec<Value> {
 }
 
 fn mcp_review(root: &Path) -> Value {
+    mcp_review_with_detail(root, "compact")
+}
+
+fn mcp_review_with_detail(root: &Path, detail: &str) -> Value {
     let mut child = Command::new(env!("CARGO_BIN_EXE_repopilot"))
         .arg("mcp")
         .current_dir(root)
@@ -214,10 +255,19 @@ fn mcp_review(root: &Path) -> Value {
         for request in [
             r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}"#,
             r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
-            r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"repopilot_review_change","arguments":{"path":"."}}}"#,
         ] {
             writeln!(stdin, "{request}").expect("write request");
         }
+        let request = json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "repopilot_review_change",
+                "arguments": {"path": ".", "detail": detail}
+            }
+        });
+        writeln!(stdin, "{request}").expect("write review request");
     }
     let output = child.wait_with_output().expect("wait for mcp");
     let response = String::from_utf8_lossy(&output.stdout)
@@ -231,5 +281,9 @@ fn mcp_review(root: &Path) -> Value {
             .expect("text content")
             .starts_with("# RepoPilot change review")
     );
+    let display = response["result"]["content"][0]["text"]
+        .as_str()
+        .expect("text content");
+    assert!(display.contains("**Provenance:** RepoPilot "), "{display}");
     response["result"]["structuredContent"].clone()
 }

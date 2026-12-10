@@ -16,6 +16,7 @@
 **Risk Level:** 🟡 MODERATE
 **Tech Stack:** Django 4.2.11
 **Scan coverage:** 0 files analyzed · 0 non-empty lines · 2 directories · ~0 tokens
+**Languages:** Python (0), Unknown (0)
 **Health:** 2 findings — 0 critical, 2 high, 0 medium
 
 ## Security (2 high)

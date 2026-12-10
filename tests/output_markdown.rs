@@ -48,10 +48,12 @@ fn renders_markdown_scan_summary() {
                 LanguageSummary {
                     name: "Rust".to_string(),
                     files_analyzed: 1,
+                    ..Default::default()
                 },
                 LanguageSummary {
                     name: "TypeScript".to_string(),
                     files_analyzed: 1,
+                    ..Default::default()
                 },
             ],
             raw_findings_count: 1,

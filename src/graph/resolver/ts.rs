@@ -60,7 +60,15 @@ fn alias_candidate_bases(raw: &str, aliases: &[TsAlias]) -> Vec<PathBuf> {
 }
 
 pub(super) fn has_alias_candidates(raw: &str, root: &Path) -> bool {
-    !alias_candidate_bases(raw, &tsconfig_paths(root)).is_empty()
+    !local_alias_candidate_bases(raw, &tsconfig_paths(root)).is_empty()
+}
+
+fn local_alias_candidate_bases(raw: &str, aliases: &[TsAlias]) -> Vec<PathBuf> {
+    aliases
+        .iter()
+        .filter(|alias| alias.is_paths_mapping && !alias.prefix.is_empty())
+        .flat_map(|alias| alias_candidate_bases(raw, std::slice::from_ref(alias)))
+        .collect()
 }
 
 #[derive(Clone)]
@@ -68,6 +76,7 @@ struct TsAlias {
     prefix: String,
     wildcard: bool,
     roots: Vec<PathBuf>,
+    is_paths_mapping: bool,
 }
 
 struct CachedAliases {
@@ -126,42 +135,62 @@ fn parse_tsconfig_paths(root: &Path, content: &str) -> Vec<TsAlias> {
         .and_then(|options| options.get("paths"))
         .and_then(|paths| paths.as_object())
     else {
-        return base_url
-            .map(|base| {
-                vec![TsAlias {
-                    prefix: String::new(),
-                    wildcard: true,
-                    roots: vec![base],
-                }]
-            })
-            .unwrap_or_default();
+        return base_url.map(base_url_alias).into_iter().collect();
     };
 
-    let base_url = base_url.unwrap_or_else(|| root.to_path_buf());
+    let fallback_base_url = base_url.clone();
+    let mut aliases = parse_path_aliases(paths, &base_url.unwrap_or_else(|| root.to_path_buf()));
+    if let Some(base_url) = fallback_base_url {
+        aliases.push(base_url_alias(base_url));
+    }
+    aliases
+}
+
+fn parse_path_aliases(
+    paths: &serde_json::Map<String, serde_json::Value>,
+    base_url: &Path,
+) -> Vec<TsAlias> {
     let mut aliases = paths
         .iter()
-        .filter_map(|(pattern, mappings)| {
-            let roots = mappings
-                .as_array()?
-                .iter()
-                .filter_map(|mapping| mapping.as_str())
-                .map(|mapping| base_url.join(mapping.strip_suffix("/*").unwrap_or(mapping)))
-                .collect::<Vec<_>>();
-
-            if roots.is_empty() {
-                return None;
-            }
-
-            Some(TsAlias {
-                prefix: pattern.strip_suffix("/*").unwrap_or(pattern).to_string(),
-                wildcard: pattern.ends_with("/*"),
-                roots,
-            })
-        })
+        .filter_map(|(pattern, mappings)| parse_path_alias(pattern, mappings, base_url))
         .collect::<Vec<_>>();
-
     aliases.sort_by_key(|right| std::cmp::Reverse(right.prefix.len()));
     aliases
+}
+
+fn parse_path_alias(
+    pattern: &str,
+    mappings: &serde_json::Value,
+    base_url: &Path,
+) -> Option<TsAlias> {
+    let roots = mappings
+        .as_array()?
+        .iter()
+        .filter_map(|mapping| mapping.as_str())
+        .map(|mapping| base_url.join(mapping.strip_suffix("/*").unwrap_or(mapping)))
+        .collect::<Vec<_>>();
+    if roots.is_empty() {
+        return None;
+    }
+    Some(TsAlias {
+        prefix: if pattern == "*" {
+            String::new()
+        } else {
+            pattern.strip_suffix("/*").unwrap_or(pattern).to_string()
+        },
+        wildcard: pattern == "*" || pattern.ends_with("/*"),
+        roots,
+        is_paths_mapping: true,
+    })
+}
+
+fn base_url_alias(base_url: PathBuf) -> TsAlias {
+    TsAlias {
+        prefix: String::new(),
+        wildcard: true,
+        roots: vec![base_url],
+        is_paths_mapping: false,
+    }
 }
 
 fn strip_json_line_comments(input: &str) -> String {

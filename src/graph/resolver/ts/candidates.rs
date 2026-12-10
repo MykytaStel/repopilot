@@ -1,4 +1,4 @@
-use super::{alias_candidate_bases, normalize_path, probe, tsconfig_paths};
+use super::{local_alias_candidate_bases, normalize_path, probe, tsconfig_paths};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,7 @@ pub(in crate::graph::resolver) fn definitive_local_candidates(
     let bases = if raw.starts_with('.') {
         vec![normalize_path(&from_file.parent()?.join(raw))]
     } else {
-        alias_candidate_bases(raw, &tsconfig_paths(root))
+        local_alias_candidate_bases(raw, &tsconfig_paths(root))
     };
     if bases.is_empty() || is_asset_import(raw) {
         return None;

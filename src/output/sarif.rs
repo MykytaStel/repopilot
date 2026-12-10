@@ -3,9 +3,10 @@ use crate::findings::decision::build_decision_record;
 use crate::findings::occurrence::occurrence_key;
 use crate::findings::types::{Finding, Severity};
 use crate::report::schema::ReportEnvelope;
+use crate::review::paths::normalized_review_path;
 use crate::scan::types::ScanSummary;
 use std::collections::BTreeMap;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Component, Path};
 
 mod model;
 pub use model::*;
@@ -207,12 +208,8 @@ fn sarif_uri(path: &Path, root: &Path) -> Option<String> {
         return None;
     }
 
-    let relative = root_relative_path(path, root);
+    let relative = normalized_review_path(path, root);
     Some(path_to_forward_slash_uri(&relative))
-}
-
-fn root_relative_path(path: &Path, root: &Path) -> PathBuf {
-    path.strip_prefix(root).unwrap_or(path).to_path_buf()
 }
 
 fn path_to_forward_slash_uri(path: &Path) -> String {

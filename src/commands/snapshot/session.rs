@@ -173,7 +173,9 @@ fn mark_active_sessions_shared(
             continue;
         }
         let mut shared = snapshot.clone();
-        let session = shared.session.as_mut().expect("session was checked");
+        let Some(session) = shared.session.as_mut() else {
+            continue;
+        };
         session.review_boundary.shared_scope = true;
         session.review_boundary.attribution_limit =
             "Git records shared worktree state and cannot attribute each edit to one session."
@@ -194,7 +196,7 @@ fn resume(
     let mut snapshot = read_for_transition(path, "resume")?;
     ensure_identity(&snapshot, worktree, client, session_id)?;
     ensure_revision(root, &snapshot)?;
-    let session = snapshot.session.as_mut().expect("validated session record");
+    let session = session_mut(&mut snapshot)?;
     session.status = SessionStatus::Active;
     session.completed_at = None;
     session.result_ref = None;
@@ -221,7 +223,7 @@ fn finish(
         print_summary(&snapshot, "already completed");
         return Ok(());
     }
-    let session = snapshot.session.as_mut().expect("validated session record");
+    let session = session_mut(&mut snapshot)?;
     session.status = SessionStatus::Completed;
     session.completed_at = Some(repopilot::utc::now_seconds());
     let stored_result = result_json
@@ -247,5 +249,14 @@ fn read_for_transition(path: &Path, transition: &str) -> Result<Snapshot, Snapsh
             RecoveryAction::RepairSessionRecord,
             format!("cannot {transition}: the session record is invalid: {other}"),
         ),
+    })
+}
+
+fn session_mut(snapshot: &mut Snapshot) -> Result<&mut SessionContract, SnapshotError> {
+    snapshot.session.as_mut().ok_or_else(|| {
+        recovery(
+            RecoveryAction::RepairSessionRecord,
+            "the session record is missing its session state".to_string(),
+        )
     })
 }

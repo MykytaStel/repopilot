@@ -6,11 +6,43 @@ pub(super) fn render(output: &mut String, summary: &Value) {
     render_scope(output, summary.get("scope"));
     render_decision(output, summary.get("decision"));
     render_coverage(output, summary.get("coverage"));
+    render_provenance(output, summary.get("provenance"));
     render_sources(output, summary);
     if let Some(action) = text(summary.get("next_action")) {
         let _ = writeln!(output, "**Next action:** {}", one_line(action));
     }
     render_revision(output, summary);
+}
+
+fn render_provenance(output: &mut String, provenance: Option<&Value>) {
+    let Some(provenance) = provenance else { return };
+    let analyzer = text(provenance.get("analyzer_version"));
+    let schema = text(provenance.get("report_schema"));
+    if analyzer.is_none() && schema.is_none() {
+        return;
+    }
+    let mut parts = [
+        analyzer.map(|value| format!("RepoPilot {value}")),
+        schema.map(|value| format!("schema {value}")),
+        text(provenance.get("base_commit")).map(|value| format!("base {}", code(value))),
+        text(provenance.get("head_commit")).map(|value| format!("head {}", code(value))),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>();
+    if let Some(checks) = provenance.get("selected_checks").and_then(Value::as_array)
+        && !checks.is_empty()
+    {
+        let labels = checks
+            .iter()
+            .filter_map(Value::as_str)
+            .map(code)
+            .collect::<Vec<_>>();
+        if !labels.is_empty() {
+            parts.push(format!("checks {}", labels.join(", ")));
+        }
+    }
+    let _ = writeln!(output, "**Provenance:** {}", parts.join(" · "));
 }
 
 fn render_scope(output: &mut String, scope: Option<&Value>) {

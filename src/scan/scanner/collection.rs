@@ -77,9 +77,17 @@ pub(super) fn analyze_discovered_files(
         let per_file = result?;
         if per_file.skip_reason == SkipReason::None {
             facts.files_analyzed += 1;
-            if let Some(ref lang) = per_file.language {
-                *languages.entry(lang.clone()).or_insert(0) += 1;
-            }
+            let language = per_file
+                .language
+                .clone()
+                .unwrap_or_else(|| "Unknown".to_string());
+            *languages.entry(language).or_insert(0) += 1;
+        } else {
+            let language = per_file
+                .language
+                .clone()
+                .unwrap_or_else(|| "Unknown".to_string());
+            *facts.language_skipped.entry(language).or_insert(0) += 1;
         }
         facts.non_empty_lines += per_file.file_facts.non_empty_lines;
         match per_file.skip_reason {
@@ -108,7 +116,7 @@ pub(super) fn analyze_discovered_files(
         findings.extend(per_file.findings);
     }
 
-    facts.languages = build_language_summary(languages);
+    facts.languages = build_language_summary(languages, facts.language_skipped.clone());
     Ok((facts, findings))
 }
 
@@ -139,7 +147,7 @@ pub fn collect_scan_facts_with_config(path: &Path, config: &ScanConfig) -> io::R
         collect_directory_facts(path, &mut facts, &mut languages, config, &roots)?;
     }
 
-    facts.languages = build_language_summary(languages);
+    facts.languages = build_language_summary(languages, facts.language_skipped.clone());
 
     Ok(facts)
 }
@@ -191,7 +199,7 @@ pub(super) fn collect_scan_facts_without_content_with_parsed_cache(
         )?;
     }
 
-    facts.languages = build_language_summary(languages);
+    facts.languages = build_language_summary(languages, facts.language_skipped.clone());
 
     Ok(facts)
 }

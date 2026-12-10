@@ -8,6 +8,7 @@ use crate::findings::visibility::classify_visibility;
 use crate::knowledge::decision::decide_for_file_with_trace;
 use crate::knowledge::language::{detect_language_for_path, profile_by_id};
 use crate::knowledge::model::{RuleDecisionAction, SupportLevel};
+use crate::review::paths::normalized_review_path;
 use crate::rules::registry::lookup_rule_metadata;
 use crate::scan::facts::FileFacts;
 use crate::scan::workspace::{package_roots, path_in_executable_package};
@@ -163,7 +164,7 @@ pub fn build_explain_report_with_root(
     });
 
     Ok(ExplainReport {
-        path: path.display().to_string(),
+        path: normalized_review_path(path, root).display().to_string(),
         scope: ExplainScope {
             analysis_scope: "single-file".to_string(),
             decision_source: "bundled-knowledge-pack".to_string(),
@@ -377,5 +378,29 @@ mod tests {
                     .iter()
                     .any(|criterion| criterion == "role=cli-executable")
         }));
+    }
+
+    #[test]
+    fn report_location_is_repo_relative_and_preserves_symlink_name() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let source = temp.path().join("src/real.rs");
+        std::fs::create_dir_all(source.parent().expect("parent")).expect("create source dir");
+        std::fs::write(&source, "pub fn value() {}\n").expect("write source");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&source, temp.path().join("src/alias.rs"))
+            .expect("create symlink");
+
+        #[cfg(unix)]
+        let path = temp.path().join("src/alias.rs");
+        #[cfg(not(unix))]
+        let path = source;
+        let report =
+            build_explain_report_with_root(temp.path(), &path, None, None, Severity::Medium)
+                .expect("build explain report");
+
+        #[cfg(unix)]
+        assert_eq!(report.path, "src/alias.rs");
+        #[cfg(not(unix))]
+        assert_eq!(report.path, "src/real.rs");
     }
 }

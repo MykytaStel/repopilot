@@ -24,6 +24,7 @@ fn renders_valid_json_scan_summary() {
             languages: vec![LanguageSummary {
                 name: "Rust".to_string(),
                 files_analyzed: 1,
+                ..Default::default()
             }],
             ..Default::default()
         },
@@ -137,6 +138,55 @@ fn json_findings_include_confidence() {
     assert_eq!(
         parsed["findings"][0]["decision"]["explanation"]["evidence_basis"]["location_count"],
         1
+    );
+}
+
+#[test]
+fn scan_json_uses_repo_relative_paths_in_both_evidence_projections() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let evidence_path = temp.path().join("packages/api/src/lib.rs");
+    let finding = Finding {
+        id: "code-quality.long-function:src/lib.rs:1".to_string(),
+        rule_id: "code-quality.long-function".to_string(),
+        recommendation: Finding::recommendation_for_rule_id("code-quality.long-function"),
+        title: "Large Rust production function".to_string(),
+        description: "Function exceeds the configured threshold.".to_string(),
+        category: FindingCategory::CodeQuality,
+        severity: Severity::Medium,
+        confidence: Confidence::High,
+        evidence: vec![Evidence {
+            path: evidence_path,
+            line_start: 1,
+            line_end: Some(80),
+            snippet: "function spans lines 1-80".to_string(),
+        }],
+        workspace_package: None,
+        docs_url: None,
+        provenance: Default::default(),
+        risk: Default::default(),
+    };
+    let summary = ScanSummary {
+        metadata: ScanMetadata {
+            root_path: temp.path().to_path_buf(),
+            ..Default::default()
+        },
+        metrics: ScanMetrics::default(),
+        artifacts: ScanArtifacts {
+            findings: vec![finding],
+            ..Default::default()
+        },
+    };
+
+    let output = render_scan_summary(&summary, OutputFormat::Json).expect("JSON output");
+    let parsed: serde_json::Value = serde_json::from_str(&output).expect("JSON report");
+
+    assert_eq!(
+        parsed["findings"][0]["evidence"][0]["path"],
+        "packages/api/src/lib.rs"
+    );
+    assert_eq!(
+        parsed["findings"][0]["decision"]["evidence"][0]["path"],
+        "packages/api/src/lib.rs"
     );
 }
 

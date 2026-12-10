@@ -67,7 +67,9 @@ impl ArchitectureClassifier {
                 "fixtures",
                 "mock",
                 "mocks",
-                "snapshot",
+                // Singular `snapshot` is also a normal production module name
+                // (`src/commands/snapshot/`); snapshot assets use the plural,
+                // `__snapshots__`, or an explicit fixture/test directory.
                 "snapshots",
             ],
         ) {
@@ -159,3 +161,6 @@ pub fn classify_file_architecture(file: &FileFacts, config: &ScanConfig) -> Arch
     let classifier = ArchitectureClassifier::new(&config.module_mappings);
     classifier.classify(file)
 }
+
+#[cfg(test)]
+mod tests;
