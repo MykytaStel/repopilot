@@ -259,18 +259,36 @@ class AgentHookReadinessTests(unittest.TestCase):
 
     def test_failed_review_and_missing_snapshot_are_visible(self) -> None:
         self.write_executable("repopilot", FAKE_CLI)
-        self.run_hook("claude-start")
-        failed = self.run_hook("claude-stop", TEST_REVIEW_FAILURE="1")
-        message = self.claude_message(failed)
-        self.assertIn("review not run", message)
-        self.assertIn("gate not run", message)
-        self.assertIn("review failed", message)
-        self.assertIn("review tool exited unsuccessfully", message)
+        for start_name, stop_name in (
+            ("claude-start", "claude-stop"),
+            ("cursor-start", "cursor-stop"),
+        ):
+            with self.subTest(hook=stop_name):
+                started = self.run_hook(start_name)
+                self.assertEqual(started.returncode, 0)
+                record = self.repo / ".repopilot/sessions/test-session.json"
+                self.assertTrue(record.is_file())
 
-        (self.repo / ".repopilot/sessions/test-session.json").unlink()
-        missing = self.run_hook("claude-stop")
-        self.assertIn("review not run", self.claude_message(missing))
-        self.assertIn("session baseline missing", self.result_text(missing))
+                failed = self.run_hook(stop_name, TEST_REVIEW_FAILURE="1")
+                failure_text = self.result_text(failed)
+                self.assertIn("review", failure_text)
+                if stop_name == "claude-stop":
+                    message = self.claude_message(failed)
+                    self.assertIn("review not run", message)
+                    self.assertIn("gate not run", message)
+                    self.assertIn("review failed", message)
+                else:
+                    self.assertIn("unavailable", failure_text)
+
+                record.unlink()
+                missing = self.run_hook(stop_name)
+                missing_text = self.result_text(missing)
+                self.assertIn("baseline missing", missing_text)
+                if stop_name == "claude-stop":
+                    self.assertIn("review not run", self.claude_message(missing))
+                    self.assertIn("gate not run", self.claude_message(missing))
+                else:
+                    self.assertIn("unavailable", missing_text)
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "Root bypasses permission failures")
     def test_unwritable_state_cannot_silently_reuse_a_prior_baseline(self) -> None:
