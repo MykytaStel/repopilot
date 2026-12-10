@@ -851,6 +851,10 @@ class ReleaseContractTests(unittest.TestCase):
             "`idempotentHint=false`, `openWorldHint=true`.\n"
             "| `repopilot_review_change` | Review and optional verification | "
             "`base`, `head`, `verify` |\n"
+            "| Prepare a change | `review-change` with `workflow=prepare` | "
+            "`repopilot_review_change` then `repopilot_context` |\n"
+            "| Select one check | `review-change` with `workflow=choose-check` | "
+            "Call `repopilot_review_change` with one `verify` ID |\n"
             "A selected configured check runs on the host with the user's "
             "filesystem and network permissions. RepoPilot does not sandbox it.\n"
         )
