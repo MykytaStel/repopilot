@@ -215,6 +215,11 @@ fn detect_integrity(
             sources.post.as_ref(),
         ));
     }
+    signals.extend(integrity::detect_dependency_lock_mismatch(
+        repo_root,
+        target,
+        &changed_sources,
+    ));
     (signals, moved)
 }
 

@@ -8,6 +8,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Distinguish removed test, lint, and type-check jobs as
+  `integrity.required-check-removed`, and report newly mismatched npm v2/v3
+  `package.json` / `package-lock.json` direct dependency metadata as
+  `integrity.dependency-lock-mismatch`.
 - Add bounded JavaScript/TypeScript, Rust, Python, and Go semantic IR/CFG facts
   for assignments, calls, branches, returns, and source ranges. Review flags
   newly unreachable assertions, negative DOM queries after a dominating

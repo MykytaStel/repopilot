@@ -47,6 +47,7 @@ release operations. Product workflows are in the
 - [v0.30 semantic roadmap](../roadmap/v0.30.md)
 - [v0.30 bug and regression audit](v0.30-audit.md)
 - [RP30-11 semantic test-contract spec](rp30-11-semantic-test-contracts.md)
+- [RP30-12 CI and dependency contracts](rp30-12-ci-dependencies.md)
 
 ## Previous release — v0.27.0
 

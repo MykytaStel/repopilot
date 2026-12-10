@@ -31,7 +31,7 @@ pub(super) fn package_json(before: &str, after: &str) -> Vec<Relaxation> {
             .and_then(|scripts| scripts.get(name))
             .and_then(Json::as_str)
         {
-            None => found.push(Relaxation::removed(format!(
+            None => found.push(Relaxation::removed_check(format!(
                 "check script `{name}` was removed"
             ))),
             Some(new) => {

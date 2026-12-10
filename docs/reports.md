@@ -316,7 +316,9 @@ focused, removed, or weakened assertions: `integrity.test-skipped`,
 `integrity.assertions-unreachable`, `integrity.assertions-trivialized`,
 `integrity.async-assertions-detached`,
 `integrity.suppression-added`,
-`integrity.gate-relaxed`, `integrity.review-suppression-added`), or `volume`.
+`integrity.gate-relaxed`, `integrity.required-check-removed`,
+`integrity.dependency-lock-mismatch`,
+`integrity.review-suppression-added`), or `volume`.
 Integrity signals never create a verification obligation. `review_gate` is independent from the
 finding-only `ci_gate`. `review_timings` reports `diff_loading_us`,
 `review_signals_us`, `gating_us`, `rendering_us`, and `integrity_us` (the integrity

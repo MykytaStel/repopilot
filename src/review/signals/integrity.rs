@@ -15,6 +15,7 @@ mod accounting;
 mod accounting_tests;
 mod acknowledgement;
 mod cross_file;
+mod dependency_contract;
 mod gates;
 mod helpers;
 #[cfg(test)]
@@ -41,6 +42,7 @@ use crate::languages::integrity_for_extension;
 use crate::review::diff::{ChangeStatus, ChangedFile};
 use crate::review::signals::content::ReviewSource;
 pub use acknowledgement::detect_review_suppressions;
+pub(crate) use dependency_contract::detect_dependency_lock_mismatch;
 pub use gates::detect_gate_relaxation;
 pub use moves::moved_test_files;
 use serde::Serialize;
@@ -59,6 +61,8 @@ pub enum IntegrityKind {
     AsyncAssertionsDetached,
     SuppressionAdded,
     GateRelaxed,
+    RequiredCheckRemoved,
+    DependencyLockMismatch,
     ReviewSuppressionAdded,
 }
 
