@@ -4,7 +4,7 @@ use repopilot::review::model::ReviewReport;
 use std::error::Error;
 
 pub(super) enum AnalysisOutcome {
-    Ready(HookAnalysis),
+    Ready(Box<HookAnalysis>),
     Stale,
 }
 
@@ -25,10 +25,10 @@ pub(super) fn analyze(options: &ReviewOptions) -> Result<AnalysisOutcome, Box<dy
         return Ok(AnalysisOutcome::Stale);
     }
     let report_json = super::policy::render_report(&report, &gates.ci, &gates.review)?;
-    Ok(AnalysisOutcome::Ready(HookAnalysis {
+    Ok(AnalysisOutcome::Ready(Box::new(HookAnalysis {
         report,
         report_json,
         gates,
         revision: revision.id().to_string(),
-    }))
+    })))
 }

@@ -72,7 +72,7 @@ fn review(options: &ReviewOptions) -> Result<HookReviewDecision, Box<dyn Error>>
     match analyze(options)? {
         AnalysisOutcome::Stale => Ok(stale_decision(options)),
         AnalysisOutcome::Ready(analysis) => {
-            finish_review(options, session_id, &previous_keys, analysis)
+            finish_review(options, session_id, &previous_keys, *analysis)
         }
     }
 }
@@ -148,19 +148,20 @@ fn decision_for_analysis(
             .is_some_and(|gate| !gate.passed());
     let decision = build_decision(
         analysis,
-        fresh,
-        result_ref,
-        should_block,
-        acknowledged,
-        fresh_signal,
-        gate_failed,
-        gate,
+        DecisionContext {
+            fresh,
+            result_ref,
+            should_block,
+            acknowledged,
+            fresh_signal,
+            gate_failed,
+            gate,
+        },
     );
     Ok((decision, current_keys))
 }
 
-fn build_decision(
-    analysis: &HookAnalysis,
+struct DecisionContext {
     fresh: Vec<signals::BlockingSignal>,
     result_ref: String,
     should_block: bool,
@@ -168,9 +169,19 @@ fn build_decision(
     fresh_signal: bool,
     gate_failed: bool,
     gate: (bool, HookGateStatus, String, usize),
-) -> HookReviewDecision {
-    let (gate_ran, gate_status, gate_policy, gate_failures) = gate;
-    let decision = HookReviewDecision {
+}
+
+fn build_decision(analysis: &HookAnalysis, context: DecisionContext) -> HookReviewDecision {
+    let DecisionContext {
+        fresh,
+        result_ref,
+        should_block,
+        acknowledged,
+        fresh_signal,
+        gate_failed,
+        gate: (gate_ran, gate_status, gate_policy, gate_failures),
+    } = context;
+    HookReviewDecision {
         status: if should_block {
             HookReviewStatus::Feedback
         } else if acknowledged {
@@ -196,8 +207,7 @@ fn build_decision(
         diagnostic: None,
         result_ref: (!should_block).then_some(result_ref),
         should_block,
-    };
-    decision
+    }
 }
 
 fn reuse_or_reopen(
