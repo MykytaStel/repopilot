@@ -8,6 +8,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Share Claude Code and Codex session hook decisions: record a session baseline,
+  distinguish review and gate outcomes, reuse an unchanged result, and provide
+  one actionable stop response without repeating an active prompt.
 - Add four independently invoked Claude Code and Codex skills for preparing,
   reviewing, verifying, and handing off a change.
 - Versioned session records bind client/session identity, worktree, review

@@ -151,6 +151,8 @@ fn start(
             started_at: repopilot::utc::now_seconds(),
             completed_at: None,
             result_ref: None,
+            last_hook_signals: Vec::new(),
+            last_review_revision: None,
         }),
     };
     write_session_snapshot(&snapshot, path)?;

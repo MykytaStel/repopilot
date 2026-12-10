@@ -47,6 +47,12 @@ pub struct SessionContract {
     pub completed_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub result_ref: Option<String>,
+    /// Latest emitted blocking signal keys; cleared after a clean follow-up.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub last_hook_signals: Vec<String>,
+    /// Workspace revision used to make a repeated Stop idempotent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_review_revision: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]

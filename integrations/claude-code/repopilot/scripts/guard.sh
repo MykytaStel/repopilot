@@ -1,110 +1,101 @@
 #!/usr/bin/env sh
-# Stop: review everything this session changed. Block the stop once when the
-# session weakened a check or a safeguard (a focused, skipped, or removed test,
-# lost assertions, a new suppression, a relaxed CI gate, a removed auth check,
-# request input newly reaching SQL or a shell) and hand Claude the list. Other
-# sensitive signals, such as a touched workflow or a dependency bump, are review
-# context and do not stop the agent. Each signal is raised once per session.
-# Exit 2 feeds stderr back to Claude; exit 0 lets it stop.
+# Run the shared session review and emit the host's Stop response.
 input=$(cat)
 client=${1:-claude-code}
-unavailable() { echo "RepoPilot: session review unavailable; $1" >&2; exit 0; }
-feedback_allowed=yes
+stop_active=no
 case "$input" in
-  *'"stop_hook_active":true'* | *'"stop_hook_active": true'*) feedback_allowed=no ;;
+  *'"stop_hook_active":true'* | *'"stop_hook_active": true'*) stop_active=yes ;;
 esac
+
+unavailable() {
+  message="RepoPilot: review not run; gate not run. $1"
+  if [ "$client" = gemini-cli ]; then
+    if [ "$stop_active" = yes ]; then
+      printf '{"decision":"allow","systemMessage":"%s"}\n' "$message"
+    else
+      printf '{"decision":"deny","reason":"%s","systemMessage":"%s"}\n' "$message" "$message"
+    fi
+  elif [ "$client" = codex ]; then
+    if [ "$stop_active" = yes ]; then
+      printf '{"systemMessage":"%s"}\n' "$message"
+    else
+      printf '{"decision":"block","reason":"%s","systemMessage":"%s"}\n' "$message" "$message"
+    fi
+  elif [ "$stop_active" = yes ]; then
+    printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"%s"}}\n' "$message"
+  else
+    printf '%s\n' "$message" >&2
+    exit 2
+  fi
+  exit 0
+}
+
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 session_id=$(printf '%s' "$input" | tr -d '\n' | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"\\]*\)".*/\1/p')
-[ -n "$session_id" ] || unavailable "hook input has no stable session_id. Start a new session."
-command -v repopilot >/dev/null 2>&1 || unavailable "install the repopilot CLI (0.24 or newer) on PATH."
-version=$(repopilot --version 2>/dev/null) || version=""
-if ! printf '%s\n' "$version" | awk '
-  $1 == "repopilot" { split($2, v, "."); ready = v[1] ~ /^[0-9]+$/ && v[2] ~ /^[0-9]+$/ && (v[1]+0 > 0 || v[2]+0 >= 24) }
-  END { exit !ready }
-'; then
-  unavailable "repopilot on PATH must be 0.24 or newer. Check repopilot --version."
+[ -n "$session_id" ] || unavailable "the host supplied no session_id. Run a manual review with repopilot review --base <target>."
+command -v repopilot >/dev/null 2>&1 || unavailable "install the repopilot CLI, then run repopilot review --since-snapshot manually."
+if ! repopilot review --help 2>/dev/null | grep -q -- '--hook-client'; then
+  unavailable "update the repopilot CLI to a version with session hook support, then run a manual review."
 fi
-if ! repopilot snapshot --help 2>/dev/null | grep -q -- '--transition'; then
-  unavailable "update the CLI to one that supports versioned session transitions."
-fi
-error=$(repopilot snapshot "$root" --transition resume --client "$client" --session-id "$session_id" 2>&1 >/dev/null) ||
-  unavailable "$error"
 
-# --- shared: weakened-signal selection (keep identical in Claude Code and Cursor guards) ---
-# JSON lists every signal; the console preview caps its list. A configured
-# review gate must not turn a finding into a "review failed" exit.
-report=$(repopilot review "$root" --since-snapshot --session-id "$session_id" --fail-on-review none --format json 2>/dev/null) ||
-  unavailable "review failed. Run repopilot review --since-snapshot --session-id '$session_id' to inspect the error."
-# One tab-separated row per unsuppressed signal that weakened a check or a
-# safeguard: kind, path, line, headline, detail.
-flagged=$(printf '%s\n' "$report" | awk '
-  /^  "tiered_signals": \{/ { inside = 1; next }
-  inside && /^  [}"]/ { inside = 0 }
-  !inside { next }
-  /^    "(definitely|maybe)": \[/ { listed = 1; next }
-  /^    "[a-z]+": \[/ { listed = 0; next }
-  !listed { next }
-  /^      \{/ { kind = path = line = headline = detail = ""; suppressed = "false"; next }
-  /^        "[a-z_]+": / {
-    name = $0; sub(/^        "/, "", name); value = name
-    sub(/".*/, "", name); sub(/^[a-z_]+": /, "", value); sub(/,$/, "", value)
-    if (value == "null") value = ""
-    if (value ~ /^".*"$/) { value = substr(value, 2, length(value) - 2); gsub(/\\"/, "\"", value) }
-    if (name == "kind") kind = value
-    else if (name == "path") path = value
-    else if (name == "line") line = value
-    else if (name == "headline") headline = value
-    else if (name == "detail") detail = value
-    else if (name == "suppressed") suppressed = value
-    next
+tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/repopilot-hook.XXXXXX") ||
+  unavailable "could not prepare timeout state. Run a manual review."
+output_file=$tmp_dir/stdout
+error_file=$tmp_dir/stderr
+timeout_file=$tmp_dir/timed-out
+complete_file=$tmp_dir/completed
+review_pid=
+watchdog_pid=
+timeout_seconds=${REPOPILOT_HOOK_TIMEOUT_SECONDS:-170}
+case "$timeout_seconds" in
+  ''|*[!0-9]*) timeout_seconds=170 ;;
+esac
+cleanup() {
+  [ -z "$watchdog_pid" ] || { kill "$watchdog_pid" 2>/dev/null; wait "$watchdog_pid" 2>/dev/null; }
+  [ -z "$review_pid" ] || kill -TERM "$review_pid" 2>/dev/null
+  rm -rf "$tmp_dir"
+}
+trap cleanup EXIT HUP INT TERM
+
+set -- review "$root" --since-snapshot --session-id "$session_id" --hook-client "$client" --no-progress
+[ "$stop_active" = no ] || set -- "$@" --stop-hook-active
+repopilot "$@" >"$output_file" 2>"$error_file" &
+review_pid=$!
+(
+  timer_pid=
+  stop_watchdog() {
+    [ -z "$timer_pid" ] || kill "$timer_pid" 2>/dev/null
+    exit 0
   }
-  /^      \}/ {
-    weakened = kind ~ /^integrity\./ || kind == "behavioral.auth-check-removed" ||
-      kind == "behavioral.test-deleted-or-emptied" ||
-      kind == "behavioral.removed-export-still-imported" ||
-      kind ~ /^behavioral\.rust-public-/ ||
-      kind == "taint.sql" || kind == "taint.exec" || kind == "taint.path"
-    if (weakened && suppressed == "false") print kind "\t" path "\t" line "\t" headline "\t" detail
-  }
-')
-# Raise each signal once per snapshot. A signal the agent already answered,
-# by restoring it or explaining it, does not stop every later turn again. A
-# new weakening does, and so does one that returns after a restore.
-session=$session_id
-raised_hash=$(printf '%s' "$session_id" | git -C "$root" hash-object --stdin 2>/dev/null) || raised_hash=""
-[ -n "$raised_hash" ] || unavailable "could not identify the session-local signal state."
-raised=$(git -C "$root" rev-parse --git-path "repopilot-raised-signals-$raised_hash" 2>/dev/null) || raised=""
-case "$raised" in /* | '') ;; *) raised="$root/$raised" ;; esac
-new=$(printf '%s\n' "$flagged" | awk -v raised="$raised" -v session="$session" '
-  BEGIN {
-    FS = "\t"
-    if (raised != "" && (getline first < raised) > 0 && first == session)
-      while ((getline key < raised) > 0) seen[key]++
-  }
-  NF == 0 { next }
-  {
-    key = $1 "\t" $2 "\t" $5
-    if (++now[key] <= seen[key]) next
-    location = $2; if ($3 != "") location = location ":" $3
-    detail = ($5 == "") ? "" : ("  " $5)
-    print "  ⚑ " $4 " — " location detail
-  }
-')
-if [ -n "$raised" ]; then
-  ( { printf '%s\n' "$session"; printf '%s\n' "$flagged" | awk 'BEGIN { FS = "\t" } NF { print $1 "\t" $2 "\t" $5 }'; } >"$raised" ) 2>/dev/null
+  trap stop_watchdog TERM HUP INT
+  sleep "$timeout_seconds" &
+  timer_pid=$!
+  wait "$timer_pid"
+  if [ ! -f "$complete_file" ]; then
+    : >"$timeout_file"
+    kill -TERM "$review_pid" 2>/dev/null
+    sleep 1
+    kill -KILL "$review_pid" 2>/dev/null
+  fi
+) &
+watchdog_pid=$!
+wait "$review_pid"
+status=$?
+: >"$complete_file"
+review_pid=
+kill "$watchdog_pid" 2>/dev/null
+wait "$watchdog_pid" 2>/dev/null
+watchdog_pid=
+
+if [ -f "$timeout_file" ]; then
+  set -- review "$root" --since-snapshot --session-id "$session_id" --hook-client "$client" --hook-timeout --no-progress
+  [ "$stop_active" = no ] || set -- "$@" --stop-hook-active
+  repopilot "$@"
+elif [ "$status" -eq 0 ]; then
+  cat "$output_file"
+else
+  diagnostic=$(cat "$error_file" 2>/dev/null | tr '\n' ' ')
+  [ -z "$diagnostic" ] || printf 'RepoPilot CLI error: %s\n' "$diagnostic" >&2
+  unavailable "review failed: the review tool exited unsuccessfully. Run the manual session review."
 fi
-# --- end shared ---
-if [ -z "$new" ] || [ "$feedback_allowed" = no ]; then
-  error=$(printf '%s' "$report" | repopilot snapshot "$root" --transition finish --client "$client" \
-    --session-id "$session_id" --result-stdin 2>&1 >/dev/null) ||
-    unavailable "$error"
-  exit 0
-fi
-{
-  echo "RepoPilot reviewed this session and found weakened checks or safeguards:"
-  printf '%s\n' "$new"
-  echo "Restore or fix each one, or explain in your reply why it is intended. RepoPilot raises each signal once per session."
-  echo "Re-check with: repopilot review --since-snapshot --session-id $session_id"
-} >&2
-exit 2

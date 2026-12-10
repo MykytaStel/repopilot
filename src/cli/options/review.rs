@@ -2,7 +2,7 @@ use crate::cli::{
     CompareOutputFormatArg, ConfidenceArg, FailOnArg, MaxFindingsArg, PriorityArg, ReviewDetailArg,
     ReviewFailOnArg, ReviewScopeArg, ScanProfileArg, SeverityArg, parse_max_findings,
 };
-use clap::Args;
+use clap::{Args, ValueEnum};
 use std::path::PathBuf;
 
 #[derive(Args)]
@@ -26,6 +26,18 @@ pub struct ReviewOptions {
     /// Select one session record when several sessions share a worktree
     #[arg(long)]
     pub session_id: Option<String>,
+
+    /// Return a host-native lifecycle decision and store it in the session record
+    #[arg(long, value_enum, requires_all = ["since_snapshot", "session_id"])]
+    pub hook_client: Option<ReviewHookClientArg>,
+
+    /// The host is already continuing because of this stop hook
+    #[arg(long, requires = "hook_client")]
+    pub stop_hook_active: bool,
+
+    /// Emit a host-native timeout result without running a review
+    #[arg(long, requires = "hook_client", hide = true)]
+    pub hook_timeout: bool,
 
     /// Run an allowlisted verification check configured in repopilot.toml (repeatable)
     #[arg(
@@ -139,4 +151,13 @@ pub struct ReviewOptions {
     /// Ignore .repopilot/feedback.yml local suppressions
     #[arg(long)]
     pub ignore_feedback: bool,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub enum ReviewHookClientArg {
+    #[value(name = "claude-code")]
+    ClaudeCode,
+    Codex,
+    #[value(name = "gemini-cli")]
+    GeminiCli,
 }

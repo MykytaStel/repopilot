@@ -25,17 +25,28 @@ pub(super) fn complete(
     session: &AnalysisSession,
     report: &mut ReviewReport,
 ) -> Result<(), Box<dyn Error>> {
-    run_selected(&options.verify, session, &plan.history_target, report)?;
-    let gates = evaluate_gates(options, plan, report);
-    record_history(options, plan, session, report);
+    let gates = assess(options, plan, session, report)?;
     render_report(options, &gates, report)?;
     enforce_gates(&gates, report)?;
     Ok(())
 }
 
-struct ReviewGates {
-    ci: Option<CiGateResult>,
-    review: ReviewSignalGateResult,
+pub(super) fn assess(
+    options: &ReviewOptions,
+    plan: &ReviewPlan,
+    session: &AnalysisSession,
+    report: &mut ReviewReport,
+) -> Result<ReviewGates, Box<dyn Error>> {
+    run_selected(&options.verify, session, &plan.history_target, report)?;
+    let gates = evaluate_gates(options, plan, report);
+    record_history(options, plan, session, report);
+    enforce_diagnostics_exit_policy(&report.summary)?;
+    Ok(gates)
+}
+
+pub(super) struct ReviewGates {
+    pub(super) ci: Option<CiGateResult>,
+    pub(super) review: ReviewSignalGateResult,
 }
 
 fn evaluate_gates(

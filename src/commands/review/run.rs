@@ -1,4 +1,5 @@
 mod finish;
+mod hook;
 mod plan;
 
 use crate::cli::ReviewOptions;
@@ -12,6 +13,9 @@ use repopilot::review::intent::IntentContext;
 use std::time::Duration;
 
 pub fn run(options: ReviewOptions) -> Result<(), Box<dyn std::error::Error>> {
+    if options.hook_client.is_some() {
+        return hook::run(options);
+    }
     let plan = plan::prepare(&options)?;
     let scan = plan::scan(&options, &plan)?;
     let mut report = plan::build_report(&options, &plan, scan.summary, &scan.session)?;

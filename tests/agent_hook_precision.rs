@@ -4,6 +4,10 @@
 //! `git status`.
 #![cfg(unix)]
 
+#[path = "agent_hook_precision/failures.rs"]
+mod failures;
+#[path = "agent_hook_precision/lifecycle.rs"]
+mod lifecycle;
 #[path = "agent_hook_precision/state.rs"]
 mod state;
 #[path = "agent_hook_precision/stop.rs"]

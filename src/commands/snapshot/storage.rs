@@ -37,6 +37,38 @@ pub(super) fn write_result(
         .replace('\\', "/"))
 }
 
+pub(super) fn read_result(
+    repo_root: &Path,
+    session_id: &str,
+) -> Result<serde_json::Value, SnapshotError> {
+    let path = result_path(repo_root, session_id);
+    if std::fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
+        return Err(SnapshotError::UnsafePath {
+            path,
+            reason: "session result files must not be symlinks".to_string(),
+        });
+    }
+    let content = std::fs::read(&path).map_err(|source| SnapshotError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    serde_json::from_slice(&content).map_err(|source| SnapshotError::Json { path, source })
+}
+
+pub(super) fn result_reference(repo_root: &Path, session_id: &str) -> String {
+    result_path(repo_root, session_id)
+        .strip_prefix(repo_root)
+        .unwrap_or(&result_path(repo_root, session_id))
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+fn result_path(repo_root: &Path, session_id: &str) -> PathBuf {
+    repo_root
+        .join(".repopilot/results")
+        .join(format!("{}.json", session_key(session_id)))
+}
+
 pub(super) fn session_key(session_id: &str) -> String {
     hex(&Sha256::digest(session_id.as_bytes()))
 }
