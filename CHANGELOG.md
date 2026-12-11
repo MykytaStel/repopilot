@@ -31,6 +31,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   one actionable stop response without repeating an active prompt.
 - Add four independently invoked Claude Code and Codex skills for preparing,
   reviewing, verifying, and handing off a change.
+- Persist agent handoffs in a tracked repository-root `HANDOFF.md` with a
+  versioned format, reviewed Git scope, current findings, executed checks, and
+  one next action.
 - Versioned session records bind client/session identity, worktree, review
   boundary, baseline state, completion status, and a stored result reference.
   Worktree/session-scoped refs and atomic writes make parallel sessions
