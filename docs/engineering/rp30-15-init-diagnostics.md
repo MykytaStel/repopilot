@@ -39,6 +39,11 @@ one the client currently trusts.
   files, reported no in-diff or out-of-diff findings, and passed `rust-format`.
   Its `REVIEW` decision includes one preview signal for filesystem writes in
   unit tests; those writes target temporary directories created by `tempfile`.
+- Required release dogfood `cargo run --release -- review . --base origin/main`
+  returned `REVIEW` for the stacked RP30-10–15 diff: 74/98 files analyzed, 1
+  unsupported, 23 policy-skipped, and 0 in-diff or out-of-diff findings. No
+  verification check was selected; preview signals include earlier stacked
+  changes and the temporary test writes described above.
 - The diagnostics inspect only repository-local bootstrap files. Client hook
   trust and live MCP connectivity remain client-owned and are explicitly shown
   as unavailable to `init`.
