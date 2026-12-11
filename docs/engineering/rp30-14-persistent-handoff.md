@@ -57,5 +57,17 @@ chat history.
 
 ## Evidence
 
-Implementation and measured validation are recorded here before the RP30-14
-pull request is opened.
+The repository's current version-1 transfer is [`HANDOFF.md`](../../HANDOFF.md).
+It records the exact RP30-14 revision, five-file scope, empty current findings,
+commands and outcomes, full-stack review limits, and one next action. The record
+commit itself is excluded from its reviewed scope; it contains no code changes.
+
+| Check | Result |
+|---|---|
+| `git diff --cached --check` | Passed for the RP30-14 implementation commit |
+| `claude plugin validate integrations/claude-code/repopilot` | Passed with two ignored metadata warnings (`supportUrl`, `privacyPolicyUrl`) |
+| `python3 scripts/release-contract.py check` | Passed for 0.29.0; optional zoo gate skipped because `.zoo/` is not cloned |
+| `cargo run --release -- review . --base origin/main` | REVIEW for the full stack: 69/92 files analyzed, 0 findings, 1 unsupported, 22 policy-skipped, no verification selected, and preview signals in earlier code changes |
+| `target/release/repopilot review . --base origin/feat/rp30-13-plugin-install --verify release-contract` | PASS / VERIFIED for RP30-14: 5/5 files analyzed, 0 findings, 1/1 selected check passed |
+
+No Rust tests were run; this slice changes the handoff skill and documentation.
