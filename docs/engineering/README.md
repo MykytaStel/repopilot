@@ -50,6 +50,7 @@ release operations. Product workflows are in the
 - [RP30-12 CI and dependency contracts](rp30-12-ci-dependencies.md)
 - [RP30-13 plugin install and mirror evidence](rp30-13-plugin-install-evidence.md)
 - [RP30-14 persistent handoff contract](rp30-14-persistent-handoff.md)
+- [RP30-15 init diagnostics](rp30-15-init-diagnostics.md)
 
 ## Previous release — v0.27.0
 

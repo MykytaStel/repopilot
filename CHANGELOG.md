@@ -34,6 +34,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Persist agent handoffs in a tracked repository-root `HANDOFF.md` with a
   versioned format, reviewed Git scope, current findings, executed checks, and
   one next action.
+- Show setup diagnostics from `repopilot init` for the CLI, repository root,
+  config, baseline, and MCP bootstrap, while directing hook-trust checks to the
+  owning client.
 - Versioned session records bind client/session identity, worktree, review
   boundary, baseline state, completion status, and a stored result reference.
   Worktree/session-scoped refs and atomic writes make parallel sessions
