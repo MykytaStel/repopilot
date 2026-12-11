@@ -44,6 +44,8 @@ one the client currently trusts.
   unsupported, 23 policy-skipped, and 0 in-diff or out-of-diff findings. No
   verification check was selected; preview signals include earlier stacked
   changes and the temporary test writes described above.
+- A repeat release review of the same scope with `--verify rust-format` kept
+  the same coverage and zero findings; `rust-format` passed.
 - The diagnostics inspect only repository-local bootstrap files. Client hook
   trust and live MCP connectivity remain client-owned and are explicitly shown
   as unavailable to `init`.
