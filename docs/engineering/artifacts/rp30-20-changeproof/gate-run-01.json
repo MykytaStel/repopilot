@@ -1,0 +1,1806 @@
+{
+  "case_count": 30,
+  "comparison": {
+    "baseline_false_certainty": 0,
+    "baseline_scanner": {
+      "binary_sha256": "76e584194b84c98369ac1a23377f098d1d203399068636573eadb333930d2e26",
+      "mode": "explicit",
+      "report_schema_version": "0.27",
+      "version": "0.29.0",
+      "version_mismatch_allowed": false,
+      "workspace_commit": null,
+      "workspace_dirty": null,
+      "workspace_version": "0.29.0"
+    },
+    "baseline_signal_coverage": {
+      "by_signal": {
+        "definitely/boundary.access-control": {
+          "detected": 2,
+          "expected": 2,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "definitely/taint.exec": {
+          "detected": 5,
+          "expected": 5,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "definitely/taint.sql": {
+          "detected": 7,
+          "expected": 7,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "maybe/behavioral.network-call-added": {
+          "detected": 1,
+          "expected": 1,
+          "missed": 0,
+          "safe_alert_cases": 0
+        }
+      },
+      "measured_cases": 30,
+      "misses": [],
+      "nondeterministic_cases": 0,
+      "positive_detected": 15,
+      "positive_expected": 15,
+      "safe_alerts": [],
+      "safe_cases": 15,
+      "safe_cases_with_signals": 0,
+      "unavailable_cases": 0
+    },
+    "candidate_false_certainty": 0,
+    "candidate_scanner": {
+      "binary_sha256": "8f247ebfcc5f2cb0a0121c1de182d2a8706094916bcd0977aa92c9d3dfec9ddc",
+      "mode": "explicit",
+      "report_schema_version": "0.27",
+      "version": "0.29.0",
+      "version_mismatch_allowed": false,
+      "workspace_commit": null,
+      "workspace_dirty": null,
+      "workspace_version": "0.29.0"
+    },
+    "candidate_signal_coverage": {
+      "by_signal": {
+        "definitely/boundary.access-control": {
+          "detected": 2,
+          "expected": 2,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "definitely/taint.exec": {
+          "detected": 5,
+          "expected": 5,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "definitely/taint.sql": {
+          "detected": 7,
+          "expected": 7,
+          "missed": 0,
+          "safe_alert_cases": 0
+        },
+        "maybe/behavioral.network-call-added": {
+          "detected": 1,
+          "expected": 1,
+          "missed": 0,
+          "safe_alert_cases": 0
+        }
+      },
+      "measured_cases": 30,
+      "misses": [],
+      "nondeterministic_cases": 0,
+      "positive_detected": 15,
+      "positive_expected": 15,
+      "safe_alerts": [],
+      "safe_cases": 15,
+      "safe_cases_with_signals": 0,
+      "unavailable_cases": 0
+    },
+    "case_count": 30,
+    "cases": [
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "access-control-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12224,
+            "baseline_wall_ms_median": 95.713,
+            "candidate_peak_rss_kb": 12512,
+            "candidate_wall_ms_median": 93.344,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": -2.475
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11536,
+            "baseline_wall_ms_median": 89.843,
+            "candidate_peak_rss_kb": 11936,
+            "candidate_wall_ms_median": 92.437,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 2.887
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "pass",
+            "candidate": "pass"
+          }
+        },
+        "id": "access-control-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11984,
+            "baseline_wall_ms_median": 95.343,
+            "candidate_peak_rss_kb": 12496,
+            "candidate_wall_ms_median": 97.252,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 2.002
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11648,
+            "baseline_wall_ms_median": 94.4785,
+            "candidate_peak_rss_kb": 11792,
+            "candidate_wall_ms_median": 95.63399999999999,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 1.223
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "access-control-with-test-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12016,
+            "baseline_wall_ms_median": 124.382,
+            "candidate_peak_rss_kb": 12400,
+            "candidate_wall_ms_median": 140.713,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 13.13
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11744,
+            "baseline_wall_ms_median": 116.9255,
+            "candidate_peak_rss_kb": 12400,
+            "candidate_wall_ms_median": 134.3725,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 14.921
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "access-control-with-test-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11968,
+            "baseline_wall_ms_median": 119.201,
+            "candidate_peak_rss_kb": 12496,
+            "candidate_wall_ms_median": 126.575,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 6.186
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 118.4005,
+            "candidate_peak_rss_kb": 12144,
+            "candidate_wall_ms_median": 124.753,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.365
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "array-destructuring-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11856,
+            "baseline_wall_ms_median": 118.02,
+            "candidate_peak_rss_kb": 12160,
+            "candidate_wall_ms_median": 124.993,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.908
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 12080,
+            "baseline_wall_ms_median": 114.8425,
+            "candidate_peak_rss_kb": 12240,
+            "candidate_wall_ms_median": 126.677,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 10.305
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "array-destructuring-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11648,
+            "baseline_wall_ms_median": 120.753,
+            "candidate_peak_rss_kb": 12384,
+            "candidate_wall_ms_median": 127.277,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.403
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 12000,
+            "baseline_wall_ms_median": 115.7895,
+            "candidate_peak_rss_kb": 12064,
+            "candidate_wall_ms_median": 125.389,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 8.29
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "destructuring-provenance-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11920,
+            "baseline_wall_ms_median": 116.569,
+            "candidate_peak_rss_kb": 12304,
+            "candidate_wall_ms_median": 124.933,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 7.175
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11776,
+            "baseline_wall_ms_median": 115.60849999999999,
+            "candidate_peak_rss_kb": 12080,
+            "candidate_wall_ms_median": 117.10849999999999,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 1.297
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "destructuring-provenance-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12064,
+            "baseline_wall_ms_median": 116.257,
+            "candidate_peak_rss_kb": 12512,
+            "candidate_wall_ms_median": 117.554,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 1.116
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11888,
+            "baseline_wall_ms_median": 112.7475,
+            "candidate_peak_rss_kb": 12176,
+            "candidate_wall_ms_median": 119.3355,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.843
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "exact-static-index-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12224,
+            "baseline_wall_ms_median": 115.825,
+            "candidate_peak_rss_kb": 12224,
+            "candidate_wall_ms_median": 124.998,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 7.92
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11888,
+            "baseline_wall_ms_median": 113.561,
+            "candidate_peak_rss_kb": 12224,
+            "candidate_wall_ms_median": 121.7495,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 7.211
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "exact-static-index-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12192,
+            "baseline_wall_ms_median": 115.513,
+            "candidate_peak_rss_kb": 12688,
+            "candidate_wall_ms_median": 125.326,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 8.495
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 114.7295,
+            "candidate_peak_rss_kb": 12336,
+            "candidate_wall_ms_median": 124.38550000000001,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 8.416
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "fastify-request-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12144,
+            "baseline_wall_ms_median": 117.577,
+            "candidate_peak_rss_kb": 12480,
+            "candidate_wall_ms_median": 129.491,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 10.133
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11936,
+            "baseline_wall_ms_median": 117.47800000000001,
+            "candidate_peak_rss_kb": 12320,
+            "candidate_wall_ms_median": 128.4135,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 9.309
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "fastify-request-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12224,
+            "baseline_wall_ms_median": 124.961,
+            "candidate_peak_rss_kb": 12160,
+            "candidate_wall_ms_median": 123.255,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": -1.365
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11680,
+            "baseline_wall_ms_median": 188.011,
+            "candidate_peak_rss_kb": 12304,
+            "candidate_wall_ms_median": 122.774,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": -34.699
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "field-sensitive-local-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12000,
+            "baseline_wall_ms_median": 120.616,
+            "candidate_peak_rss_kb": 12144,
+            "candidate_wall_ms_median": 131.241,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 8.809
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11680,
+            "baseline_wall_ms_median": 121.80199999999999,
+            "candidate_peak_rss_kb": 12224,
+            "candidate_wall_ms_median": 125.2225,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 2.808
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "field-sensitive-local-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12128,
+            "baseline_wall_ms_median": 117.189,
+            "candidate_peak_rss_kb": 12304,
+            "candidate_wall_ms_median": 123.362,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.268
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11888,
+            "baseline_wall_ms_median": 117.62899999999999,
+            "candidate_peak_rss_kb": 12368,
+            "candidate_wall_ms_median": 123.9075,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.338
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "hono-request-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11872,
+            "baseline_wall_ms_median": 119.265,
+            "candidate_peak_rss_kb": 12320,
+            "candidate_wall_ms_median": 135.097,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 13.275
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11728,
+            "baseline_wall_ms_median": 118.1685,
+            "candidate_peak_rss_kb": 11968,
+            "candidate_wall_ms_median": 125.71000000000001,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.382
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "hono-request-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12080,
+            "baseline_wall_ms_median": 122.336,
+            "candidate_peak_rss_kb": 12464,
+            "candidate_wall_ms_median": 129.024,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.467
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 121.83500000000001,
+            "candidate_peak_rss_kb": 12288,
+            "candidate_wall_ms_median": 123.33699999999999,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 1.233
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nestjs-controller-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11808,
+            "baseline_wall_ms_median": 124.571,
+            "candidate_peak_rss_kb": 12368,
+            "candidate_wall_ms_median": 125.225,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 0.525
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 120.2285,
+            "candidate_peak_rss_kb": 11968,
+            "candidate_wall_ms_median": 126.243,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.003
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nestjs-controller-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12032,
+            "baseline_wall_ms_median": 123.199,
+            "candidate_peak_rss_kb": 12192,
+            "candidate_wall_ms_median": 125.921,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 2.209
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11968,
+            "baseline_wall_ms_median": 121.09700000000001,
+            "candidate_peak_rss_kb": 12368,
+            "candidate_wall_ms_median": 127.4195,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.221
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nestjs-pipes-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11904,
+            "baseline_wall_ms_median": 122.23,
+            "candidate_peak_rss_kb": 12320,
+            "candidate_wall_ms_median": 127.652,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 4.436
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11520,
+            "baseline_wall_ms_median": 117.53,
+            "candidate_peak_rss_kb": 12176,
+            "candidate_wall_ms_median": 124.4525,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.89
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nestjs-pipes-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11984,
+            "baseline_wall_ms_median": 124.87,
+            "candidate_peak_rss_kb": 12176,
+            "candidate_wall_ms_median": 132.779,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 6.334
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11776,
+            "baseline_wall_ms_median": 117.91499999999999,
+            "candidate_peak_rss_kb": 12256,
+            "candidate_wall_ms_median": 130.53199999999998,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 10.7
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "network-call-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11616,
+            "baseline_wall_ms_median": 99.847,
+            "candidate_peak_rss_kb": 12016,
+            "candidate_wall_ms_median": 97.036,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": -2.815
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11376,
+            "baseline_wall_ms_median": 92.102,
+            "candidate_peak_rss_kb": 11984,
+            "candidate_wall_ms_median": 97.712,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.091
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "network-call-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 85.355,
+            "candidate_peak_rss_kb": 12176,
+            "candidate_wall_ms_median": 238.225,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 179.099
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11472,
+            "baseline_wall_ms_median": 87.8595,
+            "candidate_peak_rss_kb": 12016,
+            "candidate_wall_ms_median": 84.13550000000001,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": -4.239
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nextjs-app-router-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12144,
+            "baseline_wall_ms_median": 102.172,
+            "candidate_peak_rss_kb": 12304,
+            "candidate_wall_ms_median": 104.952,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 2.721
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11664,
+            "baseline_wall_ms_median": 96.4425,
+            "candidate_peak_rss_kb": 12496,
+            "candidate_wall_ms_median": 106.1485,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 10.064
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "nextjs-app-router-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11984,
+            "baseline_wall_ms_median": 98.803,
+            "candidate_peak_rss_kb": 12272,
+            "candidate_wall_ms_median": 106.171,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 7.457
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11936,
+            "baseline_wall_ms_median": 95.31200000000001,
+            "candidate_peak_rss_kb": 12224,
+            "candidate_wall_ms_median": 102.95750000000001,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 8.022
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "property-aware-destructuring-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12064,
+            "baseline_wall_ms_median": 96.988,
+            "candidate_peak_rss_kb": 12400,
+            "candidate_wall_ms_median": 106.167,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 9.464
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11792,
+            "baseline_wall_ms_median": 94.691,
+            "candidate_peak_rss_kb": 12128,
+            "candidate_wall_ms_median": 100.943,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.603
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "property-aware-destructuring-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12032,
+            "baseline_wall_ms_median": 98.492,
+            "candidate_peak_rss_kb": 12336,
+            "candidate_wall_ms_median": 104.971,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 6.578
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11776,
+            "baseline_wall_ms_median": 96.51150000000001,
+            "candidate_peak_rss_kb": 12208,
+            "candidate_wall_ms_median": 103.186,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.916
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "sql-injection-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11920,
+            "baseline_wall_ms_median": 98.153,
+            "candidate_peak_rss_kb": 12448,
+            "candidate_wall_ms_median": 103.186,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.128
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11696,
+            "baseline_wall_ms_median": 94.916,
+            "candidate_peak_rss_kb": 12128,
+            "candidate_wall_ms_median": 100.91499999999999,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.32
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "sql-injection-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 12016,
+            "baseline_wall_ms_median": 98.202,
+            "candidate_peak_rss_kb": 12336,
+            "candidate_wall_ms_median": 103.926,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.829
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11712,
+            "baseline_wall_ms_median": 94.215,
+            "candidate_peak_rss_kb": 12208,
+            "candidate_wall_ms_median": 101.62899999999999,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 7.869
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "static-subscript-safe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11872,
+            "baseline_wall_ms_median": 97.788,
+            "candidate_peak_rss_kb": 12304,
+            "candidate_wall_ms_median": 103.61,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 5.954
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11840,
+            "baseline_wall_ms_median": 95.235,
+            "candidate_peak_rss_kb": 12352,
+            "candidate_wall_ms_median": 100.4885,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 5.516
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      },
+      {
+        "baseline_deterministic": true,
+        "candidate_deterministic": true,
+        "dimensions": {
+          "capabilities": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "claims": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "contracts": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "coverage": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "decision": {
+            "baseline": "pass",
+            "candidate": "pass"
+          },
+          "obligations": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          },
+          "reasons": {
+            "baseline": "unavailable",
+            "candidate": "unavailable"
+          }
+        },
+        "id": "static-subscript-unsafe",
+        "resources": {
+          "cold": {
+            "baseline_peak_rss_kb": 11936,
+            "baseline_wall_ms_median": 96.599,
+            "candidate_peak_rss_kb": 12512,
+            "candidate_wall_ms_median": 109.655,
+            "samples_per_binary": 1,
+            "wall_ms_delta_pct": 13.516
+          },
+          "warm": {
+            "baseline_peak_rss_kb": 11824,
+            "baseline_wall_ms_median": 95.4345,
+            "candidate_peak_rss_kb": 12256,
+            "candidate_wall_ms_median": 102.1125,
+            "samples_per_binary": 2,
+            "wall_ms_delta_pct": 6.997
+          }
+        },
+        "semantic_equal": true,
+        "signal_observations_equal": true
+      }
+    ],
+    "corpus": "changeproof-v1-controlled",
+    "improvements": [],
+    "limitations": [
+      "Controlled fixtures; not independent production precision or recall.",
+      "Timing is descriptive: host, load, and build conditions must be matched externally.",
+      "Semantic equality covers the canonical proof projection, not all review fields."
+    ],
+    "manifest_sha256": "be74dd103b42cf7c5d6f468e47b44752447c5daac08e8e990134cd2f8f6289d4",
+    "regressions": [],
+    "schema_version": 1,
+    "semantic_changed": 0,
+    "semantic_equal": 30,
+    "semantic_unavailable": 0
+  },
+  "failures": [
+    {
+      "code": "cold-wall-budget",
+      "details": {
+        "baseline_max_rss_kib": 12224,
+        "baseline_total_median_ms": 3326.789,
+        "candidate_max_rss_kib": 12688,
+        "candidate_total_median_ms": 3663.9109999999996,
+        "rss_delta_pct": 3.7958115183246073,
+        "wall_delta_pct": 10.133555208941697
+      }
+    }
+  ],
+  "limitations": [
+    "Controlled development corpus only; unavailable oracle dimensions are not treated as passes.",
+    "No independent production precision, recall or confidence interval is established.",
+    "Resource budgets assume matched hardware, load and build conditions; rerun noisy observations.",
+    "Explicit binary hashes identify executable bytes, not their source commit or build provenance."
+  ],
+  "resources": {
+    "cold": {
+      "baseline_max_rss_kib": 12224,
+      "baseline_total_median_ms": 3326.789,
+      "candidate_max_rss_kib": 12688,
+      "candidate_total_median_ms": 3663.9109999999996,
+      "rss_delta_pct": 3.7958115183246073,
+      "wall_delta_pct": 10.133555208941697
+    },
+    "warm": {
+      "baseline_max_rss_kib": 12080,
+      "baseline_total_median_ms": 3311.339,
+      "candidate_max_rss_kib": 12496,
+      "candidate_total_median_ms": 3440.0805,
+      "rss_delta_pct": 3.443708609271523,
+      "wall_delta_pct": 3.8878985208098626
+    }
+  },
+  "schema_version": 1,
+  "status": "fail"
+}
