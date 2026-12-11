@@ -1,0 +1,12 @@
+{
+  "reviewed_revision": "7c19a8d4e2f6035b9a1d4e6f8c2b0a7d5e3f1c96",
+  "scope": "Move checkout imports onto the pricing package's public API.",
+  "findings": [
+    "apps/checkout.js still imports packages/pricing/src/discount.js directly."
+  ],
+  "checks": [
+    { "command": "node --test", "status": "passed" },
+    { "command": "cargo test --workspace", "status": "not run" }
+  ],
+  "next_action": "Replace the checkout deep import with @northstar/pricing and rerun node --test."
+}
