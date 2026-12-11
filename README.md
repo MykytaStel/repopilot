@@ -17,33 +17,36 @@ source to a hosted service or call an embedded language model. Findings point to
 code and explain what to check; reviewers still decide whether a change is safe
 for their application.
 
-## 0.29 release candidate — Evidence & Reliability
+## 0.30 release candidate — Semantic review & agent reliability
 
-The upcoming 0.29 release focuses on trustworthy review evidence rather than
-a larger rule count: safer incremental caches, revision-bound verification,
-bounded MCP analysis retention, and reproducible regression measurements.
+RepoPilot 0.30 expands bounded review evidence without treating unsupported
+syntax or incomplete coverage as proof of safety.
 
-- Reuse graph and parsed facts while checking current Git and resolver inputs.
-- Reject stale, duplicate, or contradictory verification evidence instead of
-  treating it as a successful proof.
-- Page retained MCP analysis by handle, with revision and staleness metadata.
-- Compare matched cold/warm ChangeProof runs and inspect per-stage timings.
+- Trace changed JS/TS declarations to observed callers and tests.
+- Detect selected unreachable or weakened assertions, detached promise
+  matchers, and newly broken dependency and CI-check contracts.
+- Persist agent handoffs, explain setup status, and harden MCP consent
+  boundaries against untrusted repository text.
+- Page retained MCP scan findings with bounded deserialization.
 
-The pre-RC candidate passed a 30-case controlled benchmark (15 expected
-signal kinds detected, zero alerts in 15 safe controls), including the
-runtime/RSS budget, and the pinned 11-repository regression zoo. These are
-development and regression results, not independent production precision or
-recall estimates. See the [evidence ledger](docs/engineering/v0.29-evidence-ledger.md)
-and [0.29.0 release notes](docs/releases/v0.29.0.md).
+The integrated source passed hosted CI and CodeQL. Earlier controlled
+ChangeProof and pinned-zoo results are documented in the
+[v0.30 release evidence](docs/engineering/rp30-20-release-evidence.md).
+One of three earlier ChangeProof resource gates exceeded its cold-wall
+budget; fresh candidate verification is required. These fixture results
+are not estimates of production precision or recall.
 
-Install or upgrade to `0.29.0`:
+The latest stable release remains `0.29.0`. Once the candidate is published,
+opt in explicitly:
 
 ```bash
-cargo install repopilot --version 0.29.0 --force
+cargo install repopilot --version 0.30.0-rc.1 --force
 # or
-npm install -g repopilot@0.29.0
+npm install -g repopilot@0.30.0-rc.1
 repopilot --version
 ```
+
+See the [0.30 RC notes](docs/releases/v0.30.0-rc.1.md) for scope and limits.
 
 ## Example: a change that weakens its own tests
 
@@ -202,7 +205,8 @@ name: `mcp-name: io.github.MykytaStel/repopilot`.
   [Reports and schemas](docs/reports.md) · [Security model](docs/security.md)
 - [Language support](docs/language-support.md) ·
   [Rules reference](docs/rules-reference.md) · [Roadmap](docs/roadmap.md)
-- [Latest stable release notes](docs/releases/v0.29.0.md) ·
+- [0.30 RC notes](docs/releases/v0.30.0-rc.1.md) ·
+  [Latest stable release notes](docs/releases/v0.29.0.md) ·
   [Previous 0.28 release notes](docs/releases/v0.28.0.md) ·
   [Release evidence](docs/engineering/v0.29-evidence-ledger.md) ·
   [Maintainer documentation](docs/engineering/README.md)

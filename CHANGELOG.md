@@ -45,6 +45,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Fixed
 
+- Return an unavailable syntax tree instead of panicking when a tree-sitter
+  grammar fails to initialize; retain thread-local parser reuse.
 - Resolve local TypeScript bare imports through `baseUrl` after configured path
   mappings, keeping mapped targets ahead of a second matching local file.
 - Use repo-relative, slash-normalized paths for scan JSON evidence, explain
