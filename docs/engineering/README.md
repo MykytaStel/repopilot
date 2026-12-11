@@ -43,8 +43,19 @@ release operations. Product workflows are in the
 
 - [v0.29 roadmap](../roadmap/v0.29.md)
 - [v0.29 evidence ledger](v0.29-evidence-ledger.md)
+- [v0.30 development evidence ledger](v0.30-evidence-ledger.md)
 - [v0.30 semantic roadmap](../roadmap/v0.30.md)
 - [v0.30 bug and regression audit](v0.30-audit.md)
+- [RP30-11 semantic test-contract spec](rp30-11-semantic-test-contracts.md)
+- [RP30-12 CI and dependency contracts](rp30-12-ci-dependencies.md)
+- [RP30-13 plugin install and mirror evidence](rp30-13-plugin-install-evidence.md)
+- [RP30-14 persistent handoff contract](rp30-14-persistent-handoff.md)
+- [RP30-15 init diagnostics](rp30-15-init-diagnostics.md)
+- [RP30-16 agent compatibility evidence](rp30-16-agent-compat.md)
+- [RP30-17 agent evaluation evidence](rp30-17-agent-eval.md)
+- [RP30-18 performance evidence](rp30-18-performance.md)
+- [RP30-19 trust-boundary evidence](rp30-19-trust-boundary.md)
+- [RP30-20 release evaluation](rp30-20-release-evidence.md)
 
 ## Previous release — v0.27.0
 

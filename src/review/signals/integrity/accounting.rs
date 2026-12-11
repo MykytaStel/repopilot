@@ -14,6 +14,7 @@
 mod renames;
 
 use super::helpers::{self, Body};
+use super::semantic::TestSemanticFacts;
 use super::{FileEvidence, IntegrityKind, IntegritySignal};
 use std::collections::BTreeMap;
 use tree_sitter::Node;
@@ -23,12 +24,12 @@ const LISTED_NAMES: usize = 5;
 /// One test case as it exists on one side of the change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct TestFacts {
-    name: String,
+    pub(super) name: String,
     line: usize,
     start_byte: usize,
     /// The test's own body, before helpers are folded in.
     body: Body,
-    assertions: usize,
+    pub(super) assertions: usize,
     exact_matchers: usize,
     partial_matchers: usize,
     containing_matchers: usize,
@@ -36,6 +37,7 @@ pub(super) struct TestFacts {
     /// The test's source; its tokens are computed only when a removed test
     /// is matched against new ones (`pair_renames`).
     text: String,
+    pub(super) semantic: TestSemanticFacts,
 }
 
 impl TestFacts {
@@ -53,6 +55,7 @@ impl TestFacts {
             looped: false,
             text: text.to_string(),
             name,
+            semantic: TestSemanticFacts::of(node, content),
         }
     }
 

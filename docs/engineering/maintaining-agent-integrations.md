@@ -30,7 +30,7 @@ separate integration evidence.
 One snapshot belongs to one Git working tree. Parallel agent sessions use
 separate worktrees until session-scoped baselines are implemented and tested.
 
-## Observed owner setup (2026-10-03, macOS ARM64)
+## Historical owner setup (2026-10-03, macOS ARM64)
 
 The public Homebrew CLI is 0.24.0. The Claude/Codex plugin and Gemini extension
 are installed, enabled, and their hook scripts match the tagged source.
@@ -45,8 +45,40 @@ are installed, enabled, and their hook scripts match the tagged source.
 | Copilot cloud agent | Repository setup workflow installs pinned 0.24.0 and snapshots; MCP recipe documented | Workflow execution, repository MCP settings, and an actual agent PR are separate checks |
 
 Installation or a scripted protocol pass does not close a native session claim.
-Update this table after observing the missing client step, with its exact
-version and platform. Never commit account configuration or raw transcripts.
+Keep this dated snapshot intact. Update the current-version table below only
+after observing a newer client step with its exact version and platform. Never
+commit account configuration or raw transcripts.
+
+## Current version check (2026-12-11, macOS ARM64)
+
+Published versions and locally observed versions are separate facts. A current
+release listing does not imply that RepoPilot was tested with that release.
+
+| Client | Current published version | Owner machine | Observed support level and limit |
+|---|---|---|---|
+| Cursor desktop | 3.33 on the official download page | `cursor` CLI not on `PATH` | Three real-binary scripted hook-protocol tests remain the latest evidence; no native session on 3.33. |
+| Gemini CLI | 0.73.0 stable (2026-12-08) | 0.62.0 | Earlier 0.62.0 extension install was observed; consumer login was rejected. No 0.73.0 session or MCP call was run. |
+| Google Antigravity CLI | 1.5.16 (2026-11-24) | 1.2.15 | Native MCP context succeeded on 1.2.15. The current 1.5.16 release was not installed or tested. |
+| GitHub Copilot CLI | 1.0.124 stable (2026-12-09); 1.0.125-3 prerelease (2026-12-11) | `copilot` CLI not on `PATH` | No local CLI discovery or MCP call was observed. |
+| GitHub Copilot coding agent | Hosted service; no client version recorded | Existing setup recipe only | Setup workflow execution, repository MCP settings, and a real agent PR remain unobserved. |
+| DeepSeek Harness CLI (`dsh`) | npm `latest` 0.2.2-rc.5; `alpha` 0.2.3-alpha.4 | 0.2.2-rc.1; Node 26.13.1 / npm 11.20.0 | Scripted loopback Messages session discovered six RepoPilot MCP tools and completed `repopilot_context`; not a real DeepSeek model/provider session. See [RP30-16 evidence](rp30-16-agent-compat.md). |
+
+Version sources: [Cursor download](https://cursor.com/en-US/download),
+[Gemini CLI releases](https://github.com/google-gemini/gemini-cli/releases),
+[Antigravity CLI changelog](https://antigravity.google/docs/changelog/?tab=cli),
+[Copilot CLI releases](https://github.com/github/copilot-cli/releases),
+[DeepSeek Harness releases](https://github.com/deepseek-ai/deepseek-harness/releases),
+and [DeepSeek Harness npm versions](https://www.npmjs.com/package/@deepseek-ai/dsh).
+
+The localized Cursor download selector showed 3.33; the plain `/download`
+page result showed 3.31 on the same date. This snapshot records the explicit
+en-US selector and does not imply a native test of either version.
+
+The local DSH test used a fixed loopback model response and an isolated
+`DSH_HOME`; it proves tool discovery, dispatch, and result return through this
+installed client build. It does not establish model quality, provider access,
+or compatibility with the latest upstream DSH release. No current-version
+Cursor, Gemini, Antigravity, Copilot, or DeepSeek model session is claimed.
 
 ## Triage an installation report
 

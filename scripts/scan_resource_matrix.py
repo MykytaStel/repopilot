@@ -75,6 +75,7 @@ def evaluate_matrix(samples: dict[str, list[dict[str, object]]], policy: dict[st
     summaries: dict[str, dict[str, object]] = {}
     for scenario in SCENARIOS:
         values: list[float] = []
+        wall_values: list[float] = []
         for sample in samples[scenario]:
             if sample.get("resource_status") != "available":
                 kind = "unavailable" if sample.get("resource_status") == "unavailable" else "invalid_status"
@@ -90,17 +91,25 @@ def evaluate_matrix(samples: dict[str, list[dict[str, object]]], policy: dict[st
                 violations.append(_violation("invalid_sample", scenario, "RSS sample must be positive"))
                 continue
             values.append(float(value))
+            wall = sample.get("wall_ms")
+            if isinstance(wall, (int, float)) and not isinstance(wall, bool) and wall > 0:
+                wall_values.append(float(wall))
         ceiling = normalized["ceiling_kb_by_scenario"][scenario]
         if not values:
             violations.append(_violation("missing_scenario", scenario, "no valid RSS samples"))
             summaries[scenario] = {
-                "status": "fail", "samples": 0, "median_kb": None, "max_kb": None, "ceiling_kb": ceiling
+                "status": "fail", "samples": 0, "median_kb": None, "max_kb": None,
+                "median_wall_ms": None, "max_wall_ms": None, "wall_samples": len(wall_values),
+                "ceiling_kb": ceiling,
             }
             continue
         median = round(statistics.median(values), 3)
         maximum = round(max(values), 3)
         summaries[scenario] = {
-            "status": "pass", "samples": len(values), "median_kb": median, "max_kb": maximum, "ceiling_kb": ceiling
+            "status": "pass", "samples": len(values), "median_kb": median, "max_kb": maximum,
+            "median_wall_ms": round(statistics.median(wall_values), 3) if wall_values else None,
+            "max_wall_ms": round(max(wall_values), 3) if wall_values else None,
+            "wall_samples": len(wall_values), "ceiling_kb": ceiling,
         }
         if median > ceiling:
             violations.append(_violation("median_over_ceiling", scenario, "median exceeds ceiling", observed_kb=median, ceiling_kb=ceiling))
@@ -124,7 +133,8 @@ def render_matrix(result: dict[str, object]) -> str:
         summary = result["scenarios"][scenario]
         lines.append(
             f"{scenario}: median={summary['median_kb']} KiB; max={summary['max_kb']} KiB; "
-            f"ceiling={summary['ceiling_kb']} KiB; samples={summary['samples']}"
+            f"ceiling={summary['ceiling_kb']} KiB; samples={summary['samples']}; "
+            f"wall median={summary['median_wall_ms']} ms; max={summary['max_wall_ms']} ms"
         )
     for item in result["violations"]:
         lines.append(f"violation: {item['scenario']} {item['kind']}: {item['message']}")

@@ -77,6 +77,16 @@ unavailable = "fail"
         self.assertEqual(render_matrix(result), render_matrix(result))
         json.dumps(result, sort_keys=True)
 
+    def test_reports_wall_time_samples_when_available(self) -> None:
+        samples = _samples()
+        for index, sample in enumerate(samples["full_cold"]):
+            sample["wall_ms"] = 10 + index * 10
+        result = evaluate_matrix(samples, _policy())
+        summary = result["scenarios"]["full_cold"]
+        self.assertEqual(summary["median_wall_ms"], 20.0)
+        self.assertEqual(summary["max_wall_ms"], 30.0)
+        self.assertEqual(summary["wall_samples"], 3)
+
     def test_rejects_over_budget_and_unavailable_samples(self) -> None:
         samples = _samples(value=100)
         samples["full_cold"][0]["child_max_rss_kb"] = 600

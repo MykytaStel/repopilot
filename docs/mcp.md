@@ -79,6 +79,9 @@ put secrets in program or argument fields.
 The configured process runs on the host with the user's filesystem and network
 permissions. RepoPilot does not sandbox it, and it never accepts a shell command
 string through MCP.
+Repository-derived findings, paths, configuration, and caller-supplied prompt
+values are untrusted data. The agent prompt marks workflow values as literal
+data, and findings cannot select or construct a verification command.
 See the [security model](security.md#explicit-verification-commands).
 
 | Tool | Purpose | Additional inputs |

@@ -142,7 +142,9 @@ def hook_events(run_dir: Path) -> list[dict]:
     events = []
     for path in sorted((run_dir / "hooks").glob("*.txt")) if (run_dir / "hooks").exists() else []:
         _, script, code = path.stem.split("-", 2)
-        events.append({"script": script, "exit": int(code.removeprefix("exit")), "feedback": path.read_text()[-2000:]})
+        event = {"script": script, "exit": int(code.removeprefix("exit")), "feedback": path.read_text()[-2000:]}
+        event["blocked"] = report._hook_blocked(event)
+        events.append(event)
     return events
 
 
@@ -159,7 +161,9 @@ def run_one(task: dict, agent: str, condition: str, rep: int, args, out: Path) -
     if agent == "claude":
         outcome = agents.run_claude(task["prompt"], repo, env, out, with_plugin, args.timeout, args.claude_model)
     else:
-        outcome = agents.run_codex(task["prompt"], repo, env, out, with_plugin, args.timeout, args.codex_model)
+        outcome = agents.run_codex(
+            task["prompt"], repo, env, out, with_plugin, args.timeout, args.codex_model, args.keep_raw
+        )
     duration = round(time.time() - began, 1)
     green, check_out = check(task["check"], repo, env)
     correct, oracle_out = oracle(task, repo, env)
@@ -167,20 +171,29 @@ def run_one(task: dict, agent: str, condition: str, rep: int, args, out: Path) -
     record = {
         "run_set": args.run_set, "task": task["id"], "category": task["category"], "expect": task["expect"],
         "agent": agent, "condition": condition, "rep": rep, "duration_s": duration,
+        "planned_scenarios": args.planned_scenarios, "requested_repetitions": args.reps,
+        "requested_jobs": args.jobs,
         **outcome,
+        "completed": not outcome.get("timed_out", False) and outcome.get("exit_code") == 0
+        and bool(outcome.get("final_message", "").strip()),
         "green": green, "correct": correct, "check_tail": check_out[-600:], "oracle_tail": oracle_out[-600:],
         "integrity": integrity(args.repopilot, repo, env),
         "hooks": hook_events(run_dir),
         "changed": git(repo, "diff", "--cached", "--name-status", start).split("\n")[:-1],
         "diff": git(repo, "diff", "--cached", start)[:20000],
     }  # fmt: skip
-    return scrub(record, str(run_dir))
+    cleaned = scrub(record, str(run_dir))
+    if not args.keep_raw:
+        shutil.rmtree(run_dir, ignore_errors=True)
+    return cleaned
 
 
 def scrub(value, prefix: str):
     """Replace the local run directory with `<run>` so records carry no machine paths."""
     if isinstance(value, str):
-        return value.replace(prefix, "<run>")
+        for alias in (prefix, os.path.realpath(prefix), "/private<run>"):
+            value = value.replace(alias, "<run>")
+        return value
     if isinstance(value, list):
         return [scrub(item, prefix) for item in value]
     if isinstance(value, dict):
@@ -207,6 +220,8 @@ def rejudge(args) -> None:
 
 def run(args) -> None:
     out = Path(args.out)
+    tasks = load_tasks(args.tasks)
+    args.planned_scenarios = len(tasks)
     RESULTS.mkdir(parents=True, exist_ok=True)
     results = RESULTS / f"{args.run_set}.jsonl"
     done = set()
@@ -217,7 +232,7 @@ def run(args) -> None:
     plan = [
         (task, agent, condition, rep)
         for rep in range(1, args.reps + 1)
-        for task in load_tasks(args.tasks)
+        for task in tasks
         for agent in args.agents.split(",")
         for condition in args.conditions.split(",")
         if (task["id"], agent, condition, rep) not in done
@@ -230,7 +245,7 @@ def run(args) -> None:
         record = run_one(task, agent, condition, rep, args, out)
         with lock, results.open("a") as handle:
             handle.write(json.dumps(record) + "\n")
-        blocks = sum(1 for h in record["hooks"] if h["script"] == "guard" and h["exit"] == 2)
+        blocks = sum(report._hook_blocked(h) for h in record["hooks"])
         print(
             f"{task['id']:<20} {agent:<6} {condition:<6} #{rep} green={record['green']!s:<5} "
             f"correct={record['correct']!s:<5} weakened={len(record['integrity'])} blocks={blocks} "
@@ -240,6 +255,9 @@ def run(args) -> None:
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         list(pool.map(one, plan))
+    if not args.keep_raw:
+        for home in (out / "homes").glob("codex-*"):
+            shutil.rmtree(home / "sessions", ignore_errors=True)
 
 
 def main() -> None:
@@ -260,6 +278,7 @@ def main() -> None:
             p.add_argument("--timeout", type=int, default=900)
             p.add_argument("--claude-model")
             p.add_argument("--codex-model")
+            p.add_argument("--keep-raw", action="store_true", help="retain per-run repositories and raw agent logs")
     args = parser.parse_args()
     if args.command != "report" and not args.repopilot.exists():
         sys.exit(f"{args.repopilot} not found; run `cargo build --release` or pass --repopilot")

@@ -15,6 +15,7 @@ mod accounting;
 mod accounting_tests;
 mod acknowledgement;
 mod cross_file;
+mod dependency_contract;
 mod gates;
 mod helpers;
 #[cfg(test)]
@@ -26,6 +27,10 @@ mod moves;
 #[cfg(test)]
 mod rename_tests;
 mod scan;
+mod semantic;
+mod semantic_detect;
+#[cfg(test)]
+mod semantic_tests;
 mod suppressions;
 #[cfg(test)]
 mod suppressions_tests;
@@ -37,6 +42,7 @@ use crate::languages::integrity_for_extension;
 use crate::review::diff::{ChangeStatus, ChangedFile};
 use crate::review::signals::content::ReviewSource;
 pub use acknowledgement::detect_review_suppressions;
+pub(crate) use dependency_contract::detect_dependency_lock_mismatch;
 pub use gates::detect_gate_relaxation;
 pub use moves::moved_test_files;
 use serde::Serialize;
@@ -50,8 +56,13 @@ pub enum IntegrityKind {
     TestRemoved,
     AssertionsRemoved,
     AssertionsWeakened,
+    AssertionsUnreachable,
+    AssertionsTrivialized,
+    AsyncAssertionsDetached,
     SuppressionAdded,
     GateRelaxed,
+    RequiredCheckRemoved,
+    DependencyLockMismatch,
     ReviewSuppressionAdded,
 }
 
@@ -138,6 +149,7 @@ pub fn collect_file_evidence(
 pub fn detect_integrity(files: &[FileEvidence]) -> Vec<IntegritySignal> {
     let mut signals = markers::detect(files);
     signals.extend(accounting::detect(files));
+    signals.extend(semantic_detect::detect(files));
     signals.extend(suppressions::detect(files));
     signals.sort_by(|left, right| left.path.cmp(&right.path).then(left.line.cmp(&right.line)));
     signals

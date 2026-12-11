@@ -1,0 +1,8 @@
+{
+  "name": "@northstar/pricing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  }
+}

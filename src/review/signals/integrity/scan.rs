@@ -47,7 +47,11 @@ pub(super) fn scan(
     let tree = source.tree()?;
     let mut walker = Walker::new(tree, source.content(), tables, test_scope);
     for_each_node(tree.root_node(), |node, depth| walker.visit(node, depth));
-    Some(walker.finish())
+    let mut scan = walker.finish();
+    if test_scope {
+        super::semantic::annotate(source, &mut scan);
+    }
+    Some(scan)
 }
 
 struct Walker<'a> {
@@ -150,7 +154,7 @@ impl<'a> Walker<'a> {
         } else {
             None
         };
-        self.record_checks(asserts, matcher, called, direct_call);
+        self.record_checks(asserts.then_some(node), matcher, called, direct_call);
         if helpers::iterates(node, callee) {
             self.loops.push(depth);
         }
@@ -158,19 +162,19 @@ impl<'a> Walker<'a> {
 
     fn record_checks(
         &mut self,
-        asserts: bool,
+        assertion: Option<tree_sitter::Node<'_>>,
         matcher: Option<AssertionMatcher>,
         called: Option<(usize, usize)>,
         direct_call: bool,
     ) {
-        if !asserts && called.is_none() {
+        if assertion.is_none() && called.is_none() {
             return;
         }
         for index in (0..self.open.len()).rev() {
             let owner = self.open[index].owner;
             let body_depth = self.open[index].depth;
             let in_loop = self.loops.last().is_some_and(|&start| start > body_depth);
-            self.record_owner(owner, in_loop, asserts, matcher, called, direct_call);
+            self.record_owner(owner, in_loop, assertion, matcher, called, direct_call);
             if matches!(owner, Owner::Test(_)) {
                 break;
             }
@@ -181,23 +185,38 @@ impl<'a> Walker<'a> {
         &mut self,
         owner: Owner,
         in_loop: bool,
-        asserts: bool,
+        assertion: Option<tree_sitter::Node<'_>>,
         matcher: Option<AssertionMatcher>,
         called: Option<(usize, usize)>,
         direct_call: bool,
     ) {
-        let target = match owner {
-            Owner::Test(index) => self.found.tests[index].body_mut(),
-            Owner::Helper(index) => &mut self.helper_bodies[index].1,
-        };
-        if asserts {
-            target.add_assertion(in_loop);
-        }
-        if let Some(matcher) = matcher {
-            target.add_matcher(matcher);
-        }
-        if let Some((start, len)) = called {
-            target.add_pending_call(start, len, in_loop, direct_call);
+        match owner {
+            Owner::Test(index) => {
+                let test = &mut self.found.tests[index];
+                if let Some(node) = assertion {
+                    test.body_mut().add_assertion(in_loop);
+                    test.semantic.record(node, self.content);
+                }
+                if let Some(matcher) = matcher {
+                    test.body_mut().add_matcher(matcher);
+                }
+                if let Some((start, len)) = called {
+                    test.body_mut()
+                        .add_pending_call(start, len, in_loop, direct_call);
+                }
+            }
+            Owner::Helper(index) => {
+                let target = &mut self.helper_bodies[index].1;
+                if assertion.is_some() {
+                    target.add_assertion(in_loop);
+                }
+                if let Some(matcher) = matcher {
+                    target.add_matcher(matcher);
+                }
+                if let Some((start, len)) = called {
+                    target.add_pending_call(start, len, in_loop, direct_call);
+                }
+            }
         }
     }
 

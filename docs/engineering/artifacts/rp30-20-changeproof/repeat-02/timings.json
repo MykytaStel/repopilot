@@ -1,0 +1,5021 @@
+{
+  "binary_sha256": {
+    "baseline": "76e584194b84c98369ac1a23377f098d1d203399068636573eadb333930d2e26",
+    "candidate": "8f247ebfcc5f2cb0a0121c1de182d2a8706094916bcd0977aa92c9d3dfec9ddc"
+  },
+  "cases": [
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17451,
+            "gating_us": 3,
+            "integrity_us": 186,
+            "rendering_us": 255,
+            "review_signals_us": 6969,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 33,
+            "file_analysis_us": 2371,
+            "file_scan_us": 2371,
+            "framework_detection_us": 20350,
+            "parse_us": 602,
+            "post_scan_audits_us": 1353,
+            "report_finalization_us": 650,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 77.981
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17990,
+            "gating_us": 3,
+            "integrity_us": 94,
+            "rendering_us": 146,
+            "review_signals_us": 7168,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 744,
+            "file_scan_us": 744,
+            "framework_detection_us": 18455,
+            "parse_us": 0,
+            "post_scan_audits_us": 1619,
+            "report_finalization_us": 974,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 76.287
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17976,
+            "gating_us": 3,
+            "integrity_us": 79,
+            "rendering_us": 139,
+            "review_signals_us": 6528,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 682,
+            "file_scan_us": 682,
+            "framework_detection_us": 18252,
+            "parse_us": 0,
+            "post_scan_audits_us": 1594,
+            "report_finalization_us": 828,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 74.888
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17800,
+            "gating_us": 2,
+            "integrity_us": 179,
+            "rendering_us": 254,
+            "review_signals_us": 7216,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 33,
+            "file_analysis_us": 2304,
+            "file_scan_us": 2304,
+            "framework_detection_us": 20572,
+            "parse_us": 664,
+            "post_scan_audits_us": 1351,
+            "report_finalization_us": 761,
+            "risk_scoring_us": 53
+          },
+          "wall_ms": 79.12
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17673,
+            "gating_us": 3,
+            "integrity_us": 73,
+            "rendering_us": 162,
+            "review_signals_us": 6934,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 748,
+            "file_scan_us": 748,
+            "framework_detection_us": 18627,
+            "parse_us": 0,
+            "post_scan_audits_us": 1774,
+            "report_finalization_us": 811,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 75.627
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17830,
+            "gating_us": 2,
+            "integrity_us": 80,
+            "rendering_us": 147,
+            "review_signals_us": 6781,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 686,
+            "file_scan_us": 686,
+            "framework_detection_us": 19158,
+            "parse_us": 0,
+            "post_scan_audits_us": 1786,
+            "report_finalization_us": 932,
+            "risk_scoring_us": 58
+          },
+          "wall_ms": 76.394
+        }
+      ],
+      "id": "access-control-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17510,
+            "gating_us": 3,
+            "integrity_us": 75,
+            "rendering_us": 199,
+            "review_signals_us": 6840,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1800,
+            "file_scan_us": 1800,
+            "framework_detection_us": 20134,
+            "parse_us": 113,
+            "post_scan_audits_us": 1436,
+            "report_finalization_us": 665,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 77.429
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17976,
+            "gating_us": 3,
+            "integrity_us": 79,
+            "rendering_us": 206,
+            "review_signals_us": 6876,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 686,
+            "file_scan_us": 686,
+            "framework_detection_us": 20545,
+            "parse_us": 0,
+            "post_scan_audits_us": 1572,
+            "report_finalization_us": 1224,
+            "risk_scoring_us": 59
+          },
+          "wall_ms": 79.134
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18527,
+            "gating_us": 3,
+            "integrity_us": 76,
+            "rendering_us": 203,
+            "review_signals_us": 6599,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 678,
+            "file_scan_us": 678,
+            "framework_detection_us": 18578,
+            "parse_us": 0,
+            "post_scan_audits_us": 1629,
+            "report_finalization_us": 945,
+            "risk_scoring_us": 51
+          },
+          "wall_ms": 76.718
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17527,
+            "gating_us": 3,
+            "integrity_us": 72,
+            "rendering_us": 213,
+            "review_signals_us": 6615,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1766,
+            "file_scan_us": 1766,
+            "framework_detection_us": 20111,
+            "parse_us": 125,
+            "post_scan_audits_us": 1295,
+            "report_finalization_us": 670,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 76.642
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17731,
+            "gating_us": 3,
+            "integrity_us": 74,
+            "rendering_us": 213,
+            "review_signals_us": 6716,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 696,
+            "file_scan_us": 696,
+            "framework_detection_us": 18483,
+            "parse_us": 0,
+            "post_scan_audits_us": 1700,
+            "report_finalization_us": 822,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 75.223
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18420,
+            "gating_us": 2,
+            "integrity_us": 73,
+            "rendering_us": 206,
+            "review_signals_us": 6639,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18269,
+            "parse_us": 0,
+            "post_scan_audits_us": 1635,
+            "report_finalization_us": 795,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 75.465
+        }
+      ],
+      "id": "access-control-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18069,
+            "gating_us": 3,
+            "integrity_us": 282,
+            "rendering_us": 141,
+            "review_signals_us": 19943,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 2268,
+            "file_scan_us": 2268,
+            "framework_detection_us": 20385,
+            "parse_us": 133,
+            "post_scan_audits_us": 1283,
+            "report_finalization_us": 672,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 99.24
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18451,
+            "gating_us": 2,
+            "integrity_us": 286,
+            "rendering_us": 128,
+            "review_signals_us": 19841,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 742,
+            "file_scan_us": 742,
+            "framework_detection_us": 18638,
+            "parse_us": 0,
+            "post_scan_audits_us": 1612,
+            "report_finalization_us": 832,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 95.942
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18423,
+            "gating_us": 2,
+            "integrity_us": 248,
+            "rendering_us": 132,
+            "review_signals_us": 20094,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 18,
+            "file_analysis_us": 786,
+            "file_scan_us": 786,
+            "framework_detection_us": 20081,
+            "parse_us": 0,
+            "post_scan_audits_us": 1600,
+            "report_finalization_us": 980,
+            "risk_scoring_us": 58
+          },
+          "wall_ms": 99.258
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18237,
+            "gating_us": 3,
+            "integrity_us": 341,
+            "rendering_us": 156,
+            "review_signals_us": 32055,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 14,
+            "file_analysis_us": 2268,
+            "file_scan_us": 2268,
+            "framework_detection_us": 20116,
+            "parse_us": 111,
+            "post_scan_audits_us": 1281,
+            "report_finalization_us": 702,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 110.049
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18546,
+            "gating_us": 1,
+            "integrity_us": 306,
+            "rendering_us": 139,
+            "review_signals_us": 32891,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 736,
+            "file_scan_us": 736,
+            "framework_detection_us": 18791,
+            "parse_us": 0,
+            "post_scan_audits_us": 1510,
+            "report_finalization_us": 853,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 109.601
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18459,
+            "gating_us": 2,
+            "integrity_us": 328,
+            "rendering_us": 131,
+            "review_signals_us": 33148,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 758,
+            "file_scan_us": 758,
+            "framework_detection_us": 19049,
+            "parse_us": 0,
+            "post_scan_audits_us": 1621,
+            "report_finalization_us": 790,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 109.979
+        }
+      ],
+      "id": "access-control-with-test-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18198,
+            "gating_us": 6,
+            "integrity_us": 284,
+            "rendering_us": 202,
+            "review_signals_us": 19739,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2296,
+            "file_scan_us": 2296,
+            "framework_detection_us": 20429,
+            "parse_us": 159,
+            "post_scan_audits_us": 1249,
+            "report_finalization_us": 709,
+            "risk_scoring_us": 49
+          },
+          "wall_ms": 98.366
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18538,
+            "gating_us": 2,
+            "integrity_us": 281,
+            "rendering_us": 189,
+            "review_signals_us": 19892,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 11,
+            "file_analysis_us": 752,
+            "file_scan_us": 752,
+            "framework_detection_us": 18398,
+            "parse_us": 0,
+            "post_scan_audits_us": 1688,
+            "report_finalization_us": 955,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 96.366
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18375,
+            "gating_us": 2,
+            "integrity_us": 296,
+            "rendering_us": 193,
+            "review_signals_us": 19854,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 748,
+            "file_scan_us": 748,
+            "framework_detection_us": 18496,
+            "parse_us": 0,
+            "post_scan_audits_us": 1668,
+            "report_finalization_us": 974,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 96.039
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18325,
+            "gating_us": 2,
+            "integrity_us": 327,
+            "rendering_us": 213,
+            "review_signals_us": 26514,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2266,
+            "file_scan_us": 2266,
+            "framework_detection_us": 20219,
+            "parse_us": 163,
+            "post_scan_audits_us": 1334,
+            "report_finalization_us": 688,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 104.718
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18461,
+            "gating_us": 1,
+            "integrity_us": 322,
+            "rendering_us": 189,
+            "review_signals_us": 26852,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 735,
+            "file_scan_us": 735,
+            "framework_detection_us": 18661,
+            "parse_us": 0,
+            "post_scan_audits_us": 1686,
+            "report_finalization_us": 879,
+            "risk_scoring_us": 49
+          },
+          "wall_ms": 103.061
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18270,
+            "gating_us": 3,
+            "integrity_us": 333,
+            "rendering_us": 200,
+            "review_signals_us": 29164,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 901,
+            "file_scan_us": 901,
+            "framework_detection_us": 20485,
+            "parse_us": 0,
+            "post_scan_audits_us": 1652,
+            "report_finalization_us": 954,
+            "risk_scoring_us": 72
+          },
+          "wall_ms": 108.496
+        }
+      ],
+      "id": "access-control-with-test-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17937,
+            "gating_us": 3,
+            "integrity_us": 143,
+            "rendering_us": 146,
+            "review_signals_us": 19764,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2184,
+            "file_scan_us": 2184,
+            "framework_detection_us": 20286,
+            "parse_us": 135,
+            "post_scan_audits_us": 1250,
+            "report_finalization_us": 692,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 97.245
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17902,
+            "gating_us": 3,
+            "integrity_us": 137,
+            "rendering_us": 149,
+            "review_signals_us": 19720,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 697,
+            "file_scan_us": 697,
+            "framework_detection_us": 18305,
+            "parse_us": 0,
+            "post_scan_audits_us": 1616,
+            "report_finalization_us": 848,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 94.197
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17961,
+            "gating_us": 3,
+            "integrity_us": 142,
+            "rendering_us": 158,
+            "review_signals_us": 19241,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 697,
+            "file_scan_us": 697,
+            "framework_detection_us": 18409,
+            "parse_us": 0,
+            "post_scan_audits_us": 1629,
+            "report_finalization_us": 832,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 94.12
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18078,
+            "gating_us": 3,
+            "integrity_us": 200,
+            "rendering_us": 154,
+            "review_signals_us": 25963,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 24,
+            "file_analysis_us": 1854,
+            "file_scan_us": 1854,
+            "framework_detection_us": 19511,
+            "parse_us": 137,
+            "post_scan_audits_us": 1400,
+            "report_finalization_us": 729,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 103.197
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18052,
+            "gating_us": 6,
+            "integrity_us": 187,
+            "rendering_us": 152,
+            "review_signals_us": 26119,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 688,
+            "file_scan_us": 688,
+            "framework_detection_us": 18318,
+            "parse_us": 0,
+            "post_scan_audits_us": 1622,
+            "report_finalization_us": 850,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 101.307
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17897,
+            "gating_us": 3,
+            "integrity_us": 192,
+            "rendering_us": 143,
+            "review_signals_us": 25811,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18414,
+            "parse_us": 0,
+            "post_scan_audits_us": 1769,
+            "report_finalization_us": 841,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 100.949
+        }
+      ],
+      "id": "array-destructuring-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17802,
+            "gating_us": 3,
+            "integrity_us": 140,
+            "rendering_us": 169,
+            "review_signals_us": 19027,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1793,
+            "file_scan_us": 1793,
+            "framework_detection_us": 20271,
+            "parse_us": 116,
+            "post_scan_audits_us": 1347,
+            "report_finalization_us": 674,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 96.201
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17833,
+            "gating_us": 3,
+            "integrity_us": 155,
+            "rendering_us": 169,
+            "review_signals_us": 19332,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 719,
+            "file_scan_us": 719,
+            "framework_detection_us": 18581,
+            "parse_us": 0,
+            "post_scan_audits_us": 1561,
+            "report_finalization_us": 862,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 94.256
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17972,
+            "gating_us": 3,
+            "integrity_us": 149,
+            "rendering_us": 170,
+            "review_signals_us": 19033,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 692,
+            "file_scan_us": 692,
+            "framework_detection_us": 18398,
+            "parse_us": 0,
+            "post_scan_audits_us": 1631,
+            "report_finalization_us": 828,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 93.973
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18022,
+            "gating_us": 3,
+            "integrity_us": 188,
+            "rendering_us": 187,
+            "review_signals_us": 25666,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2315,
+            "file_scan_us": 2315,
+            "framework_detection_us": 20137,
+            "parse_us": 113,
+            "post_scan_audits_us": 1289,
+            "report_finalization_us": 1036,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 103.52
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18237,
+            "gating_us": 3,
+            "integrity_us": 188,
+            "rendering_us": 177,
+            "review_signals_us": 26133,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 684,
+            "file_scan_us": 684,
+            "framework_detection_us": 18583,
+            "parse_us": 0,
+            "post_scan_audits_us": 1691,
+            "report_finalization_us": 843,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 101.994
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17996,
+            "gating_us": 3,
+            "integrity_us": 190,
+            "rendering_us": 187,
+            "review_signals_us": 25517,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 25,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18371,
+            "parse_us": 0,
+            "post_scan_audits_us": 1653,
+            "report_finalization_us": 812,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 100.312
+        }
+      ],
+      "id": "array-destructuring-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17657,
+            "gating_us": 3,
+            "integrity_us": 138,
+            "rendering_us": 135,
+            "review_signals_us": 19486,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2200,
+            "file_scan_us": 2200,
+            "framework_detection_us": 20103,
+            "parse_us": 119,
+            "post_scan_audits_us": 1310,
+            "report_finalization_us": 685,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 96.655
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17942,
+            "gating_us": 3,
+            "integrity_us": 147,
+            "rendering_us": 139,
+            "review_signals_us": 19296,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 702,
+            "file_scan_us": 702,
+            "framework_detection_us": 18443,
+            "parse_us": 0,
+            "post_scan_audits_us": 1620,
+            "report_finalization_us": 837,
+            "risk_scoring_us": 47
+          },
+          "wall_ms": 94.266
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17990,
+            "gating_us": 3,
+            "integrity_us": 137,
+            "rendering_us": 153,
+            "review_signals_us": 19457,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 14,
+            "file_analysis_us": 695,
+            "file_scan_us": 695,
+            "framework_detection_us": 18402,
+            "parse_us": 0,
+            "post_scan_audits_us": 1697,
+            "report_finalization_us": 847,
+            "risk_scoring_us": 36
+          },
+          "wall_ms": 94.249
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17848,
+            "gating_us": 3,
+            "integrity_us": 182,
+            "rendering_us": 138,
+            "review_signals_us": 26099,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1788,
+            "file_scan_us": 1788,
+            "framework_detection_us": 19557,
+            "parse_us": 129,
+            "post_scan_audits_us": 1380,
+            "report_finalization_us": 612,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 102.257
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17960,
+            "gating_us": 3,
+            "integrity_us": 188,
+            "rendering_us": 140,
+            "review_signals_us": 26102,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 671,
+            "file_scan_us": 671,
+            "framework_detection_us": 18090,
+            "parse_us": 0,
+            "post_scan_audits_us": 1790,
+            "report_finalization_us": 857,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 100.66
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17958,
+            "gating_us": 3,
+            "integrity_us": 199,
+            "rendering_us": 137,
+            "review_signals_us": 26212,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 667,
+            "file_scan_us": 667,
+            "framework_detection_us": 18270,
+            "parse_us": 0,
+            "post_scan_audits_us": 1668,
+            "report_finalization_us": 961,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 101.083
+        }
+      ],
+      "id": "destructuring-provenance-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17957,
+            "gating_us": 3,
+            "integrity_us": 150,
+            "rendering_us": 176,
+            "review_signals_us": 19076,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1791,
+            "file_scan_us": 1791,
+            "framework_detection_us": 19686,
+            "parse_us": 103,
+            "post_scan_audits_us": 1396,
+            "report_finalization_us": 653,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 95.935
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17900,
+            "gating_us": 3,
+            "integrity_us": 147,
+            "rendering_us": 170,
+            "review_signals_us": 19093,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 683,
+            "file_scan_us": 683,
+            "framework_detection_us": 18390,
+            "parse_us": 0,
+            "post_scan_audits_us": 1549,
+            "report_finalization_us": 822,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 93.436
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18280,
+            "gating_us": 3,
+            "integrity_us": 155,
+            "rendering_us": 176,
+            "review_signals_us": 19210,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 676,
+            "file_scan_us": 676,
+            "framework_detection_us": 18371,
+            "parse_us": 0,
+            "post_scan_audits_us": 1652,
+            "report_finalization_us": 818,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 94.023
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18100,
+            "gating_us": 3,
+            "integrity_us": 179,
+            "rendering_us": 186,
+            "review_signals_us": 25623,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 1785,
+            "file_scan_us": 1785,
+            "framework_detection_us": 19874,
+            "parse_us": 111,
+            "post_scan_audits_us": 1353,
+            "report_finalization_us": 671,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 102.92
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17985,
+            "gating_us": 3,
+            "integrity_us": 170,
+            "rendering_us": 175,
+            "review_signals_us": 25909,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18340,
+            "parse_us": 0,
+            "post_scan_audits_us": 1594,
+            "report_finalization_us": 811,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 100.753
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17974,
+            "gating_us": 3,
+            "integrity_us": 183,
+            "rendering_us": 177,
+            "review_signals_us": 26099,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 689,
+            "file_scan_us": 689,
+            "framework_detection_us": 18315,
+            "parse_us": 0,
+            "post_scan_audits_us": 1671,
+            "report_finalization_us": 810,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 100.811
+        }
+      ],
+      "id": "destructuring-provenance-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17646,
+            "gating_us": 3,
+            "integrity_us": 141,
+            "rendering_us": 154,
+            "review_signals_us": 19602,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2120,
+            "file_scan_us": 2120,
+            "framework_detection_us": 20159,
+            "parse_us": 143,
+            "post_scan_audits_us": 1237,
+            "report_finalization_us": 694,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 98.176
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18332,
+            "gating_us": 3,
+            "integrity_us": 152,
+            "rendering_us": 138,
+            "review_signals_us": 19270,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 665,
+            "file_scan_us": 665,
+            "framework_detection_us": 19375,
+            "parse_us": 0,
+            "post_scan_audits_us": 1661,
+            "report_finalization_us": 918,
+            "risk_scoring_us": 53
+          },
+          "wall_ms": 95.436
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17913,
+            "gating_us": 3,
+            "integrity_us": 146,
+            "rendering_us": 136,
+            "review_signals_us": 19624,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 669,
+            "file_scan_us": 669,
+            "framework_detection_us": 18445,
+            "parse_us": 0,
+            "post_scan_audits_us": 1538,
+            "report_finalization_us": 867,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 94.047
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17950,
+            "gating_us": 4,
+            "integrity_us": 193,
+            "rendering_us": 142,
+            "review_signals_us": 26224,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 18,
+            "file_analysis_us": 2193,
+            "file_scan_us": 2193,
+            "framework_detection_us": 20193,
+            "parse_us": 127,
+            "post_scan_audits_us": 1223,
+            "report_finalization_us": 650,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 104.027
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17962,
+            "gating_us": 7,
+            "integrity_us": 199,
+            "rendering_us": 139,
+            "review_signals_us": 25920,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 24,
+            "file_analysis_us": 673,
+            "file_scan_us": 673,
+            "framework_detection_us": 18279,
+            "parse_us": 0,
+            "post_scan_audits_us": 1734,
+            "report_finalization_us": 820,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 100.479
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18124,
+            "gating_us": 3,
+            "integrity_us": 197,
+            "rendering_us": 138,
+            "review_signals_us": 26035,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 667,
+            "file_scan_us": 667,
+            "framework_detection_us": 18138,
+            "parse_us": 0,
+            "post_scan_audits_us": 1682,
+            "report_finalization_us": 786,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 101.411
+        }
+      ],
+      "id": "exact-static-index-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17719,
+            "gating_us": 3,
+            "integrity_us": 151,
+            "rendering_us": 176,
+            "review_signals_us": 19160,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2148,
+            "file_scan_us": 2148,
+            "framework_detection_us": 19955,
+            "parse_us": 113,
+            "post_scan_audits_us": 1256,
+            "report_finalization_us": 661,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 95.974
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17789,
+            "gating_us": 3,
+            "integrity_us": 143,
+            "rendering_us": 169,
+            "review_signals_us": 19851,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 678,
+            "file_scan_us": 678,
+            "framework_detection_us": 25126,
+            "parse_us": 0,
+            "post_scan_audits_us": 1643,
+            "report_finalization_us": 877,
+            "risk_scoring_us": 50
+          },
+          "wall_ms": 102.256
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18336,
+            "gating_us": 3,
+            "integrity_us": 151,
+            "rendering_us": 173,
+            "review_signals_us": 19847,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 673,
+            "file_scan_us": 673,
+            "framework_detection_us": 19000,
+            "parse_us": 0,
+            "post_scan_audits_us": 1622,
+            "report_finalization_us": 814,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 96.073
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17911,
+            "gating_us": 3,
+            "integrity_us": 189,
+            "rendering_us": 176,
+            "review_signals_us": 25598,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2182,
+            "file_scan_us": 2182,
+            "framework_detection_us": 20452,
+            "parse_us": 125,
+            "post_scan_audits_us": 1273,
+            "report_finalization_us": 645,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 103.092
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18196,
+            "gating_us": 3,
+            "integrity_us": 176,
+            "rendering_us": 178,
+            "review_signals_us": 26311,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 694,
+            "file_scan_us": 694,
+            "framework_detection_us": 18419,
+            "parse_us": 0,
+            "post_scan_audits_us": 1666,
+            "report_finalization_us": 798,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 101.642
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18003,
+            "gating_us": 2,
+            "integrity_us": 192,
+            "rendering_us": 171,
+            "review_signals_us": 25687,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 667,
+            "file_scan_us": 667,
+            "framework_detection_us": 18490,
+            "parse_us": 0,
+            "post_scan_audits_us": 1606,
+            "report_finalization_us": 778,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 100.457
+        }
+      ],
+      "id": "exact-static-index-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18015,
+            "gating_us": 3,
+            "integrity_us": 141,
+            "rendering_us": 144,
+            "review_signals_us": 20385,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2123,
+            "file_scan_us": 2123,
+            "framework_detection_us": 20518,
+            "parse_us": 139,
+            "post_scan_audits_us": 1153,
+            "report_finalization_us": 681,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 98.078
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 19060,
+            "gating_us": 3,
+            "integrity_us": 151,
+            "rendering_us": 153,
+            "review_signals_us": 19297,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 683,
+            "file_scan_us": 683,
+            "framework_detection_us": 18763,
+            "parse_us": 0,
+            "post_scan_audits_us": 1677,
+            "report_finalization_us": 945,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 96.847
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18038,
+            "gating_us": 3,
+            "integrity_us": 160,
+            "rendering_us": 144,
+            "review_signals_us": 20726,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 668,
+            "file_scan_us": 668,
+            "framework_detection_us": 19266,
+            "parse_us": 0,
+            "post_scan_audits_us": 1561,
+            "report_finalization_us": 1392,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 97.163
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17856,
+            "gating_us": 3,
+            "integrity_us": 193,
+            "rendering_us": 148,
+            "review_signals_us": 26383,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 1728,
+            "file_scan_us": 1728,
+            "framework_detection_us": 19724,
+            "parse_us": 133,
+            "post_scan_audits_us": 1383,
+            "report_finalization_us": 724,
+            "risk_scoring_us": 47
+          },
+          "wall_ms": 103.559
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17965,
+            "gating_us": 3,
+            "integrity_us": 189,
+            "rendering_us": 144,
+            "review_signals_us": 25812,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 677,
+            "file_scan_us": 677,
+            "framework_detection_us": 18199,
+            "parse_us": 0,
+            "post_scan_audits_us": 1738,
+            "report_finalization_us": 862,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 100.53
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18307,
+            "gating_us": 7,
+            "integrity_us": 187,
+            "rendering_us": 142,
+            "review_signals_us": 25625,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 660,
+            "file_scan_us": 660,
+            "framework_detection_us": 18656,
+            "parse_us": 0,
+            "post_scan_audits_us": 1580,
+            "report_finalization_us": 803,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 101.173
+        }
+      ],
+      "id": "fastify-request-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18159,
+            "gating_us": 3,
+            "integrity_us": 157,
+            "rendering_us": 184,
+            "review_signals_us": 19853,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2248,
+            "file_scan_us": 2248,
+            "framework_detection_us": 20258,
+            "parse_us": 117,
+            "post_scan_audits_us": 1286,
+            "report_finalization_us": 701,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 97.716
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18417,
+            "gating_us": 3,
+            "integrity_us": 145,
+            "rendering_us": 182,
+            "review_signals_us": 18974,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 701,
+            "file_scan_us": 701,
+            "framework_detection_us": 18311,
+            "parse_us": 0,
+            "post_scan_audits_us": 1486,
+            "report_finalization_us": 1366,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 94.349
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17950,
+            "gating_us": 4,
+            "integrity_us": 162,
+            "rendering_us": 188,
+            "review_signals_us": 19882,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 677,
+            "file_scan_us": 677,
+            "framework_detection_us": 18193,
+            "parse_us": 0,
+            "post_scan_audits_us": 1638,
+            "report_finalization_us": 938,
+            "risk_scoring_us": 47
+          },
+          "wall_ms": 94.493
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18211,
+            "gating_us": 3,
+            "integrity_us": 189,
+            "rendering_us": 183,
+            "review_signals_us": 25747,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 1784,
+            "file_scan_us": 1784,
+            "framework_detection_us": 19613,
+            "parse_us": 135,
+            "post_scan_audits_us": 1238,
+            "report_finalization_us": 983,
+            "risk_scoring_us": 50
+          },
+          "wall_ms": 102.461
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17889,
+            "gating_us": 3,
+            "integrity_us": 187,
+            "rendering_us": 182,
+            "review_signals_us": 25967,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 661,
+            "file_scan_us": 661,
+            "framework_detection_us": 18512,
+            "parse_us": 0,
+            "post_scan_audits_us": 1601,
+            "report_finalization_us": 886,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 100.631
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17897,
+            "gating_us": 3,
+            "integrity_us": 188,
+            "rendering_us": 179,
+            "review_signals_us": 25866,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 656,
+            "file_scan_us": 656,
+            "framework_detection_us": 18556,
+            "parse_us": 0,
+            "post_scan_audits_us": 1586,
+            "report_finalization_us": 843,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 100.484
+        }
+      ],
+      "id": "fastify-request-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17688,
+            "gating_us": 3,
+            "integrity_us": 135,
+            "rendering_us": 147,
+            "review_signals_us": 19166,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 2156,
+            "file_scan_us": 2156,
+            "framework_detection_us": 19512,
+            "parse_us": 117,
+            "post_scan_audits_us": 1318,
+            "report_finalization_us": 641,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 95.882
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17905,
+            "gating_us": 3,
+            "integrity_us": 138,
+            "rendering_us": 143,
+            "review_signals_us": 19221,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 672,
+            "file_scan_us": 672,
+            "framework_detection_us": 18284,
+            "parse_us": 0,
+            "post_scan_audits_us": 1533,
+            "report_finalization_us": 799,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 93.414
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18584,
+            "gating_us": 3,
+            "integrity_us": 190,
+            "rendering_us": 143,
+            "review_signals_us": 19526,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 710,
+            "file_scan_us": 710,
+            "framework_detection_us": 19454,
+            "parse_us": 0,
+            "post_scan_audits_us": 1662,
+            "report_finalization_us": 905,
+            "risk_scoring_us": 51
+          },
+          "wall_ms": 97.284
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18024,
+            "gating_us": 3,
+            "integrity_us": 177,
+            "rendering_us": 141,
+            "review_signals_us": 25622,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 1766,
+            "file_scan_us": 1766,
+            "framework_detection_us": 19592,
+            "parse_us": 104,
+            "post_scan_audits_us": 1368,
+            "report_finalization_us": 625,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 102.736
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17818,
+            "gating_us": 5,
+            "integrity_us": 180,
+            "rendering_us": 143,
+            "review_signals_us": 25984,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 716,
+            "file_scan_us": 716,
+            "framework_detection_us": 18676,
+            "parse_us": 0,
+            "post_scan_audits_us": 1723,
+            "report_finalization_us": 807,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 100.795
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18120,
+            "gating_us": 7,
+            "integrity_us": 186,
+            "rendering_us": 143,
+            "review_signals_us": 25559,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 666,
+            "file_scan_us": 666,
+            "framework_detection_us": 18361,
+            "parse_us": 0,
+            "post_scan_audits_us": 1644,
+            "report_finalization_us": 776,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 100.154
+        }
+      ],
+      "id": "field-sensitive-local-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17834,
+            "gating_us": 3,
+            "integrity_us": 132,
+            "rendering_us": 183,
+            "review_signals_us": 19213,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 2194,
+            "file_scan_us": 2194,
+            "framework_detection_us": 19504,
+            "parse_us": 134,
+            "post_scan_audits_us": 1374,
+            "report_finalization_us": 740,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 96.076
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17933,
+            "gating_us": 3,
+            "integrity_us": 149,
+            "rendering_us": 181,
+            "review_signals_us": 19253,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 676,
+            "file_scan_us": 676,
+            "framework_detection_us": 18480,
+            "parse_us": 0,
+            "post_scan_audits_us": 1595,
+            "report_finalization_us": 831,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 94.857
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18163,
+            "gating_us": 3,
+            "integrity_us": 153,
+            "rendering_us": 173,
+            "review_signals_us": 20983,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 665,
+            "file_scan_us": 665,
+            "framework_detection_us": 18398,
+            "parse_us": 0,
+            "post_scan_audits_us": 1651,
+            "report_finalization_us": 958,
+            "risk_scoring_us": 60
+          },
+          "wall_ms": 96.803
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18324,
+            "gating_us": 3,
+            "integrity_us": 193,
+            "rendering_us": 191,
+            "review_signals_us": 25990,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 1781,
+            "file_scan_us": 1781,
+            "framework_detection_us": 19910,
+            "parse_us": 132,
+            "post_scan_audits_us": 1368,
+            "report_finalization_us": 711,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 103.184
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18406,
+            "gating_us": 3,
+            "integrity_us": 194,
+            "rendering_us": 183,
+            "review_signals_us": 25789,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 671,
+            "file_scan_us": 671,
+            "framework_detection_us": 18148,
+            "parse_us": 0,
+            "post_scan_audits_us": 1704,
+            "report_finalization_us": 794,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 100.904
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17904,
+            "gating_us": 3,
+            "integrity_us": 195,
+            "rendering_us": 182,
+            "review_signals_us": 26185,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18377,
+            "parse_us": 0,
+            "post_scan_audits_us": 1620,
+            "report_finalization_us": 791,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 100.575
+        }
+      ],
+      "id": "field-sensitive-local-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17695,
+            "gating_us": 3,
+            "integrity_us": 144,
+            "rendering_us": 138,
+            "review_signals_us": 19319,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2282,
+            "file_scan_us": 2282,
+            "framework_detection_us": 19822,
+            "parse_us": 165,
+            "post_scan_audits_us": 1278,
+            "report_finalization_us": 649,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 95.937
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17653,
+            "gating_us": 3,
+            "integrity_us": 147,
+            "rendering_us": 141,
+            "review_signals_us": 19630,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 678,
+            "file_scan_us": 678,
+            "framework_detection_us": 18428,
+            "parse_us": 0,
+            "post_scan_audits_us": 1522,
+            "report_finalization_us": 814,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 93.893
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18033,
+            "gating_us": 3,
+            "integrity_us": 143,
+            "rendering_us": 147,
+            "review_signals_us": 19201,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18345,
+            "parse_us": 0,
+            "post_scan_audits_us": 1601,
+            "report_finalization_us": 783,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 94.185
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17843,
+            "gating_us": 3,
+            "integrity_us": 196,
+            "rendering_us": 150,
+            "review_signals_us": 25538,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1818,
+            "file_scan_us": 1818,
+            "framework_detection_us": 19980,
+            "parse_us": 157,
+            "post_scan_audits_us": 1388,
+            "report_finalization_us": 634,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 102.256
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18192,
+            "gating_us": 3,
+            "integrity_us": 228,
+            "rendering_us": 146,
+            "review_signals_us": 26798,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 656,
+            "file_scan_us": 656,
+            "framework_detection_us": 19302,
+            "parse_us": 0,
+            "post_scan_audits_us": 1588,
+            "report_finalization_us": 977,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 103.215
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18744,
+            "gating_us": 3,
+            "integrity_us": 225,
+            "rendering_us": 143,
+            "review_signals_us": 26593,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 671,
+            "file_scan_us": 671,
+            "framework_detection_us": 18757,
+            "parse_us": 0,
+            "post_scan_audits_us": 1642,
+            "report_finalization_us": 819,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 102.91
+        }
+      ],
+      "id": "hono-request-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17701,
+            "gating_us": 3,
+            "integrity_us": 144,
+            "rendering_us": 176,
+            "review_signals_us": 19627,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 14,
+            "file_analysis_us": 2163,
+            "file_scan_us": 2163,
+            "framework_detection_us": 19478,
+            "parse_us": 132,
+            "post_scan_audits_us": 1306,
+            "report_finalization_us": 647,
+            "risk_scoring_us": 36
+          },
+          "wall_ms": 97.181
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18158,
+            "gating_us": 2,
+            "integrity_us": 149,
+            "rendering_us": 175,
+            "review_signals_us": 19410,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 689,
+            "file_scan_us": 689,
+            "framework_detection_us": 18323,
+            "parse_us": 0,
+            "post_scan_audits_us": 1601,
+            "report_finalization_us": 973,
+            "risk_scoring_us": 54
+          },
+          "wall_ms": 94.722
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17982,
+            "gating_us": 3,
+            "integrity_us": 156,
+            "rendering_us": 177,
+            "review_signals_us": 19469,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 682,
+            "file_scan_us": 682,
+            "framework_detection_us": 18428,
+            "parse_us": 0,
+            "post_scan_audits_us": 1705,
+            "report_finalization_us": 862,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 94.171
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17728,
+            "gating_us": 3,
+            "integrity_us": 207,
+            "rendering_us": 183,
+            "review_signals_us": 27089,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 2254,
+            "file_scan_us": 2254,
+            "framework_detection_us": 19759,
+            "parse_us": 130,
+            "post_scan_audits_us": 1226,
+            "report_finalization_us": 637,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 103.314
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17899,
+            "gating_us": 3,
+            "integrity_us": 202,
+            "rendering_us": 182,
+            "review_signals_us": 25769,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 676,
+            "file_scan_us": 676,
+            "framework_detection_us": 18991,
+            "parse_us": 0,
+            "post_scan_audits_us": 1643,
+            "report_finalization_us": 819,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 100.972
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18230,
+            "gating_us": 6,
+            "integrity_us": 198,
+            "rendering_us": 176,
+            "review_signals_us": 26231,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 669,
+            "file_scan_us": 669,
+            "framework_detection_us": 18621,
+            "parse_us": 0,
+            "post_scan_audits_us": 1554,
+            "report_finalization_us": 780,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 101.305
+        }
+      ],
+      "id": "hono-request-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17773,
+            "gating_us": 3,
+            "integrity_us": 158,
+            "rendering_us": 145,
+            "review_signals_us": 19169,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2335,
+            "file_scan_us": 2335,
+            "framework_detection_us": 20067,
+            "parse_us": 151,
+            "post_scan_audits_us": 1230,
+            "report_finalization_us": 663,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 96.528
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17854,
+            "gating_us": 3,
+            "integrity_us": 161,
+            "rendering_us": 151,
+            "review_signals_us": 19179,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 684,
+            "file_scan_us": 684,
+            "framework_detection_us": 18445,
+            "parse_us": 0,
+            "post_scan_audits_us": 1689,
+            "report_finalization_us": 840,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 94.026
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18272,
+            "gating_us": 3,
+            "integrity_us": 161,
+            "rendering_us": 148,
+            "review_signals_us": 19465,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 678,
+            "file_scan_us": 678,
+            "framework_detection_us": 18328,
+            "parse_us": 0,
+            "post_scan_audits_us": 1579,
+            "report_finalization_us": 852,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 94.161
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18155,
+            "gating_us": 3,
+            "integrity_us": 189,
+            "rendering_us": 147,
+            "review_signals_us": 25576,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 2229,
+            "file_scan_us": 2229,
+            "framework_detection_us": 20015,
+            "parse_us": 150,
+            "post_scan_audits_us": 1250,
+            "report_finalization_us": 698,
+            "risk_scoring_us": 53
+          },
+          "wall_ms": 102.944
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18467,
+            "gating_us": 2,
+            "integrity_us": 189,
+            "rendering_us": 141,
+            "review_signals_us": 27644,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 674,
+            "file_scan_us": 674,
+            "framework_detection_us": 18430,
+            "parse_us": 0,
+            "post_scan_audits_us": 1568,
+            "report_finalization_us": 843,
+            "risk_scoring_us": 49
+          },
+          "wall_ms": 102.918
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18499,
+            "gating_us": 2,
+            "integrity_us": 199,
+            "rendering_us": 149,
+            "review_signals_us": 26652,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 25,
+            "file_analysis_us": 662,
+            "file_scan_us": 662,
+            "framework_detection_us": 18616,
+            "parse_us": 0,
+            "post_scan_audits_us": 1704,
+            "report_finalization_us": 892,
+            "risk_scoring_us": 50
+          },
+          "wall_ms": 102.856
+        }
+      ],
+      "id": "nestjs-controller-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17718,
+            "gating_us": 3,
+            "integrity_us": 168,
+            "rendering_us": 176,
+            "review_signals_us": 19847,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2175,
+            "file_scan_us": 2175,
+            "framework_detection_us": 20169,
+            "parse_us": 125,
+            "post_scan_audits_us": 1272,
+            "report_finalization_us": 709,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 97.262
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17989,
+            "gating_us": 3,
+            "integrity_us": 173,
+            "rendering_us": 176,
+            "review_signals_us": 19408,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 691,
+            "file_scan_us": 691,
+            "framework_detection_us": 18326,
+            "parse_us": 0,
+            "post_scan_audits_us": 1556,
+            "report_finalization_us": 814,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 94.106
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18105,
+            "gating_us": 3,
+            "integrity_us": 163,
+            "rendering_us": 183,
+            "review_signals_us": 19501,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 24,
+            "file_analysis_us": 666,
+            "file_scan_us": 666,
+            "framework_detection_us": 18671,
+            "parse_us": 0,
+            "post_scan_audits_us": 1650,
+            "report_finalization_us": 797,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 94.733
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17763,
+            "gating_us": 3,
+            "integrity_us": 215,
+            "rendering_us": 181,
+            "review_signals_us": 25940,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2209,
+            "file_scan_us": 2209,
+            "framework_detection_us": 20946,
+            "parse_us": 132,
+            "post_scan_audits_us": 1224,
+            "report_finalization_us": 638,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 103.894
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18012,
+            "gating_us": 3,
+            "integrity_us": 211,
+            "rendering_us": 183,
+            "review_signals_us": 26452,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 691,
+            "file_scan_us": 691,
+            "framework_detection_us": 18306,
+            "parse_us": 0,
+            "post_scan_audits_us": 1578,
+            "report_finalization_us": 812,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 101.089
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18288,
+            "gating_us": 3,
+            "integrity_us": 210,
+            "rendering_us": 174,
+            "review_signals_us": 27447,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 687,
+            "file_scan_us": 687,
+            "framework_detection_us": 20183,
+            "parse_us": 0,
+            "post_scan_audits_us": 1588,
+            "report_finalization_us": 880,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 106.179
+        }
+      ],
+      "id": "nestjs-controller-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17687,
+            "gating_us": 3,
+            "integrity_us": 156,
+            "rendering_us": 156,
+            "review_signals_us": 19546,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 18,
+            "file_analysis_us": 2197,
+            "file_scan_us": 2197,
+            "framework_detection_us": 19752,
+            "parse_us": 125,
+            "post_scan_audits_us": 1226,
+            "report_finalization_us": 663,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 95.983
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 19019,
+            "gating_us": 3,
+            "integrity_us": 155,
+            "rendering_us": 140,
+            "review_signals_us": 19126,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 684,
+            "file_scan_us": 684,
+            "framework_detection_us": 18572,
+            "parse_us": 0,
+            "post_scan_audits_us": 1483,
+            "report_finalization_us": 937,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 95.5
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17917,
+            "gating_us": 3,
+            "integrity_us": 166,
+            "rendering_us": 155,
+            "review_signals_us": 19067,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 666,
+            "file_scan_us": 666,
+            "framework_detection_us": 18330,
+            "parse_us": 0,
+            "post_scan_audits_us": 1656,
+            "report_finalization_us": 849,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 93.36
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18010,
+            "gating_us": 3,
+            "integrity_us": 198,
+            "rendering_us": 147,
+            "review_signals_us": 27005,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 1834,
+            "file_scan_us": 1834,
+            "framework_detection_us": 19461,
+            "parse_us": 139,
+            "post_scan_audits_us": 1343,
+            "report_finalization_us": 637,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 103.521
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18142,
+            "gating_us": 3,
+            "integrity_us": 200,
+            "rendering_us": 146,
+            "review_signals_us": 25839,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 670,
+            "file_scan_us": 670,
+            "framework_detection_us": 18207,
+            "parse_us": 0,
+            "post_scan_audits_us": 1645,
+            "report_finalization_us": 826,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 100.838
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17971,
+            "gating_us": 3,
+            "integrity_us": 195,
+            "rendering_us": 139,
+            "review_signals_us": 26251,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 679,
+            "file_scan_us": 679,
+            "framework_detection_us": 18634,
+            "parse_us": 0,
+            "post_scan_audits_us": 1668,
+            "report_finalization_us": 805,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 101.098
+        }
+      ],
+      "id": "nestjs-pipes-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17818,
+            "gating_us": 3,
+            "integrity_us": 172,
+            "rendering_us": 181,
+            "review_signals_us": 19283,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 1833,
+            "file_scan_us": 1833,
+            "framework_detection_us": 20003,
+            "parse_us": 143,
+            "post_scan_audits_us": 1365,
+            "report_finalization_us": 637,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 96.136
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17858,
+            "gating_us": 3,
+            "integrity_us": 168,
+            "rendering_us": 182,
+            "review_signals_us": 20201,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 759,
+            "file_scan_us": 759,
+            "framework_detection_us": 18590,
+            "parse_us": 0,
+            "post_scan_audits_us": 1651,
+            "report_finalization_us": 812,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 95.495
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18035,
+            "gating_us": 3,
+            "integrity_us": 182,
+            "rendering_us": 178,
+            "review_signals_us": 20389,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 675,
+            "file_scan_us": 675,
+            "framework_detection_us": 18405,
+            "parse_us": 0,
+            "post_scan_audits_us": 1469,
+            "report_finalization_us": 914,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 95.256
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18806,
+            "gating_us": 3,
+            "integrity_us": 224,
+            "rendering_us": 189,
+            "review_signals_us": 25734,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 2173,
+            "file_scan_us": 2173,
+            "framework_detection_us": 19630,
+            "parse_us": 147,
+            "post_scan_audits_us": 1248,
+            "report_finalization_us": 645,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 104.206
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18768,
+            "gating_us": 3,
+            "integrity_us": 230,
+            "rendering_us": 176,
+            "review_signals_us": 26064,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 729,
+            "file_scan_us": 729,
+            "framework_detection_us": 18735,
+            "parse_us": 0,
+            "post_scan_audits_us": 1696,
+            "report_finalization_us": 841,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 102.886
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18330,
+            "gating_us": 3,
+            "integrity_us": 222,
+            "rendering_us": 181,
+            "review_signals_us": 26472,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 686,
+            "file_scan_us": 686,
+            "framework_detection_us": 18506,
+            "parse_us": 0,
+            "post_scan_audits_us": 1712,
+            "report_finalization_us": 792,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 102.272
+        }
+      ],
+      "id": "nestjs-pipes-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17892,
+            "gating_us": 3,
+            "integrity_us": 85,
+            "rendering_us": 139,
+            "review_signals_us": 6476,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 1747,
+            "file_scan_us": 1747,
+            "framework_detection_us": 19763,
+            "parse_us": 100,
+            "post_scan_audits_us": 1307,
+            "report_finalization_us": 693,
+            "risk_scoring_us": 57
+          },
+          "wall_ms": 76.797
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17646,
+            "gating_us": 2,
+            "integrity_us": 86,
+            "rendering_us": 152,
+            "review_signals_us": 6633,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 689,
+            "file_scan_us": 689,
+            "framework_detection_us": 19205,
+            "parse_us": 0,
+            "post_scan_audits_us": 1634,
+            "report_finalization_us": 806,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 75.801
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17672,
+            "gating_us": 3,
+            "integrity_us": 87,
+            "rendering_us": 139,
+            "review_signals_us": 7036,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 675,
+            "file_scan_us": 675,
+            "framework_detection_us": 18799,
+            "parse_us": 0,
+            "post_scan_audits_us": 1738,
+            "report_finalization_us": 825,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 75.472
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17608,
+            "gating_us": 7,
+            "integrity_us": 78,
+            "rendering_us": 149,
+            "review_signals_us": 7343,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 1855,
+            "file_scan_us": 1855,
+            "framework_detection_us": 19641,
+            "parse_us": 87,
+            "post_scan_audits_us": 1289,
+            "report_finalization_us": 662,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 78.361
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18049,
+            "gating_us": 6,
+            "integrity_us": 79,
+            "rendering_us": 149,
+            "review_signals_us": 6755,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 660,
+            "file_scan_us": 660,
+            "framework_detection_us": 18557,
+            "parse_us": 0,
+            "post_scan_audits_us": 1710,
+            "report_finalization_us": 867,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 76.498
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17663,
+            "gating_us": 3,
+            "integrity_us": 78,
+            "rendering_us": 137,
+            "review_signals_us": 7366,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 685,
+            "file_scan_us": 685,
+            "framework_detection_us": 18999,
+            "parse_us": 0,
+            "post_scan_audits_us": 1752,
+            "report_finalization_us": 848,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 76.483
+        }
+      ],
+      "id": "network-call-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17736,
+            "gating_us": 3,
+            "integrity_us": 89,
+            "rendering_us": 142,
+            "review_signals_us": 6577,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2143,
+            "file_scan_us": 2143,
+            "framework_detection_us": 19858,
+            "parse_us": 103,
+            "post_scan_audits_us": 1316,
+            "report_finalization_us": 646,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 76.892
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17791,
+            "gating_us": 6,
+            "integrity_us": 90,
+            "rendering_us": 153,
+            "review_signals_us": 6665,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 25,
+            "file_analysis_us": 669,
+            "file_scan_us": 669,
+            "framework_detection_us": 18815,
+            "parse_us": 0,
+            "post_scan_audits_us": 1760,
+            "report_finalization_us": 817,
+            "risk_scoring_us": 49
+          },
+          "wall_ms": 75.673
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18278,
+            "gating_us": 3,
+            "integrity_us": 93,
+            "rendering_us": 155,
+            "review_signals_us": 6599,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 674,
+            "file_scan_us": 674,
+            "framework_detection_us": 18205,
+            "parse_us": 0,
+            "post_scan_audits_us": 1607,
+            "report_finalization_us": 804,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 75.222
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17613,
+            "gating_us": 2,
+            "integrity_us": 81,
+            "rendering_us": 153,
+            "review_signals_us": 6817,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2127,
+            "file_scan_us": 2127,
+            "framework_detection_us": 19934,
+            "parse_us": 107,
+            "post_scan_audits_us": 1424,
+            "report_finalization_us": 636,
+            "risk_scoring_us": 52
+          },
+          "wall_ms": 77.856
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17765,
+            "gating_us": 3,
+            "integrity_us": 81,
+            "rendering_us": 159,
+            "review_signals_us": 6951,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 676,
+            "file_scan_us": 676,
+            "framework_detection_us": 18522,
+            "parse_us": 0,
+            "post_scan_audits_us": 1625,
+            "report_finalization_us": 779,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 75.195
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17860,
+            "gating_us": 3,
+            "integrity_us": 82,
+            "rendering_us": 152,
+            "review_signals_us": 7117,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 665,
+            "file_scan_us": 665,
+            "framework_detection_us": 18783,
+            "parse_us": 0,
+            "post_scan_audits_us": 1686,
+            "report_finalization_us": 792,
+            "risk_scoring_us": 47
+          },
+          "wall_ms": 76.102
+        }
+      ],
+      "id": "network-call-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18188,
+            "gating_us": 3,
+            "integrity_us": 151,
+            "rendering_us": 141,
+            "review_signals_us": 19571,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 18,
+            "file_analysis_us": 2187,
+            "file_scan_us": 2187,
+            "framework_detection_us": 20062,
+            "parse_us": 137,
+            "post_scan_audits_us": 1264,
+            "report_finalization_us": 650,
+            "risk_scoring_us": 35
+          },
+          "wall_ms": 97.648
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18329,
+            "gating_us": 6,
+            "integrity_us": 153,
+            "rendering_us": 148,
+            "review_signals_us": 19653,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 684,
+            "file_scan_us": 684,
+            "framework_detection_us": 18236,
+            "parse_us": 0,
+            "post_scan_audits_us": 1573,
+            "report_finalization_us": 813,
+            "risk_scoring_us": 29
+          },
+          "wall_ms": 94.917
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17877,
+            "gating_us": 2,
+            "integrity_us": 157,
+            "rendering_us": 136,
+            "review_signals_us": 18965,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 683,
+            "file_scan_us": 683,
+            "framework_detection_us": 18238,
+            "parse_us": 0,
+            "post_scan_audits_us": 1575,
+            "report_finalization_us": 959,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 93.173
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17859,
+            "gating_us": 3,
+            "integrity_us": 196,
+            "rendering_us": 148,
+            "review_signals_us": 25820,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 2263,
+            "file_scan_us": 2263,
+            "framework_detection_us": 20272,
+            "parse_us": 122,
+            "post_scan_audits_us": 1349,
+            "report_finalization_us": 630,
+            "risk_scoring_us": 29
+          },
+          "wall_ms": 103.207
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18227,
+            "gating_us": 5,
+            "integrity_us": 195,
+            "rendering_us": 144,
+            "review_signals_us": 26142,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 15,
+            "file_analysis_us": 693,
+            "file_scan_us": 693,
+            "framework_detection_us": 18445,
+            "parse_us": 0,
+            "post_scan_audits_us": 1666,
+            "report_finalization_us": 805,
+            "risk_scoring_us": 29
+          },
+          "wall_ms": 101.73
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17960,
+            "gating_us": 7,
+            "integrity_us": 198,
+            "rendering_us": 144,
+            "review_signals_us": 26487,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 672,
+            "file_scan_us": 672,
+            "framework_detection_us": 18573,
+            "parse_us": 0,
+            "post_scan_audits_us": 1603,
+            "report_finalization_us": 815,
+            "risk_scoring_us": 33
+          },
+          "wall_ms": 101.3
+        }
+      ],
+      "id": "nextjs-app-router-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17614,
+            "gating_us": 3,
+            "integrity_us": 156,
+            "rendering_us": 169,
+            "review_signals_us": 19577,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2186,
+            "file_scan_us": 2186,
+            "framework_detection_us": 19853,
+            "parse_us": 127,
+            "post_scan_audits_us": 1336,
+            "report_finalization_us": 673,
+            "risk_scoring_us": 29
+          },
+          "wall_ms": 96.808
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18225,
+            "gating_us": 2,
+            "integrity_us": 151,
+            "rendering_us": 174,
+            "review_signals_us": 19172,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 18,
+            "file_analysis_us": 683,
+            "file_scan_us": 683,
+            "framework_detection_us": 18864,
+            "parse_us": 0,
+            "post_scan_audits_us": 1623,
+            "report_finalization_us": 1811,
+            "risk_scoring_us": 28
+          },
+          "wall_ms": 95.668
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18009,
+            "gating_us": 3,
+            "integrity_us": 145,
+            "rendering_us": 179,
+            "review_signals_us": 19987,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 676,
+            "file_scan_us": 676,
+            "framework_detection_us": 18593,
+            "parse_us": 0,
+            "post_scan_audits_us": 1533,
+            "report_finalization_us": 803,
+            "risk_scoring_us": 30
+          },
+          "wall_ms": 94.987
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17821,
+            "gating_us": 3,
+            "integrity_us": 185,
+            "rendering_us": 190,
+            "review_signals_us": 26335,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2227,
+            "file_scan_us": 2227,
+            "framework_detection_us": 20469,
+            "parse_us": 124,
+            "post_scan_audits_us": 1277,
+            "report_finalization_us": 642,
+            "risk_scoring_us": 32
+          },
+          "wall_ms": 104.118
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17978,
+            "gating_us": 3,
+            "integrity_us": 186,
+            "rendering_us": 171,
+            "review_signals_us": 27814,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 691,
+            "file_scan_us": 691,
+            "framework_detection_us": 18220,
+            "parse_us": 0,
+            "post_scan_audits_us": 1604,
+            "report_finalization_us": 815,
+            "risk_scoring_us": 30
+          },
+          "wall_ms": 102.662
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 19188,
+            "gating_us": 3,
+            "integrity_us": 189,
+            "rendering_us": 188,
+            "review_signals_us": 26228,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 673,
+            "file_scan_us": 673,
+            "framework_detection_us": 18637,
+            "parse_us": 0,
+            "post_scan_audits_us": 1618,
+            "report_finalization_us": 906,
+            "risk_scoring_us": 33
+          },
+          "wall_ms": 103.204
+        }
+      ],
+      "id": "nextjs-app-router-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17747,
+            "gating_us": 3,
+            "integrity_us": 138,
+            "rendering_us": 145,
+            "review_signals_us": 19993,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 2224,
+            "file_scan_us": 2224,
+            "framework_detection_us": 20117,
+            "parse_us": 124,
+            "post_scan_audits_us": 1304,
+            "report_finalization_us": 660,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 97.343
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18470,
+            "gating_us": 3,
+            "integrity_us": 144,
+            "rendering_us": 151,
+            "review_signals_us": 19276,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 668,
+            "file_scan_us": 668,
+            "framework_detection_us": 18184,
+            "parse_us": 0,
+            "post_scan_audits_us": 1613,
+            "report_finalization_us": 799,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 94.046
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18041,
+            "gating_us": 3,
+            "integrity_us": 149,
+            "rendering_us": 143,
+            "review_signals_us": 19950,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 673,
+            "file_scan_us": 673,
+            "framework_detection_us": 19730,
+            "parse_us": 0,
+            "post_scan_audits_us": 1752,
+            "report_finalization_us": 822,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 97.15
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17753,
+            "gating_us": 3,
+            "integrity_us": 207,
+            "rendering_us": 140,
+            "review_signals_us": 26020,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 14,
+            "file_analysis_us": 2135,
+            "file_scan_us": 2135,
+            "framework_detection_us": 19875,
+            "parse_us": 138,
+            "post_scan_audits_us": 1269,
+            "report_finalization_us": 646,
+            "risk_scoring_us": 36
+          },
+          "wall_ms": 102.722
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17914,
+            "gating_us": 3,
+            "integrity_us": 207,
+            "rendering_us": 144,
+            "review_signals_us": 25985,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 705,
+            "file_scan_us": 705,
+            "framework_detection_us": 19267,
+            "parse_us": 0,
+            "post_scan_audits_us": 1581,
+            "report_finalization_us": 955,
+            "risk_scoring_us": 50
+          },
+          "wall_ms": 101.912
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18399,
+            "gating_us": 3,
+            "integrity_us": 199,
+            "rendering_us": 146,
+            "review_signals_us": 26258,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 647,
+            "file_scan_us": 647,
+            "framework_detection_us": 18434,
+            "parse_us": 0,
+            "post_scan_audits_us": 1669,
+            "report_finalization_us": 839,
+            "risk_scoring_us": 44
+          },
+          "wall_ms": 102.263
+        }
+      ],
+      "id": "property-aware-destructuring-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18089,
+            "gating_us": 3,
+            "integrity_us": 136,
+            "rendering_us": 171,
+            "review_signals_us": 19125,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2187,
+            "file_scan_us": 2187,
+            "framework_detection_us": 19836,
+            "parse_us": 106,
+            "post_scan_audits_us": 1270,
+            "report_finalization_us": 668,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 96.336
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18270,
+            "gating_us": 3,
+            "integrity_us": 151,
+            "rendering_us": 164,
+            "review_signals_us": 19898,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 704,
+            "file_scan_us": 704,
+            "framework_detection_us": 18665,
+            "parse_us": 0,
+            "post_scan_audits_us": 1744,
+            "report_finalization_us": 810,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 96.048
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18034,
+            "gating_us": 3,
+            "integrity_us": 139,
+            "rendering_us": 177,
+            "review_signals_us": 20240,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 666,
+            "file_scan_us": 666,
+            "framework_detection_us": 18457,
+            "parse_us": 0,
+            "post_scan_audits_us": 1543,
+            "report_finalization_us": 927,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 95.727
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 19169,
+            "gating_us": 3,
+            "integrity_us": 178,
+            "rendering_us": 177,
+            "review_signals_us": 25973,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 2190,
+            "file_scan_us": 2190,
+            "framework_detection_us": 20206,
+            "parse_us": 117,
+            "post_scan_audits_us": 1250,
+            "report_finalization_us": 741,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 105.468
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18258,
+            "gating_us": 3,
+            "integrity_us": 170,
+            "rendering_us": 168,
+            "review_signals_us": 25463,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 661,
+            "file_scan_us": 661,
+            "framework_detection_us": 18809,
+            "parse_us": 0,
+            "post_scan_audits_us": 1652,
+            "report_finalization_us": 813,
+            "risk_scoring_us": 45
+          },
+          "wall_ms": 101.199
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18403,
+            "gating_us": 2,
+            "integrity_us": 174,
+            "rendering_us": 165,
+            "review_signals_us": 25364,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 663,
+            "file_scan_us": 663,
+            "framework_detection_us": 18397,
+            "parse_us": 0,
+            "post_scan_audits_us": 1582,
+            "report_finalization_us": 935,
+            "risk_scoring_us": 54
+          },
+          "wall_ms": 100.542
+        }
+      ],
+      "id": "property-aware-destructuring-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18060,
+            "gating_us": 3,
+            "integrity_us": 131,
+            "rendering_us": 148,
+            "review_signals_us": 19342,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 1742,
+            "file_scan_us": 1742,
+            "framework_detection_us": 20173,
+            "parse_us": 108,
+            "post_scan_audits_us": 1300,
+            "report_finalization_us": 707,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 96.979
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18022,
+            "gating_us": 7,
+            "integrity_us": 133,
+            "rendering_us": 146,
+            "review_signals_us": 19323,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 667,
+            "file_scan_us": 667,
+            "framework_detection_us": 18451,
+            "parse_us": 0,
+            "post_scan_audits_us": 1587,
+            "report_finalization_us": 839,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 94.074
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17752,
+            "gating_us": 3,
+            "integrity_us": 141,
+            "rendering_us": 153,
+            "review_signals_us": 19396,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 678,
+            "file_scan_us": 678,
+            "framework_detection_us": 18622,
+            "parse_us": 0,
+            "post_scan_audits_us": 1664,
+            "report_finalization_us": 804,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 94.54
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18206,
+            "gating_us": 3,
+            "integrity_us": 157,
+            "rendering_us": 145,
+            "review_signals_us": 26045,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 2226,
+            "file_scan_us": 2226,
+            "framework_detection_us": 20093,
+            "parse_us": 105,
+            "post_scan_audits_us": 1320,
+            "report_finalization_us": 687,
+            "risk_scoring_us": 51
+          },
+          "wall_ms": 104.802
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17780,
+            "gating_us": 3,
+            "integrity_us": 167,
+            "rendering_us": 145,
+            "review_signals_us": 26797,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 662,
+            "file_scan_us": 662,
+            "framework_detection_us": 18253,
+            "parse_us": 0,
+            "post_scan_audits_us": 1695,
+            "report_finalization_us": 843,
+            "risk_scoring_us": 40
+          },
+          "wall_ms": 101.289
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18237,
+            "gating_us": 3,
+            "integrity_us": 156,
+            "rendering_us": 140,
+            "review_signals_us": 25449,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 656,
+            "file_scan_us": 656,
+            "framework_detection_us": 18255,
+            "parse_us": 0,
+            "post_scan_audits_us": 1624,
+            "report_finalization_us": 960,
+            "risk_scoring_us": 55
+          },
+          "wall_ms": 100.586
+        }
+      ],
+      "id": "sql-injection-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18178,
+            "gating_us": 3,
+            "integrity_us": 127,
+            "rendering_us": 177,
+            "review_signals_us": 19387,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 22,
+            "file_analysis_us": 1776,
+            "file_scan_us": 1776,
+            "framework_detection_us": 20005,
+            "parse_us": 110,
+            "post_scan_audits_us": 1329,
+            "report_finalization_us": 654,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 96.439
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17982,
+            "gating_us": 3,
+            "integrity_us": 132,
+            "rendering_us": 176,
+            "review_signals_us": 19297,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 664,
+            "file_scan_us": 664,
+            "framework_detection_us": 18148,
+            "parse_us": 0,
+            "post_scan_audits_us": 1596,
+            "report_finalization_us": 895,
+            "risk_scoring_us": 46
+          },
+          "wall_ms": 93.673
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18304,
+            "gating_us": 3,
+            "integrity_us": 148,
+            "rendering_us": 191,
+            "review_signals_us": 20005,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 669,
+            "file_scan_us": 669,
+            "framework_detection_us": 18607,
+            "parse_us": 0,
+            "post_scan_audits_us": 1539,
+            "report_finalization_us": 805,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 95.1
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17710,
+            "gating_us": 3,
+            "integrity_us": 160,
+            "rendering_us": 186,
+            "review_signals_us": 25649,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 1749,
+            "file_scan_us": 1749,
+            "framework_detection_us": 19564,
+            "parse_us": 112,
+            "post_scan_audits_us": 1366,
+            "report_finalization_us": 651,
+            "risk_scoring_us": 50
+          },
+          "wall_ms": 101.829
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18090,
+            "gating_us": 6,
+            "integrity_us": 159,
+            "rendering_us": 183,
+            "review_signals_us": 25480,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 677,
+            "file_scan_us": 677,
+            "framework_detection_us": 18154,
+            "parse_us": 0,
+            "post_scan_audits_us": 1535,
+            "report_finalization_us": 793,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 100.017
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17901,
+            "gating_us": 3,
+            "integrity_us": 157,
+            "rendering_us": 188,
+            "review_signals_us": 25831,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 23,
+            "file_analysis_us": 657,
+            "file_scan_us": 657,
+            "framework_detection_us": 18056,
+            "parse_us": 0,
+            "post_scan_audits_us": 1663,
+            "report_finalization_us": 791,
+            "risk_scoring_us": 42
+          },
+          "wall_ms": 100.128
+        }
+      ],
+      "id": "sql-injection-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18178,
+            "gating_us": 3,
+            "integrity_us": 147,
+            "rendering_us": 148,
+            "review_signals_us": 19859,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 2094,
+            "file_scan_us": 2094,
+            "framework_detection_us": 20076,
+            "parse_us": 115,
+            "post_scan_audits_us": 1283,
+            "report_finalization_us": 703,
+            "risk_scoring_us": 38
+          },
+          "wall_ms": 97.251
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18117,
+            "gating_us": 3,
+            "integrity_us": 141,
+            "rendering_us": 144,
+            "review_signals_us": 19173,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 659,
+            "file_scan_us": 659,
+            "framework_detection_us": 18482,
+            "parse_us": 0,
+            "post_scan_audits_us": 1501,
+            "report_finalization_us": 796,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 93.598
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17995,
+            "gating_us": 3,
+            "integrity_us": 139,
+            "rendering_us": 150,
+            "review_signals_us": 19216,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 658,
+            "file_scan_us": 658,
+            "framework_detection_us": 19001,
+            "parse_us": 0,
+            "post_scan_audits_us": 1637,
+            "report_finalization_us": 808,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 94.493
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18592,
+            "gating_us": 3,
+            "integrity_us": 186,
+            "rendering_us": 132,
+            "review_signals_us": 25479,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 2194,
+            "file_scan_us": 2194,
+            "framework_detection_us": 21090,
+            "parse_us": 119,
+            "post_scan_audits_us": 1316,
+            "report_finalization_us": 703,
+            "risk_scoring_us": 48
+          },
+          "wall_ms": 107.192
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18440,
+            "gating_us": 3,
+            "integrity_us": 188,
+            "rendering_us": 156,
+            "review_signals_us": 26513,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 16,
+            "file_analysis_us": 675,
+            "file_scan_us": 675,
+            "framework_detection_us": 19524,
+            "parse_us": 0,
+            "post_scan_audits_us": 1576,
+            "report_finalization_us": 929,
+            "risk_scoring_us": 37
+          },
+          "wall_ms": 102.861
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 17953,
+            "gating_us": 6,
+            "integrity_us": 189,
+            "rendering_us": 149,
+            "review_signals_us": 25822,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 656,
+            "file_scan_us": 656,
+            "framework_detection_us": 18678,
+            "parse_us": 0,
+            "post_scan_audits_us": 1635,
+            "report_finalization_us": 822,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 101.12
+        }
+      ],
+      "id": "static-subscript-safe",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 17827,
+            "gating_us": 3,
+            "integrity_us": 136,
+            "rendering_us": 161,
+            "review_signals_us": 21033,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 2132,
+            "file_scan_us": 2132,
+            "framework_detection_us": 20187,
+            "parse_us": 105,
+            "post_scan_audits_us": 1253,
+            "report_finalization_us": 668,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 98.93
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18574,
+            "gating_us": 3,
+            "integrity_us": 150,
+            "rendering_us": 174,
+            "review_signals_us": 19089,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 17,
+            "file_analysis_us": 712,
+            "file_scan_us": 712,
+            "framework_detection_us": 18574,
+            "parse_us": 0,
+            "post_scan_audits_us": 1531,
+            "report_finalization_us": 992,
+            "risk_scoring_us": 41
+          },
+          "wall_ms": 95.956
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18249,
+            "gating_us": 3,
+            "integrity_us": 145,
+            "rendering_us": 183,
+            "review_signals_us": 19723,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 698,
+            "file_scan_us": 698,
+            "framework_detection_us": 20819,
+            "parse_us": 0,
+            "post_scan_audits_us": 1681,
+            "report_finalization_us": 954,
+            "risk_scoring_us": 54
+          },
+          "wall_ms": 99.807
+        }
+      ],
+      "candidate": [
+        {
+          "context_cache_reason": "missing-or-invalid-context-graph-cache; cache-updated",
+          "context_cache_status": "miss",
+          "phase": "cold",
+          "review_timings": {
+            "diff_loading_us": 18132,
+            "gating_us": 3,
+            "integrity_us": 202,
+            "rendering_us": 184,
+            "review_signals_us": 27072,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 20,
+            "file_analysis_us": 2175,
+            "file_scan_us": 2175,
+            "framework_detection_us": 19812,
+            "parse_us": 116,
+            "post_scan_audits_us": 1299,
+            "report_finalization_us": 729,
+            "risk_scoring_us": 49
+          },
+          "wall_ms": 104.971
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18149,
+            "gating_us": 3,
+            "integrity_us": 212,
+            "rendering_us": 174,
+            "review_signals_us": 26663,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 21,
+            "file_analysis_us": 659,
+            "file_scan_us": 659,
+            "framework_detection_us": 18314,
+            "parse_us": 0,
+            "post_scan_audits_us": 1660,
+            "report_finalization_us": 844,
+            "risk_scoring_us": 43
+          },
+          "wall_ms": 102.023
+        },
+        {
+          "context_cache_reason": "valid-context-graph-cache",
+          "context_cache_status": "hit",
+          "phase": "warm",
+          "review_timings": {
+            "diff_loading_us": 18128,
+            "gating_us": 3,
+            "integrity_us": 179,
+            "rendering_us": 185,
+            "review_signals_us": 26381,
+            "verification_us": 0
+          },
+          "scan_timings": {
+            "contract_validation_us": 0,
+            "discovery_us": 0,
+            "enrichment_us": 19,
+            "file_analysis_us": 661,
+            "file_scan_us": 661,
+            "framework_detection_us": 18628,
+            "parse_us": 0,
+            "post_scan_audits_us": 1537,
+            "report_finalization_us": 841,
+            "risk_scoring_us": 39
+          },
+          "wall_ms": 101.516
+        }
+      ],
+      "id": "static-subscript-unsafe",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    }
+  ],
+  "manifest_sha256": "be74dd103b42cf7c5d6f468e47b44752447c5daac08e8e990134cd2f8f6289d4",
+  "schedule": "alternating-case-v1",
+  "schema_version": 1
+}

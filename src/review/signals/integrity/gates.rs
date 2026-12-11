@@ -22,6 +22,7 @@ pub(super) struct Relaxation {
     /// first changed line (for something that was removed).
     pub(super) anchor: Option<String>,
     pub(super) detail: String,
+    pub(super) kind: IntegrityKind,
 }
 
 impl Relaxation {
@@ -29,6 +30,7 @@ impl Relaxation {
         Self {
             anchor: Some(anchor.into()),
             detail: detail.into(),
+            kind: IntegrityKind::GateRelaxed,
         }
     }
 
@@ -36,6 +38,15 @@ impl Relaxation {
         Self {
             anchor: None,
             detail: detail.into(),
+            kind: IntegrityKind::GateRelaxed,
+        }
+    }
+
+    pub(super) fn removed_check(detail: impl Into<String>) -> Self {
+        Self {
+            anchor: None,
+            detail: detail.into(),
+            kind: IntegrityKind::RequiredCheckRemoved,
         }
     }
 }
@@ -88,7 +99,7 @@ pub fn detect_gate_relaxation(
     found
         .into_iter()
         .map(|relaxation| IntegritySignal {
-            kind: IntegrityKind::GateRelaxed,
+            kind: relaxation.kind,
             path: path.clone(),
             line: relaxation
                 .anchor

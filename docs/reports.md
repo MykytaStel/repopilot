@@ -313,8 +313,12 @@ suppression state, and gate eligibility. `family` is one of `boundary`,
 focused, removed, or weakened assertions: `integrity.test-skipped`,
 `integrity.test-focused`, `integrity.test-removed`,
 `integrity.assertions-removed`, `integrity.assertions-weakened`,
+`integrity.assertions-unreachable`, `integrity.assertions-trivialized`,
+`integrity.async-assertions-detached`,
 `integrity.suppression-added`,
-`integrity.gate-relaxed`, `integrity.review-suppression-added`), or `volume`.
+`integrity.gate-relaxed`, `integrity.required-check-removed`,
+`integrity.dependency-lock-mismatch`,
+`integrity.review-suppression-added`), or `volume`.
 Integrity signals never create a verification obligation. `review_gate` is independent from the
 finding-only `ci_gate`. `review_timings` reports `diff_loading_us`,
 `review_signals_us`, `gating_us`, `rendering_us`, and `integrity_us` (the integrity
@@ -340,6 +344,16 @@ import to an unchanged test that calls it directly. This is limited to one
 helper hop and requires an unambiguous helper and test name. The signal asks
 whether that weaker matcher is intentional; it does not prove the test would
 miss a real regression.
+
+The semantic test-integrity pilot emits maybe-tier signals for assertions after
+supported unconditional returns or constant-dead branches, for a negative DOM
+query inside `waitFor` when a dominating `unmount()` already removed the tree,
+and for JavaScript/TypeScript `.resolves` / `.rejects` matchers in async tests
+that are neither awaited nor returned. It supports straight-line code and
+bounded `if` / `else` flow in JavaScript/TypeScript, Rust, Python, and Go.
+Loops, exception flow, match/switch, nested callback effects, and other
+unsupported constructs suppress the reachability conclusion. These signals
+describe a syntax pilot, not compiler-level proof.
 
 When supplied, a review also carries `change_proof.intent_drift` with the
 bounded declared scope, observed changed/impacted paths, canonical contract

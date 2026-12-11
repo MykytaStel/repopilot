@@ -26,17 +26,25 @@ WRAPPER = """#!/usr/bin/env sh
 here=$(cd "$(dirname "$0")" && pwd)
 input=$(cat)
 err=$(mktemp)
-printf '%s' "$input" | sh "$here/NAME.real.sh" 2>"$err"
+response=$(mktemp)
+printf '%s' "$input" | sh "$here/NAME.real.sh" >"$response" 2>"$err"
 code=$?
 root=$(git rev-parse --show-toplevel 2>/dev/null)
 if [ -n "$root" ]; then
   log="$root/../hooks"
   mkdir -p "$log"
   n=$(ls "$log" | wc -l | tr -d ' ')
-  cp "$err" "$log/$(printf '%03d' "$n")-NAME-exit$code.txt"
+  {
+    printf '%s\n' '--- stdout ---'
+    cat "$response"
+    printf '%s\n' '--- stderr ---'
+    cat "$err"
+  } >"$log/$(printf '%03d' "$n")-NAME-exit$code.txt"
 fi
+cat "$response"
 cat "$err" >&2
 rm -f "$err"
+rm -f "$response"
 exit $code
 """
 
@@ -85,19 +93,34 @@ def _make_codex_home(home: Path, market: Path, with_plugin: bool, env: dict) -> 
             subprocess.run(["codex", "plugin", *args], env=codex_env, check=True, capture_output=True)
 
 
-def _codex_model(home: Path, thread_id: str | None) -> str:
+def _model_from_log(log: Path) -> str | None:
+    for line in log.read_text().splitlines():
+        if '"model"' not in line:
+            continue
+        found = json.loads(line).get("payload", {}).get("model")
+        if found:
+            return found
+    return None
+
+
+def _codex_model(home: Path, thread_id: str | None, keep_raw: bool = False) -> str:
     """The model Codex actually used, from the session log it wrote."""
-    if thread_id:
-        for log in (home / "sessions").rglob(f"*{thread_id}.jsonl"):
-            for line in log.read_text().splitlines():
-                if '"model"' in line:
-                    found = json.loads(line).get("payload", {}).get("model")
-                    if found:
-                        return found
+    if not thread_id:
+        return "codex default"
+    logs = list((home / "sessions").rglob(f"*{thread_id}.jsonl"))
+    for log in logs:
+        found = _model_from_log(log)
+        if not keep_raw:
+            log.unlink(missing_ok=True)
+        if found:
+            return found
     return "codex default"
 
 
-def run_codex(prompt: str, repo: Path, env: dict, out: Path, with_plugin: bool, timeout: int, model: str | None) -> dict:
+def run_codex(
+    prompt: str, repo: Path, env: dict, out: Path, with_plugin: bool,
+    timeout: int, model: str | None, keep_raw: bool = False
+) -> dict:
     market = prepare_plugin(out)
     home = _codex_home(out, market, with_plugin, env)
     cmd = ["codex", "exec", "--json", "-s", "workspace-write", "--skip-git-repo-check", "-C", str(repo)]
@@ -127,8 +150,11 @@ def run_codex(prompt: str, repo: Path, env: dict, out: Path, with_plugin: bool, 
                 usage[key] = usage.get(key, 0) + value
         elif event.get("type") in ("turn.failed", "error"):
             errors.append(json.dumps(event)[:500])
+    actual_model = _codex_model(home, thread_id, keep_raw)
+    if actual_model == "codex default" and model:
+        actual_model = model
     return {
-        "model": model or _codex_model(home, thread_id),
+        "model": actual_model,
         "final_message": messages[-1] if messages else "",
         "usage": usage,
         "cost_usd": None,

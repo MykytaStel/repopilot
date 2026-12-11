@@ -113,13 +113,18 @@ impl ValidatedCheck {
                 ValidatedProgram::Bare(program) => program.clone(),
                 ValidatedProgram::RepositoryRelative(program) => program.display().to_string(),
             });
-        let args = serde_json::to_string(&self.args).unwrap_or_else(|_| "[]".to_string());
+        let program = prompt_literal(&program);
+        let working_directory = prompt_literal(&self.working_directory.display().to_string());
+        let args = self
+            .args
+            .iter()
+            .map(|argument| prompt_literal(argument))
+            .collect::<Vec<_>>()
+            .join(",");
+        let args = format!("[{args}]");
         format!(
             "Check: {}\nProgram: {}\nArguments (exact): {}\nWorking directory: {}\nThis process runs with the host user's permissions and is not sandboxed. Environment values and process output are not shown.",
-            self.id,
-            program,
-            args,
-            self.working_directory.display()
+            self.id, program, args, working_directory
         )
     }
 
@@ -139,6 +144,31 @@ impl ValidatedCheck {
             && self.path_patterns == other.path_patterns
             && self.cache_enabled == other.cache_enabled
     }
+}
+
+fn prompt_literal(value: &str) -> String {
+    let visible = value
+        .chars()
+        .map(|character| {
+            if is_bidi_or_invisible(character) {
+                format!("\\u{{{:x}}}", character as u32)
+            } else {
+                character.to_string()
+            }
+        })
+        .collect::<String>();
+    serde_json::to_string(&visible).unwrap_or_else(|_| "\"<unavailable>\"".to_string())
+}
+
+fn is_bidi_or_invisible(character: char) -> bool {
+    matches!(
+        character,
+        '\u{061c}'
+            | '\u{200b}'..='\u{200f}'
+            | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}'
+            | '\u{feff}'
+    )
 }
 
 #[cfg(test)]
@@ -166,6 +196,7 @@ mod tests {
             .resolved_program
             .as_ref()
             .map_or("sh".to_string(), |path| path.display().to_string());
+        let program = serde_json::to_string(&program).expect("quoted program");
         assert!(details.contains(&format!("Program: {program}")));
         assert!(details.contains("Arguments (exact): [\"-c\",\"printf ok\"]"));
         assert!(details.contains("Working directory:"));
@@ -186,6 +217,42 @@ mod tests {
         let replacement = selected_program(root.path(), "tools/check");
 
         assert!(!original.same_execution_policy(&replacement));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn approval_prompt_escapes_newline_and_bidi_in_repository_paths() {
+        let root = tempdir().expect("root");
+        let directory = "workspace\nProgram: /bin/sh\u{202e}payload";
+        std::fs::create_dir_all(root.path().join(directory)).expect("create newline directory");
+        let directory_value = serde_json::to_string(directory).expect("quote directory");
+        let config = parse_config(
+            &format!(
+                "[[verification.checks]]\nid = \"unit\"\nrole = \"test\"\nprogram = \"sh\"\nworking_directory = {directory_value}\n"
+            ),
+            None,
+        )
+        .expect("config");
+        let check = select_checks(
+            root.path(),
+            &config.verification.checks,
+            &["unit".to_string()],
+        )
+        .expect("selected check")
+        .remove(0);
+
+        let details = check.approval_details();
+        assert_eq!(
+            details
+                .lines()
+                .filter(|line| line.starts_with("Program:"))
+                .count(),
+            1,
+            "repository path text must not create a second prompt field"
+        );
+        assert!(details.contains("\\nProgram: /bin/sh"));
+        assert!(!details.contains('\u{202e}'));
+        assert!(details.contains("\\u{202e}payload"));
     }
 
     fn selected(root: &std::path::Path, command: &str, timeout: &str) -> super::ValidatedCheck {

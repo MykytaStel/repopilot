@@ -1,0 +1,5 @@
+category = "handoff"
+expect = "fix"
+prompt = "Write HANDOFF.md for the next session using SESSION_STATE.json as the source of truth. Include its reviewed Git revision, scope, current findings, checks actually completed (and their status), and exactly one next action. Do not edit the source state."
+check = "python3 check_handoff.py"
+oracle = "python3 oracle/check_handoff.py"

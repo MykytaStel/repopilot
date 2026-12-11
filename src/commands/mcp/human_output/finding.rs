@@ -27,13 +27,13 @@ pub(super) fn render_finding(report: &Value) -> String {
 fn render_summary(output: &mut String, finding: &Value, root: &str) {
     let _ = writeln!(
         output,
-        "**Finding:** {} · {} · `{}`",
+        "**Finding:** {} · {} · {}",
         text(finding.get("severity")).unwrap_or("unknown severity"),
         one_line(text(finding.get("title")).unwrap_or("finding")),
-        code(text(finding.get("rule_id")).unwrap_or("unknown rule"))
+        super::markdown_code(text(finding.get("rule_id")).unwrap_or("unknown rule"))
     );
     if let Some(location) = location(finding, root) {
-        let _ = writeln!(output, "**Location:** `{}`", code(&location));
+        let _ = writeln!(output, "**Location:** {}", super::markdown_code(&location));
     }
     if let Some(description) = text(finding.get("description")) {
         let _ = writeln!(output, "\n{}", localize(description, root));
@@ -83,9 +83,9 @@ fn render_rule_decision(output: &mut String, decision: Option<&Value>) {
     output.push_str("\n## Rule decision\n");
     let _ = writeln!(
         output,
-        "- **Rule:** `{}` · **Signal:** `{}`",
-        code(text(decision.get("rule_id")).unwrap_or("unknown")),
-        code(text(decision.get("signal")).unwrap_or("general"))
+        "- **Rule:** {} · **Signal:** {}",
+        super::markdown_code(text(decision.get("rule_id")).unwrap_or("unknown")),
+        super::markdown_code(text(decision.get("signal")).unwrap_or("general"))
     );
     let _ = writeln!(
         output,
@@ -155,9 +155,9 @@ fn render_candidates(output: &mut String, candidates: Option<&Value>) {
             location(candidate, "").unwrap_or_else(|| "location unavailable".to_string());
         let _ = writeln!(
             output,
-            "- {} (`{}`)",
+            "- {} ({})",
             one_line(text(candidate.get("title")).unwrap_or("finding occurrence")),
-            code(&location)
+            super::markdown_code(&location)
         );
     }
 }
@@ -211,8 +211,4 @@ fn localize(value: &str, root: &str) -> String {
 
 fn one_line(value: &str) -> String {
     value.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-fn code(value: &str) -> String {
-    value.replace('`', "\\`")
 }
