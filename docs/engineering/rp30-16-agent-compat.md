@@ -75,11 +75,14 @@ independently reported.
 - [DeepSeek Harness Messages adapter](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek/src/adapter.ts)
 - [Gemini CLI individual-account service announcement](https://github.com/google-gemini/gemini-cli/discussions/28017)
 
-The configured `[verification.checks]` path matrix has no command applicable
-to these documentation files, so no project test suite or release-contract
-check was selected. `git diff --check` and a local Markdown-link existence check
-passed. RepoPilot 0.29.0 changed-scope review returned `REVIEW`, analyzed all
-4 changed documentation files, and reported 0 in-diff and 0 out-of-diff
-findings; its evidence class was limited because no verification check was
-selected. This static review does not substitute for the DSH protocol smoke
-above.
+| Review | Result |
+|---|---|
+| Item 16 only, `cargo run --release ... review <worktree> --base feat/rp30-15-init-diagnostics --scope changed` | `REVIEW`; 4/4 files analyzed, 0 findings; no configured verification check applies to docs. |
+| Required stacked dogfood, `cargo run --release ... review <worktree> --base origin/main --scope changed` | `REVIEW`; 76/100 analyzed, 1 unsupported, 23 policy-skipped, 0 findings; preview review-signals remain visible in earlier stacked code. |
+| `git diff --check` / local Markdown-link existence check | Passed / all local links resolved. |
+| Configured verification checks | None apply to these documentation paths; test suite and release-contract check not run. |
+
+The static review does not substitute for the DSH protocol smoke above. The
+stacked dogfood first screen identifies its limits and next action: inspect the
+visible review signals and unsupported file before merging; it does not claim a
+verified pass.
