@@ -52,6 +52,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Keep production modules under singular Rust `snapshot/` directories out of
   test-leak findings while preserving plural and `__snapshots__` fixtures; use
   recovery errors for missing session invariants instead of `expect()` panics.
+- Paginate stored MCP scan reports without materializing off-page finding
+  objects, reducing continuation-page time and sampled peak RSS.
 - Preserve Git diff paths, statuses, and hunk content with spaces, Unicode,
   active-hunk header-like lines, and user prefix settings; retain rename
   source paths for before-change analysis.

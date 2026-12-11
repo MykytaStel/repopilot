@@ -125,7 +125,20 @@ function measureFullScan(label, filesPerLang, budgetMs) {
       timings.push(scan(root, path.join(results, `scan-${iteration}.json`)));
     }
     const medianMs = median(timings);
-    const report = JSON.parse(fs.readFileSync(path.join(results, "scan-4.json"), "utf8"));
+    const reports = timings.map((_, iteration) =>
+      JSON.parse(fs.readFileSync(path.join(results, `scan-${iteration}.json`), "utf8")),
+    );
+    const report = reports[reports.length - 1];
+    const graphMetrics = reports.map((item) => ({
+      files: item.context_graph_summary?.files ?? null,
+      import_edges: item.context_graph_summary?.import_edges ?? null,
+    }));
+    if (graphMetrics.some((metrics) => JSON.stringify(metrics) !== JSON.stringify(graphMetrics[0]))) {
+      throw new Error(`graph summary changed during ${label} scan measurements`);
+    }
+    const postScanAuditTimings = reports
+      .map((item) => item.scan_timings?.post_scan_audits_us)
+      .filter(Number.isFinite);
 
     const row = {
       scenario: `warm_full_scan_${label}`,
@@ -133,7 +146,11 @@ function measureFullScan(label, filesPerLang, budgetMs) {
       scan_median_ms: Number(medianMs.toFixed(2)),
       per_file_median_ms: Number((medianMs / fileCount).toFixed(3)),
       budget_ms: budgetMs,
-      internal_file_scan_us: report.scan_timings?.file_scan_us ?? null,
+      internal_file_scan_us: median(reports.map((item) => item.scan_timings?.file_scan_us ?? 0)),
+      graph_metrics: graphMetrics[0],
+      post_scan_audits_median_us: postScanAuditTimings.length
+        ? median(postScanAuditTimings)
+        : null,
     };
     console.log(JSON.stringify(row, null, 2));
 
