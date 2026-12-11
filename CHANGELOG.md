@@ -8,6 +8,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Add an informational JS/TS symbol-impact map to ordinary review, linking
+  matched changed declarations to bounded direct callers and tests while
+  retaining unresolved/ambiguous reasons and inventory coverage limits.
 - Workspace scans report per-package and per-language file coverage, with bounded
   explanations for low-signal skips, parse failures, unresolved local imports,
   and package scan failures.

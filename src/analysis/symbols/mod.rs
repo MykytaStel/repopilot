@@ -12,6 +12,8 @@ pub(crate) enum SymbolKind {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct ExportedSymbolFact {
     pub name: String,
+    #[serde(default)]
+    pub local_name: Option<String>,
     pub kind: SymbolKind,
     pub line_start: usize,
     pub line_end: usize,

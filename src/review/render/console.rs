@@ -56,6 +56,9 @@ fn render_console_details(
         render_impact_paths(output, report);
     }
     render_tiered_signals(output, report, options.detail);
+    if let Some(map) = &report.symbol_impact {
+        super::symbol_impact_render::render_console(output, map, options.detail);
+    }
     render_findings_group(
         output,
         "In-diff findings",

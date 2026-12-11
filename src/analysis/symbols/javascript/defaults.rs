@@ -9,13 +9,20 @@ pub(super) fn extract_export(node: Node<'_>, content: &str, facts: &mut JavaScri
     while let Some(wrapper) = value.filter(|value| value.kind() == "parenthesized_expression") {
         value = wrapper.named_child(0);
     }
+    let mut local_name = None;
     if let Some(value) = value.filter(|value| value.kind() == "identifier") {
         let name = value.utf8_text(content.as_bytes()).ok();
         if !is_local_binding(node, name, content) {
             facts.re_exports.push("default".to_string());
             return;
         }
+        local_name = name.map(str::to_string);
     }
+    local_name = local_name.or_else(|| {
+        node.child_by_field_name("declaration")
+            .and_then(|declaration| field_text(declaration, "name", content))
+            .map(str::to_string)
+    });
     let (line_start, line_end) = span(node);
     let kind = node
         .child_by_field_name("declaration")
@@ -28,6 +35,7 @@ pub(super) fn extract_export(node: Node<'_>, content: &str, facts: &mut JavaScri
         .map_or(SymbolKind::Value, |_| SymbolKind::Type);
     facts.exports.push(ExportedSymbolFact {
         name: "default".to_string(),
+        local_name,
         kind,
         line_start,
         line_end,

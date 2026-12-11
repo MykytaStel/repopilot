@@ -13,6 +13,7 @@ pub(super) fn record_public_function(
     let name: String = text(name, content).into();
     facts.exports.push(ExportedSymbolFact {
         name: name.clone(),
+        local_name: Some(name.clone()),
         kind: SymbolKind::Value,
         line_start: node.start_position().row + 1,
         line_end: node.end_position().row + 1,

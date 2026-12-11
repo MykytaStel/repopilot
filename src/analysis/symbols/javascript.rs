@@ -158,6 +158,7 @@ fn extract_export_clause(
             let (line_start, line_end) = span(specifier);
             facts.exports.push(ExportedSymbolFact {
                 name: name.to_string(),
+                local_name: local_name.map(str::to_string),
                 kind: if has_direct_type_modifier(specifier) {
                     SymbolKind::Type
                 } else {
@@ -194,6 +195,7 @@ fn push_declaration(
         let (line_start, line_end) = span(node);
         facts.exports.push(ExportedSymbolFact {
             name: name.to_string(),
+            local_name: Some(name.to_string()),
             kind,
             line_start,
             line_end,

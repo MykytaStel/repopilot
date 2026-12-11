@@ -102,6 +102,7 @@ fn findings_to_sarif_with_properties(
                 decision: None,
                 evidence: None,
                 proof_receipt: None,
+                symbol_impact: None,
                 verification: None,
             },
             results: findings

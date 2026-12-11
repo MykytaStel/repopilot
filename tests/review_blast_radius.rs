@@ -153,6 +153,7 @@ fn render_console_includes_blast_radius_section_when_present() {
         changed_files: vec![changed_file("src/a.ts")],
         blast_radius: vec![PathBuf::from("src/b.ts")],
         impact_paths: Default::default(),
+        symbol_impact: None,
         ownership: Default::default(),
         ownership_diagnostics: Vec::new(),
         boundary_signals: vec![],

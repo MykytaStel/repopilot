@@ -133,6 +133,7 @@ fn exporters_are_read_only_when_a_caller_could_break() {
 fn exported(name: &str) -> ExportedSymbolFact {
     ExportedSymbolFact {
         name: name.to_string(),
+        local_name: Some(name.to_string()),
         kind: SymbolKind::Value,
         line_start: 1,
         line_end: 1,
