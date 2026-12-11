@@ -52,6 +52,7 @@ release operations. Product workflows are in the
 - [RP30-14 persistent handoff contract](rp30-14-persistent-handoff.md)
 - [RP30-15 init diagnostics](rp30-15-init-diagnostics.md)
 - [RP30-16 agent compatibility evidence](rp30-16-agent-compat.md)
+- [RP30-17 agent evaluation evidence](rp30-17-agent-eval.md)
 
 ## Previous release — v0.27.0
 
