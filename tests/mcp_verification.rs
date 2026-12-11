@@ -12,6 +12,8 @@ use support::*;
 mod consent;
 #[path = "mcp_verification/freshness.rs"]
 mod freshness;
+#[path = "mcp_verification/negative_paths.rs"]
+mod negative_paths;
 
 fn verification_repo(config: &str) -> tempfile::TempDir {
     let temp = tempfile::tempdir().expect("temp dir");

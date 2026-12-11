@@ -15,9 +15,9 @@ pub(super) fn render_signal(report: &Value) -> String {
         .unwrap_or_default();
     let _ = writeln!(
         output,
-        "**Signal:** {} · `{}`",
+        "**Signal:** {} · {}",
         one_line(text(signal.get("headline")).unwrap_or("Review signal")),
-        code(text(signal.get("kind")).unwrap_or("unknown kind"))
+        super::markdown_code(text(signal.get("kind")).unwrap_or("unknown kind"))
     );
     let _ = writeln!(
         output,
@@ -27,8 +27,8 @@ pub(super) fn render_signal(report: &Value) -> String {
     );
     let _ = writeln!(
         output,
-        "**Location:** `{}`",
-        code(&format!(
+        "**Location:** {}",
+        super::markdown_code(&format!(
             "{}{line}",
             text(signal.get("path")).unwrap_or("unknown path")
         ))
@@ -47,8 +47,8 @@ fn render_ambiguous(report: &Value) -> String {
     let mut output = String::from("# RepoPilot review signal\n\n");
     let _ = writeln!(
         output,
-        "Signal `{}` appears at more than one location. Pass `path` and `line` to explain one occurrence.",
-        code(text(report.get("signal_id")).unwrap_or("unknown"))
+        "Signal {} appears at more than one location. Pass `path` and `line` to explain one occurrence.",
+        super::markdown_code(text(report.get("signal_id")).unwrap_or("unknown"))
     );
     if let Some(candidates) = report.get("candidates").and_then(Value::as_array) {
         output.push_str("\n## Occurrences\n");
@@ -59,7 +59,11 @@ fn render_ambiguous(report: &Value) -> String {
                 .and_then(Value::as_u64)
                 .map(|line| format!(":{line}"))
                 .unwrap_or_default();
-            let _ = writeln!(output, "- `{}`", code(&format!("{path}{line}")));
+            let _ = writeln!(
+                output,
+                "- {}",
+                super::markdown_code(&format!("{path}{line}"))
+            );
         }
     }
     output
@@ -68,7 +72,11 @@ fn render_ambiguous(report: &Value) -> String {
 fn render_impact(output: &mut String, impact: Option<&Value>) {
     let Some(impact) = impact else { return };
     if let Some(path) = text(impact.get("path")) {
-        let _ = writeln!(output, "\n**Affected path:** `{}`", code(path));
+        let _ = writeln!(
+            output,
+            "\n**Affected path:** {}",
+            super::markdown_code(path)
+        );
     }
     let Some(paths) = impact.get("direct_dependents").and_then(Value::as_array) else {
         return;
@@ -77,7 +85,7 @@ fn render_impact(output: &mut String, impact: Option<&Value>) {
         .iter()
         .filter_map(Value::as_str)
         .take(8)
-        .map(|path| format!("`{}`", code(path)))
+        .map(super::markdown_code)
         .collect::<Vec<_>>();
     if !dependents.is_empty() {
         let _ = writeln!(output, "**Direct dependents:** {}", dependents.join(", "));
@@ -132,8 +140,4 @@ fn text(value: Option<&Value>) -> Option<&str> {
 
 fn one_line(value: &str) -> String {
     value.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-fn code(value: &str) -> String {
-    value.replace('`', "\\`")
 }

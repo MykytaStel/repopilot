@@ -61,6 +61,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   and reject verification when the review target cannot be validated against
   the checkout.
 - Avoid cloning all retained MCP review signals when returning a single page.
+- Escape repository-controlled values in MCP consent prompts and render dynamic
+  Markdown paths in safe code spans; document that findings and config are
+  untrusted data and cannot select verification commands.
 - Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650,
   and RUSTSEC-2026-0659; refresh `serde` and `pin-project-lite` off yanked
   releases.

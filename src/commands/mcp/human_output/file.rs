@@ -6,8 +6,8 @@ pub(super) fn render_file(report: &Value) -> String {
     let context = report.get("context").unwrap_or(&Value::Null);
     let _ = writeln!(
         output,
-        "**File:** `{}`",
-        code(text(report.get("path")).unwrap_or("unknown file"))
+        "**File:** {}",
+        super::markdown_code(text(report.get("path")).unwrap_or("unknown file"))
     );
     let _ = writeln!(
         output,
@@ -74,8 +74,8 @@ fn render_decision(output: &mut String, decision: Option<&Value>) {
     output.push_str("\n## Rule decision\n");
     let _ = writeln!(
         output,
-        "- **Rule:** `{}`",
-        code(text(decision.get("rule_id")).unwrap_or("unknown rule"))
+        "- **Rule:** {}",
+        super::markdown_code(text(decision.get("rule_id")).unwrap_or("unknown rule"))
     );
     let _ = writeln!(
         output,
@@ -121,8 +121,4 @@ fn text(value: Option<&Value>) -> Option<&str> {
 
 fn one_line(value: &str) -> String {
     value.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-fn code(value: &str) -> String {
-    value.replace('`', "\\`")
 }

@@ -24,8 +24,10 @@ fn render_provenance(output: &mut String, provenance: Option<&Value>) {
     let mut parts = [
         analyzer.map(|value| format!("RepoPilot {value}")),
         schema.map(|value| format!("schema {value}")),
-        text(provenance.get("base_commit")).map(|value| format!("base {}", code(value))),
-        text(provenance.get("head_commit")).map(|value| format!("head {}", code(value))),
+        text(provenance.get("base_commit"))
+            .map(|value| format!("base {}", super::markdown_code(value))),
+        text(provenance.get("head_commit"))
+            .map(|value| format!("head {}", super::markdown_code(value))),
     ]
     .into_iter()
     .flatten()
@@ -36,7 +38,7 @@ fn render_provenance(output: &mut String, provenance: Option<&Value>) {
         let labels = checks
             .iter()
             .filter_map(Value::as_str)
-            .map(code)
+            .map(super::markdown_code)
             .collect::<Vec<_>>();
         if !labels.is_empty() {
             parts.push(format!("checks {}", labels.join(", ")));
@@ -51,7 +53,7 @@ fn render_scope(output: &mut String, scope: Option<&Value>) {
     let requested = number(scope, "requested_files");
     let mut detail = format!("{mode} · {requested} requested file(s)");
     if let Some(base) = text(scope.get("base_ref")) {
-        detail.push_str(&format!(" · base `{}`", code(base)));
+        detail.push_str(&format!(" · base {}", super::markdown_code(base)));
     }
     let _ = writeln!(output, "**Scope:** {detail}");
 }
@@ -122,8 +124,8 @@ fn render_revision(output: &mut String, summary: &Value) {
         return;
     }
     let details = [
-        handle.map(|value| format!("handle `{}`", code(value))),
-        revision.map(|value| format!("revision `{}`", code(value))),
+        handle.map(|value| format!("handle {}", super::markdown_code(value))),
+        revision.map(|value| format!("revision {}", super::markdown_code(value))),
     ]
     .into_iter()
     .flatten()
@@ -142,11 +144,11 @@ fn source_label(source: &Value) -> Option<String> {
             .or_else(|| source.get("line"))
             .and_then(Value::as_u64),
     ) {
-        (Some(path), Some(line)) => format!("{}:{line}", code(path)),
-        (Some(path), None) => code(path),
+        (Some(path), Some(line)) => super::markdown_code(&format!("{path}:{line}")),
+        (Some(path), None) => super::markdown_code(path),
         _ => "location unavailable".to_string(),
     };
-    Some(format!("{kind} `{}` at `{location}`", code(id)))
+    Some(format!("{kind} {} at {location}", super::markdown_code(id)))
 }
 
 fn number(value: &Value, key: &str) -> u64 {
@@ -161,8 +163,4 @@ fn text(value: Option<&Value>) -> Option<&str> {
 
 fn one_line(value: &str) -> String {
     value.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-fn code(value: &str) -> String {
-    value.replace('`', "\\`")
 }

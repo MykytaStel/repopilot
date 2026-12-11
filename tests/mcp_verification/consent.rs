@@ -38,7 +38,7 @@ args = ["-c", "printf x >> verification-runs"]
         "approve"
     );
     let message = prompt["params"]["message"].as_str().unwrap();
-    assert!(message.contains("Program: /") || message.contains("Program: sh"));
+    assert!(message.contains("Program: \"/") || message.contains("Program: \"sh\""));
     assert!(
         prompt["params"]["message"]
             .as_str()
