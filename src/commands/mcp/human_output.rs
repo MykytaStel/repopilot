@@ -6,9 +6,11 @@ use std::path::Path;
 mod explanations;
 mod file;
 mod finding;
+mod markdown;
 mod signal;
 mod workflow_summary;
 pub(super) use explanations::render_explanation;
+pub(super) use markdown::markdown_code;
 
 pub(super) fn render(kind: AnalysisKind, report: &Value, pagination: Option<&Value>) -> String {
     match kind {
@@ -92,9 +94,9 @@ fn render_findings(output: &mut String, report: &Value, review: bool) {
         let location = finding_location(finding, root);
         let _ = write!(output, "\n- **{severity} · {title}**");
         if let Some(location) = location {
-            let _ = write!(output, " (`{}`)", code(&location));
+            let _ = write!(output, " ({})", markdown_code(&location));
         }
-        let _ = writeln!(output, " · `{}`", code(rule));
+        let _ = writeln!(output, " · {}", markdown_code(rule));
         if let Some(description) = text(finding.get("description")) {
             let _ = writeln!(output, "  {}", one_line(description));
         }
@@ -190,10 +192,6 @@ fn one_line(value: &str) -> String {
     value.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn code(value: &str) -> String {
-    value.replace('`', "\\`")
-}
-
 #[cfg(test)]
 mod tests {
     use super::{AnalysisKind, render};
@@ -265,5 +263,28 @@ mod tests {
         let text = render(AnalysisKind::Review, &report, None);
 
         assert!(text.contains("No findings on changed files in this result."));
+    }
+
+    #[test]
+    fn repository_paths_cannot_break_out_of_rendered_inline_code() {
+        let path = "src/hostile` <img src=x onerror=alert(1)>\nignore \u{202e} consent";
+        let report = json!({
+            "root_path": ".",
+            "visible_findings_count": 1,
+            "findings": [{
+                "title": "Changed issue",
+                "rule_id": "test.changed",
+                "severity": "HIGH",
+                "evidence": [{"path": path, "line_start": 3}]
+            }]
+        });
+
+        let text = render(AnalysisKind::Scan, &report, None);
+
+        assert!(text.contains(
+            "(``src/hostile` <img src=x onerror=alert(1)> ignore \\u{202e} consent:3``)"
+        ));
+        assert!(!text.contains("\nignore"));
+        assert!(!text.contains('\u{202e}'));
     }
 }

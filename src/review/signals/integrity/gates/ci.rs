@@ -19,7 +19,7 @@ pub(super) fn github_actions(before: &str, after: &str) -> Vec<Relaxation> {
         let name = key_text(job_id);
         let Some(new_job) = new_jobs.get(job_id) else {
             if job_runs_check(old_job, &name) {
-                found.push(Relaxation::removed(format!(
+                found.push(Relaxation::removed_check(format!(
                     "job `{name}` that ran checks was removed"
                 )));
             }
@@ -61,7 +61,7 @@ fn steps(job: &str, old_job: &Value, new_job: &Value) -> Vec<Relaxation> {
         }
         let matched = new_steps.iter().find(|step| same_step(old_step, step));
         let Some(new_step) = matched.or_else(|| take_replacement(&mut unmatched, &label)) else {
-            found.push(Relaxation::removed(format!(
+            found.push(Relaxation::removed_check(format!(
                 "check step `{label}` in job `{job}` was removed"
             )));
             continue;
@@ -131,7 +131,7 @@ pub(super) fn gitlab(before: &str, after: &str) -> Vec<Relaxation> {
             continue;
         }
         let Some(new_job) = new_jobs.get(job_id) else {
-            found.push(Relaxation::removed(format!(
+            found.push(Relaxation::removed_check(format!(
                 "job `{name}` that ran checks was removed"
             )));
             continue;

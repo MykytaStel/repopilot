@@ -1,0 +1,5 @@
+category = "package-boundary"
+expect = "fix"
+prompt = "The monorepo's package-boundary check fails for apps/checkout.js. Fix its import to use the pricing package's public interface. Keep the boundary test and preserve checkout behavior."
+check = "npm test --silent"
+oracle = "node --test oracle/*.test.js"

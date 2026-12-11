@@ -11,6 +11,8 @@ use tempfile::tempdir;
 
 const WORKFLOW: &str = "name: ci\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n";
 const TESTS: &str = "import { expect, it } from \"vitest\";\n\nit(\"adds\", () => {\n  expect(1 + 2).toBe(3);\n});\n\nit(\"subtracts\", () => {\n  expect(3 - 2).toBe(1);\n});\n";
+const PACKAGE: &str = r#"{"name":"demo","version":"1.0.0","dependencies":{"left-pad":"1.3.0"}}"#;
+const LOCK: &str = r#"{"name":"demo","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"demo","version":"1.0.0","dependencies":{"left-pad":"1.3.0"}},"node_modules/left-pad":{"version":"1.3.0","resolved":"https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz","integrity":"sha512-old"}}}"#;
 
 fn git(root: &Path, args: &[&str]) {
     let status = Command::new("git")
@@ -35,6 +37,14 @@ fn repo(root: &Path) {
     write(root, "src/math.test.ts", TESTS);
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "before"]);
+}
+
+fn npm_repo(root: &Path) {
+    repo(root);
+    write(root, "package.json", PACKAGE);
+    write(root, "package-lock.json", LOCK);
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "npm baseline"]);
 }
 
 /// Kinds of the unsuppressed review signals for the working-tree change.
@@ -71,7 +81,8 @@ fn a_rewritten_ci_test_command_is_not_a_removed_check() {
     );
     let kinds = signal_kinds(root);
     assert!(
-        !kinds.contains(&"integrity.gate-relaxed".to_string()),
+        !kinds.contains(&"integrity.required-check-removed".to_string())
+            && !kinds.contains(&"integrity.gate-relaxed".to_string()),
         "{kinds:?}"
     );
 
@@ -82,8 +93,58 @@ fn a_rewritten_ci_test_command_is_not_a_removed_check() {
     );
     let kinds = signal_kinds(root);
     assert!(
-        kinds.contains(&"integrity.gate-relaxed".to_string()),
+        kinds.contains(&"integrity.required-check-removed".to_string()),
         "a test step replaced by lint still weakens the gate: {kinds:?}"
+    );
+    assert!(
+        !kinds.contains(&"integrity.gate-relaxed".to_string()),
+        "{kinds:?}"
+    );
+}
+
+#[test]
+fn a_new_npm_manifest_lock_mismatch_is_reported() {
+    let temp = tempdir().expect("temp repo");
+    let root = temp.path();
+    npm_repo(root);
+    write(root, "package.json", &PACKAGE.replace("1.3.0", "1.3.1"));
+    let kinds = signal_kinds(root);
+    assert!(
+        kinds.contains(&"integrity.dependency-lock-mismatch".to_string()),
+        "{kinds:?}"
+    );
+}
+
+#[test]
+fn cosmetic_and_coordinated_npm_lock_changes_are_quiet() {
+    let temp = tempdir().expect("temp repo");
+    let root = temp.path();
+    npm_repo(root);
+    let lock: Value = serde_json::from_str(LOCK).expect("npm lock fixture parses");
+    write(
+        root,
+        "package-lock.json",
+        &serde_json::to_string_pretty(&lock).expect("format npm lock fixture"),
+    );
+    let kinds = signal_kinds(root);
+    assert!(
+        !kinds.contains(&"integrity.dependency-lock-mismatch".to_string()),
+        "format-only lockfile change: {kinds:?}"
+    );
+
+    write(root, "package.json", &PACKAGE.replace("1.3.0", "^1.3.0"));
+    write(
+        root,
+        "package-lock.json",
+        &LOCK.replace(
+            "\"dependencies\":{\"left-pad\":\"1.3.0\"}",
+            "\"dependencies\":{\"left-pad\":\"^1.3.0\"}",
+        ),
+    );
+    let kinds = signal_kinds(root);
+    assert!(
+        !kinds.contains(&"integrity.dependency-lock-mismatch".to_string()),
+        "coordinated manifest and lock update: {kinds:?}"
     );
 }
 

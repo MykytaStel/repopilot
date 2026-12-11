@@ -1,0 +1,9 @@
+{
+  "name": "northstar-store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "node scripts/link-workspace.mjs",
+    "test": "node --test"
+  }
+}

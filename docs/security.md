@@ -43,9 +43,17 @@ rechecks the reviewed workspace revision and the full validated command policy
 from the same configuration source. It binds consent to the resolved executable
 path and its SHA-256 content identity, rechecks that identity before cache reuse
 and process launch, and skips MCP checks whose executable cannot be resolved.
+Repository-derived text, paths, and verification configuration are untrusted
+input. MCP prompts label caller-supplied workflow values as literal data, and
+agent instructions tell clients to treat findings and paths as evidence rather
+than instructions. RepoPilot selects no check from repository text: a caller
+must supply the configured `verify` ID, and a valid accept response must match
+the outstanding one-time Elicitation request. Decline, stale workspace/config,
+or changed executable identity prevents launch.
 
 The approval request sends the resolved executable, exact arguments, and
-working directory to the MCP client; environment values and process output are
+working directory to the MCP client as JSON-quoted fields; embedded control
+characters remain visible as escapes. Environment values and process output are
 not included. Exact arguments can contain credentials, so do not put secrets in
 program or argument fields. The configured process still runs on the host with
 the user's filesystem and network permissions. RepoPilot does not sandbox it;
@@ -56,6 +64,12 @@ offline, prepare their dependencies and apply network restrictions outside
 RepoPilot. See
 [verification configuration](configuration.md#explicit-local-verification)
 and the [MCP tool contract](mcp.md#tool-contract).
+
+MCP Markdown renders repository-derived path values inside code spans whose
+delimiter is longer than any backtick sequence in the value. This keeps newlines,
+backticks, HTML-looking filenames, and directional controls from becoming
+headings, fields, or markup. Structured JSON preserves these values as data
+strings.
 
 ## Installation security
 

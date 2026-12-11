@@ -8,6 +8,14 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
+- Distinguish removed test, lint, and type-check jobs as
+  `integrity.required-check-removed`, and report newly mismatched npm v2/v3
+  `package.json` / `package-lock.json` direct dependency metadata as
+  `integrity.dependency-lock-mismatch`.
+- Add bounded JavaScript/TypeScript, Rust, Python, and Go semantic IR/CFG facts
+  for assignments, calls, branches, returns, and source ranges. Review flags
+  newly unreachable assertions, negative DOM queries after a dominating
+  `unmount()`, and detached async promise matchers within the supported subset.
 - Add an informational JS/TS symbol-impact map to ordinary review, linking
   matched changed declarations to bounded direct callers and tests while
   retaining unresolved/ambiguous reasons and inventory coverage limits.
@@ -23,6 +31,12 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   one actionable stop response without repeating an active prompt.
 - Add four independently invoked Claude Code and Codex skills for preparing,
   reviewing, verifying, and handing off a change.
+- Persist agent handoffs in a tracked repository-root `HANDOFF.md` with a
+  versioned format, reviewed Git scope, current findings, executed checks, and
+  one next action.
+- Show setup diagnostics from `repopilot init` for the CLI, repository root,
+  config, baseline, and MCP bootstrap, while directing hook-trust checks to the
+  owning client.
 - Versioned session records bind client/session identity, worktree, review
   boundary, baseline state, completion status, and a stored result reference.
   Worktree/session-scoped refs and atomic writes make parallel sessions
@@ -38,6 +52,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Keep production modules under singular Rust `snapshot/` directories out of
   test-leak findings while preserving plural and `__snapshots__` fixtures; use
   recovery errors for missing session invariants instead of `expect()` panics.
+- Paginate stored MCP scan reports without materializing off-page finding
+  objects, reducing continuation-page time and sampled peak RSS.
 - Preserve Git diff paths, statuses, and hunk content with spaces, Unicode,
   active-hunk header-like lines, and user prefix settings; retain rename
   source paths for before-change analysis.
@@ -45,6 +61,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   and reject verification when the review target cannot be validated against
   the checkout.
 - Avoid cloning all retained MCP review signals when returning a single page.
+- Escape repository-controlled values in MCP consent prompts and render dynamic
+  Markdown paths in safe code spans; document that findings and config are
+  untrusted data and cannot select verification commands.
 - Update `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650,
   and RUSTSEC-2026-0659; refresh `serde` and `pin-project-lite` off yanked
   releases.

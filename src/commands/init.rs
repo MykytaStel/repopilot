@@ -1,4 +1,5 @@
 use crate::cli::{InitOptions, McpClientArg};
+use crate::commands::init_diagnostics;
 use crate::commands::init_mcp::{mcp_bootstrap, mcp_output_path};
 use crate::commands::init_suggestions::{detect, render as render_init_suggestions};
 use crate::commands::init_suggestions_export::render as render_init_suggestions_toml;
@@ -17,7 +18,10 @@ pub fn run(options: InitOptions) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn run_at(options: InitOptions, invocation_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    let root = resolve_git_root(invocation_dir).unwrap_or_else(|_| invocation_dir.to_path_buf());
+    let resolved_git_root = resolve_git_root(invocation_dir).ok();
+    let root = resolved_git_root
+        .clone()
+        .unwrap_or_else(|| invocation_dir.to_path_buf());
     let generate_action = options.github_action || options.all;
     let mcp_client = options
         .mcp_client
@@ -40,6 +44,16 @@ fn run_at(options: InitOptions, invocation_dir: &Path) -> Result<(), Box<dyn std
     let suggestions = detect(&root, configured_check_ids.as_ref());
     write_suggestions_output(suggestions_path.as_deref(), &suggestions, options.force)?;
 
+    println!();
+    println!(
+        "{}",
+        init_diagnostics::render(
+            &root,
+            invocation_dir,
+            &config_path,
+            resolved_git_root.is_some()
+        )
+    );
     print_next_steps(
         &config_path,
         &root,

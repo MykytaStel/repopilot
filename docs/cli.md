@@ -606,6 +606,19 @@ When invoked below a Git worktree root, the default config, Action workflow, and
 MCP bootstrap are created at that root. Outside Git they remain rooted at the
 current directory.
 
+After bootstrap, `init` reports the CLI version and executable, detected Git
+root or current-directory fallback, config parse/check status, baseline status,
+and any repository MCP bootstrap files. An MCP bootstrap is only a local
+example: `init` does not register it in a client or test a live connection.
+
+Hook trust is shown separately because it belongs to the agent client and is
+not available to this CLI. In Codex, use `/hooks` to review, trust, or disable
+hooks; newly changed non-managed definitions are skipped until trusted. In
+Claude Code, handle project/plugin trust in the client and use `/status` to see
+active settings sources. Installing a plugin or finding its files does not
+prove that its hooks are trusted. See official docs for the
+[Codex hook review](https://developers.openai.com/codex/hooks), [Claude Code plugin security](https://code.claude.com/docs/en/plugins/security), and [Claude Code settings](https://code.claude.com/docs/en/settings).
+
 After the bootstrap steps, `init` reports the detected stack, declared
 verification commands, and critical-path candidates such as existing workflow,
 authentication, migration, or deployment directories. These are deterministic

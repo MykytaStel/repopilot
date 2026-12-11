@@ -51,36 +51,35 @@ impl ParseLanguage {
 }
 
 thread_local! {
-    static RUST_PARSER: RefCell<Parser> =
+    static RUST_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_rust::LANGUAGE.into()));
-    static TS_PARSER: RefCell<Parser> =
+    static TS_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()));
-    static TSX_PARSER: RefCell<Parser> =
+    static TSX_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_typescript::LANGUAGE_TSX.into()));
-    static JS_PARSER: RefCell<Parser> =
+    static JS_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_javascript::LANGUAGE.into()));
-    static PYTHON_PARSER: RefCell<Parser> =
+    static PYTHON_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_python::LANGUAGE.into()));
-    static GO_PARSER: RefCell<Parser> =
+    static GO_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_go::LANGUAGE.into()));
-    static JAVA_PARSER: RefCell<Parser> =
+    static JAVA_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_java::LANGUAGE.into()));
-    static CSHARP_PARSER: RefCell<Parser> =
+    static CSHARP_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_c_sharp::LANGUAGE.into()));
-    static KOTLIN_PARSER: RefCell<Parser> =
+    static KOTLIN_PARSER: RefCell<Option<Parser>> =
         RefCell::new(parser_for(tree_sitter_kotlin_ng::LANGUAGE.into()));
 }
 
-fn parser_for(language: Language) -> Parser {
+fn parser_for(language: Language) -> Option<Parser> {
     let mut parser = Parser::new();
-    parser
-        .set_language(&language)
-        .expect("tree-sitter grammar should load");
-    parser
+    parser.set_language(&language).ok()?;
+    Some(parser)
 }
 
 /// Parses `content` with the grammar for `language`, reusing this thread's
-/// parser instance. Returns `None` only if tree-sitter fails to produce a tree.
+/// parser instance. Returns `None` if the grammar cannot be loaded or
+/// tree-sitter fails to produce a tree.
 pub(crate) fn parse(content: &str, language: ParseLanguage) -> Option<Tree> {
     let parser = match language {
         ParseLanguage::Rust => &RUST_PARSER,
@@ -95,7 +94,8 @@ pub(crate) fn parse(content: &str, language: ParseLanguage) -> Option<Tree> {
     };
     let start = Instant::now();
     let tree = parser.with(|cell| {
-        let mut parser = cell.borrow_mut();
+        let mut slot = cell.borrow_mut();
+        let parser = slot.as_mut()?;
         parser.reset();
         parser.parse(content, None)
     });
@@ -245,6 +245,14 @@ mod tests {
         assert!(parse("public class Main {}\n", ParseLanguage::Java).is_some());
         assert!(parse("class Main {}\n", ParseLanguage::CSharp).is_some());
         assert!(parse("fun main() {}\n", ParseLanguage::Kotlin).is_some());
+    }
+
+    #[test]
+    fn unavailable_grammar_does_not_panic() {
+        let previous = RUST_PARSER.with(|cell| cell.replace(None));
+        let tree = parse("fn main() {}", ParseLanguage::Rust);
+        let _ = RUST_PARSER.with(|cell| cell.replace(previous));
+        assert!(tree.is_none());
     }
 
     #[test]
