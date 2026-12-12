@@ -215,3 +215,30 @@ root npm, five platform npm packages, GitHub assets, and the `next` dist-tag
 all reported `published-matching`. The published crate checksum and npm
 integrity were independently checked. This evidence establishes publication
 of the RC, not stable-release accuracy or readiness.
+
+## Stable publication — 2026-12-12
+
+PR #669 merged the stable release metadata to `main` at
+`8e1456deebdbcf2f1baf2a119c4b781df634c8a2`; annotated tag `v0.30.0` points to
+that exact commit. [Release workflow run
+48983598777](https://github.com/MykytaStel/repopilot/actions/runs/48983598777)
+passed the release contract, five target builds and packaged-binary smoke
+checks, GitHub Release creation, Homebrew update, crates.io publication, and
+npm publication. Its public-channel verifier confirmed matching GitHub assets,
+crates.io package, root and five platform npm packages, npm `latest=0.30.0`, and
+Homebrew formula version and artifact digests; npm registry propagation
+converged on verifier attempt 9 of 20. The stable GitHub release is public at
+[v0.30.0](https://github.com/MykytaStel/repopilot/releases/tag/v0.30.0).
+
+After publication, `scripts/sync-plugin-repo.sh origin/main` pushed the Claude
+plugin subtree to `MykytaStel/repopilot-plugin` `main` at
+`1734544b3ba2d1c9d1393b3c45bacf3017b83df7`; the remote plugin manifest reports
+`0.30.0`, matching source. This mirror update does not extend the earlier
+client-install evidence: clean Claude Code and Codex checks were performed on
+0.29.0, and native trust UI and authenticated model/provider flows remain
+unobserved.
+
+The six-case real-history holdout still has no independent labels, so there is
+no production precision/recall estimate. One of three local matched resource
+schedules exceeded the cold-wall ceiling by 0.13 percentage points; hosted
+candidate gates passed, and this release makes no speedup claim.
