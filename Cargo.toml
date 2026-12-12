@@ -11,7 +11,8 @@ documentation = "https://docs.rs/repopilot"
 keywords = ["cli", "audit", "code-review", "static-analysis", "architecture"]
 categories = ["command-line-utilities", "development-tools"]
 include = [
-    "/src/**",
+    "/src/**/*.rs",
+    "/src/**/*.toml",
     "/Cargo.toml",
     "/Cargo.lock",
     "/README.md",
