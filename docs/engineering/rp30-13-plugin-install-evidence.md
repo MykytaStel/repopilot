@@ -45,9 +45,19 @@ whose package manifests remain at `0.24.3`. Comparing those commits shows 11
 changed package files (256 insertions and 181 deletions), including both
 manifests, hooks, scripts, and all four skills. The public mirror is stale.
 
-No mirror push was performed. Sync it after the package changes intended for
-publication are merged, using `scripts/sync-plugin-repo.sh`, then verify that
-the mirror `main` equals the corresponding subtree split.
+No mirror push had been performed at the evidence date above. The post-release
+sync is recorded below.
+
+## Post-release mirror sync — 2026-12-12
+
+After stable v0.30.0 was published, ran
+`scripts/sync-plugin-repo.sh origin/main`. Source `main` was
+`8e1456deebdbcf2f1baf2a119c4b781df634c8a2`; the deterministic subtree split
+was pushed to `MykytaStel/repopilot-plugin` `main` at
+`1734544b3ba2d1c9d1393b3c45bacf3017b83df7`. The remote plugin manifest reports
+version `0.30.0`, matching the source manifest. This verifies the mirror
+content only; it does not add a new Claude Code or Codex native install,
+upgrade, hook-trust, or authenticated-session observation.
 
 ## Evidence limits
 
