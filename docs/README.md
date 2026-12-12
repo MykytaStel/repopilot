@@ -31,8 +31,8 @@ needed.
 
 - [Product design](product-design.md)
 - [Roadmap](roadmap.md)
-- [0.30 release candidate notes](releases/v0.30.0-rc.1.md)
-- [Latest stable release notes](releases/v0.29.0.md)
+- [Latest stable release notes](releases/v0.30.0.md)
+- [Previous v0.29 release notes](releases/v0.29.0.md)
 - [Previous 0.28 release notes](releases/v0.28.0.md)
 - [Previous 0.23 release notes](releases/v0.23.0.md)
 - [Maintainer and engineering documentation](engineering/README.md)

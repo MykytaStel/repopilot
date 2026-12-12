@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-12
+
 ### Added
 
 - Distinguish removed test, lint, and type-check jobs as
