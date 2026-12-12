@@ -170,11 +170,29 @@ security/maintenance checks pass. The release script's signal-quality check
 passed while reporting that same single P1, so it is not a substitute for the
 stricter CI priority gate.
 
-**Readiness:** the frozen corpus, pinned zoo, and local pre-release rehearsal
-are measured and reproducible. The cold-wall budget result varied across three
-schedules, so its 10% gate needs a controlled rerun before a performance claim.
-A v0.30 publication is not established: the real-history independent labels
-are pending, the strict CI P1 gate remains red, public package versions remain
-0.29.0, the plugin mirror is stale, and several current-client UI/provider
-paths were not observed. Keep v0.30 unreleased until those decisions and
-release steps are completed.
+**Readiness at evidence date (2026-12-11):** the frozen corpus, pinned zoo, and
+local pre-release rehearsal were measured and reproducible. The cold-wall
+budget result varied across three schedules, so it did not support a stable
+performance claim. At that date, real-history independent labels were pending,
+the strict CI P1 gate was red, public package versions were 0.29.0, the plugin
+mirror was stale, and several current-client UI/provider paths were unobserved.
+
+## Update — 2026-12-12
+
+PR #665 merged RP30-11–20 into `main` at
+`1416e921e008d0a3aea4f446e89a21797bd125f2`; the parser-initialization P1 fix
+and regression test are included. Release PR #666 prepares `0.30.0-rc.1`.
+Its hosted full release verification, Rust checks, CodeQL, platform smoke, and
+security/maintenance checks passed after the initially cancelled macOS job was
+rerun successfully. The Rust job's hosted ChangeProof benchmark and RepoPilot
+priority gates passed. `python3 scripts/release-contract.py check --tag
+v0.30.0-rc.1` also passed on the candidate revision. No tag or package has been
+published; npm did not yet contain `repopilot@0.30.0-rc.1` when checked.
+
+The three local paired resource schedules remain the measured result: two of
+three passed the 10% gate, and one narrowly exceeded the cold-wall ceiling at
++10.13%. The hosted candidate gate passed; keep the local variation visible
+and avoid claiming a stable speedup. The six-case real-history labels remain
+pending, the public plugin mirror is stale, and current-client trust UI/provider
+paths remain unobserved. PR #666 is still an RC; this update does not claim that
+the stable v0.30.0 release has shipped.
