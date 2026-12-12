@@ -29,6 +29,8 @@ RUNTIMES = {
     "v0.29.0": {"node": "24.21.0", "npm": "11.19.0"},
     # v0.30.0-rc.1 publisher job: release run 48973537687.
     "v0.30.0-rc.1": {"node": "24.21.0", "npm": "11.19.0"},
+    # Stable v0.30 uses the same pinned Node/npm runtime as the verified RC.
+    "v0.30.0": {"node": "24.21.0", "npm": "11.19.0"},
 }
 
 

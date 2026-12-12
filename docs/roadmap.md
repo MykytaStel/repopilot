@@ -4,17 +4,23 @@ RepoPilot is a local review tool for understanding Git changes before merge.
 The roadmap records current product outcomes, released milestones, and the
 quality gates that guide each release.
 
-## Current: 0.29 — Evidence & Reliability
+## Current: 0.30 — Semantic Change Intelligence
 
-RepoPilot 0.29.0 focuses on revision and cache correctness,
-verification evidence, MCP analysis lifecycle, and matched regression
-measurement. See the [0.29 roadmap](roadmap/v0.29.md),
-[release notes](releases/v0.29.0.md) and
+RepoPilot 0.30.0 adds bounded symbol impact and semantic test signals,
+dependency and CI contract checks, durable agent handoffs, setup diagnostics,
+and clearer scan coverage. The analysis remains conservative and makes no
+production precision, recall, or speedup claim. See the [release notes](releases/v0.30.0.md),
+[evidence ledger](engineering/v0.30-evidence-ledger.md), and
+[archived scope](engineering/archive/v0.30/v0.30-semantic-roadmap.md).
+
+## Previous: 0.29 — Evidence & Reliability
+
+RepoPilot 0.29.0 focused on revision and cache correctness, verification
+evidence, MCP analysis lifecycle, and matched regression measurement. See the
+[0.29 roadmap](roadmap/v0.29.md), [release notes](releases/v0.29.0.md), and
 [evidence ledger](engineering/v0.29-evidence-ledger.md).
-The [0.30 semantic roadmap](roadmap/v0.30.md) remains experimental; its
-module-surface pilot does not change default review behavior.
 
-## Previous: 0.28 — cross-file test integrity, local-helper taint, and four-language agent guards
+## Earlier: 0.28 — cross-file test integrity, local-helper taint, and four-language agent guards
 
 RepoPilot 0.28.0 adds Python and Go cross-file test-integrity analysis, early
 `exit(0)` test short-circuit detection, one-boundary local-helper taint flows in

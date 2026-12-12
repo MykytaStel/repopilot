@@ -17,7 +17,7 @@ source to a hosted service or call an embedded language model. Findings point to
 code and explain what to check; reviewers still decide whether a change is safe
 for their application.
 
-## 0.30 release candidate — Semantic review & agent reliability
+## 0.30 — Semantic review & agent reliability
 
 RepoPilot 0.30 expands bounded review evidence without treating unsupported
 syntax or incomplete coverage as proof of safety.
@@ -29,24 +29,22 @@ syntax or incomplete coverage as proof of safety.
   boundaries against untrusted repository text.
 - Page retained MCP scan findings with bounded deserialization.
 
-The integrated source passed hosted CI and CodeQL. Earlier controlled
-ChangeProof and pinned-zoo results are documented in the
+The six-case real-history holdout has no independent labels, so no production
+precision or recall estimate is claimed. One of three local ChangeProof
+resource schedules exceeded its cold-wall budget by 0.13 percentage points;
+hosted candidate gates passed, and no speedup claim is made. See the
 [v0.30 release evidence](docs/engineering/rp30-20-release-evidence.md).
-One of three earlier ChangeProof resource gates exceeded its cold-wall
-budget; fresh candidate verification is required. These fixture results
-are not estimates of production precision or recall.
 
-The latest stable release remains `0.29.0`. Once the candidate is published,
-opt in explicitly:
+Install the stable `0.30.0` release:
 
 ```bash
-cargo install repopilot --version 0.30.0-rc.1 --force
+cargo install repopilot --version 0.30.0 --force
 # or
-npm install -g repopilot@0.30.0-rc.1
+npm install -g repopilot@0.30.0
 repopilot --version
 ```
 
-See the [0.30 RC notes](docs/releases/v0.30.0-rc.1.md) for scope and limits.
+See the [0.30.0 release notes](docs/releases/v0.30.0.md) for scope and limits.
 
 ## Example: a change that weakens its own tests
 
@@ -205,7 +203,7 @@ name: `mcp-name: io.github.MykytaStel/repopilot`.
   [Reports and schemas](docs/reports.md) · [Security model](docs/security.md)
 - [Language support](docs/language-support.md) ·
   [Rules reference](docs/rules-reference.md) · [Roadmap](docs/roadmap.md)
-- [0.30 RC notes](docs/releases/v0.30.0-rc.1.md) ·
+- [0.30.0 release notes](docs/releases/v0.30.0.md) ·
   [Latest stable release notes](docs/releases/v0.29.0.md) ·
   [Previous 0.28 release notes](docs/releases/v0.28.0.md) ·
   [Release evidence](docs/engineering/v0.29-evidence-ledger.md) ·
