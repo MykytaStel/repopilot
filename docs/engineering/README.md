@@ -39,12 +39,11 @@ release operations. Product workflows are in the
 - [v0.24 release contract](../roadmap/v0.24.md)
 - [v0.24 review setup path specification](v0.24-phase-b-review-setup-path-spec.md)
 
-## Current release — v0.29.0
+## Current release — v0.30.0
 
-- [v0.29 roadmap](../roadmap/v0.29.md)
-- [v0.29 evidence ledger](v0.29-evidence-ledger.md)
-- [v0.30 development evidence ledger](v0.30-evidence-ledger.md)
-- [v0.30 semantic roadmap](../roadmap/v0.30.md)
+- [v0.30.0 release notes](../releases/v0.30.0.md)
+- [v0.30 release evidence ledger](v0.30-evidence-ledger.md)
+- [v0.30 semantic roadmap](archive/v0.30/v0.30-semantic-roadmap.md)
 - [v0.30 bug and regression audit](v0.30-audit.md)
 - [RP30-11 semantic test-contract spec](rp30-11-semantic-test-contracts.md)
 - [RP30-12 CI and dependency contracts](rp30-12-ci-dependencies.md)
@@ -56,6 +55,12 @@ release operations. Product workflows are in the
 - [RP30-18 performance evidence](rp30-18-performance.md)
 - [RP30-19 trust-boundary evidence](rp30-19-trust-boundary.md)
 - [RP30-20 release evaluation](rp30-20-release-evidence.md)
+
+## Previous release — v0.29.0
+
+- [v0.29 roadmap](../roadmap/v0.29.md)
+- [v0.29 release notes](../releases/v0.29.0.md)
+- [v0.29 evidence ledger](v0.29-evidence-ledger.md)
 
 ## Previous release — v0.27.0
 
