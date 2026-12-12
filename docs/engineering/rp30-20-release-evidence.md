@@ -181,18 +181,37 @@ mirror was stale, and several current-client UI/provider paths were unobserved.
 
 PR #665 merged RP30-11–20 into `main` at
 `1416e921e008d0a3aea4f446e89a21797bd125f2`; the parser-initialization P1 fix
-and regression test are included. Release PR #666 prepares `0.30.0-rc.1`.
+and regression test are included. Release PR #666 prepared `0.30.0-rc.1`.
 Its hosted full release verification, Rust checks, CodeQL, platform smoke, and
 security/maintenance checks passed after the initially cancelled macOS job was
 rerun successfully. The Rust job's hosted ChangeProof benchmark and RepoPilot
 priority gates passed. `python3 scripts/release-contract.py check --tag
-v0.30.0-rc.1` also passed on the candidate revision. No tag or package has been
-published; npm did not yet contain `repopilot@0.30.0-rc.1` when checked.
+v0.30.0-rc.1` also passed on the candidate revision. At this pre-publication
+check, the tag had not been pushed and npm did not yet contain
+`repopilot@0.30.0-rc.1`.
 
 The three local paired resource schedules remain the measured result: two of
 three passed the 10% gate, and one narrowly exceeded the cold-wall ceiling at
 +10.13%. The hosted candidate gate passed; keep the local variation visible
 and avoid claiming a stable speedup. The six-case real-history labels remain
 pending, the public plugin mirror is stale, and current-client trust UI/provider
-paths remain unobserved. PR #666 is still an RC; this update does not claim that
-the stable v0.30.0 release has shipped.
+paths remain unobserved. `0.30.0-rc.1` remains a prerelease; stable v0.30.0
+has not shipped.
+
+## Publication and channel verification — 2026-12-12
+
+PR #666 merged at `22636d8d5cb98bc5c068fade67c900627eab5248`; annotated tag
+`v0.30.0-rc.1` points to that commit. The GitHub prerelease contains five
+platform archives and SHA-256 sidecars. crates.io published the version, and
+npm published `repopilot@0.30.0-rc.1` plus all five platform packages under
+`next`; `latest` remains `0.29.0`. Homebrew was skipped for the prerelease.
+
+The initial post-publication workflow stopped before channel checks because
+`publication_runtime.py` lacked the new tag, although both package publishes
+had succeeded. PR #667 added the observed Node 24.21.0 / npm 11.19.0 runtime
+and a release-contract guard for missing tag records. Manual read-only
+publication verification run 48976610759 passed on its first attempt: crate,
+root npm, five platform npm packages, GitHub assets, and the `next` dist-tag
+all reported `published-matching`. The published crate checksum and npm
+integrity were independently checked. This evidence establishes publication
+of the RC, not stable-release accuracy or readiness.
