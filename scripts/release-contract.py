@@ -642,6 +642,16 @@ def check_release_orchestration() -> None:
         raise ContractError("Release workflow still contains a VS Code/VSIX surface")
 
 
+def check_publication_runtime(tag: str | None) -> None:
+    if tag is None:
+        return
+    runtime_table = read_text(SCRIPTS_DIR / "publication_runtime.py")
+    if not re.search(rf'(?m)^\s*"{re.escape(tag)}":\s*\{{', runtime_table):
+        raise ContractError(
+            f"publication verifier runtime is not recorded for tag {tag}"
+        )
+
+
 def check_publication_recovery_contract() -> None:
     release_workflow = read_text(ROOT / ".github/workflows/release.yml")
     verifier_path = ROOT / "scripts/verify-publication.sh"
@@ -1066,6 +1076,7 @@ def check_zoo_gate() -> None:
 
 def check_contract(tag: str | None) -> None:
     version = expected_version(tag)
+    check_publication_runtime(tag)
     check_versions(version)
     release_section(version)
     release_notes(version)

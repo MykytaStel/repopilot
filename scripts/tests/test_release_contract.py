@@ -410,6 +410,13 @@ class ReleaseContractTests(unittest.TestCase):
             with self.assertRaises(release_contract.ContractError):
                 release_contract.version_from_tag(invalid)
 
+    def test_tagged_release_requires_a_recorded_publication_runtime(self) -> None:
+        release_contract.check_publication_runtime("v0.30.0-rc.1")
+        with self.assertRaisesRegex(
+            release_contract.ContractError, "runtime is not recorded"
+        ):
+            release_contract.check_publication_runtime("v9.9.9")
+
     def test_release_candidate_uses_unreleased_changelog_and_synthesized_notes(self) -> None:
         self.write(
             "CHANGELOG.md",
