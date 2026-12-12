@@ -30,6 +30,26 @@ uses the server name `io.github.MykytaStel/repopilot`. The repository keeps its
 registry, npm, and Cargo version metadata together in `server.json`; the
 published listing and package availability should be checked after each release.
 
+## Agent Skill
+
+The standalone `repopilot-review` Agent Skill works with GitHub Copilot and
+other clients that support the Agent Skills format. Install it with the GitHub
+CLI:
+
+```bash
+gh skill install MykytaStel/repopilot repopilot-review --agent copilot
+```
+
+The universal `skills` CLI can install it with:
+
+```bash
+npx skills add MykytaStel/repopilot
+```
+
+The skill lives at `skills/repopilot-review/SKILL.md` in this repository. It
+uses RepoPilot MCP when configured and falls back to the local CLI when
+installed.
+
 Client-specific bootstrap examples are also available through
 `repopilot init --mcp-client` with `claude`, `codex`, `copilot`, `cursor`, or
 `gemini`. They are thin adapters over the same `repopilot mcp --root .` server
