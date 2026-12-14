@@ -9,22 +9,42 @@ fn assigned_value_after_key(after_key: &str) -> Option<&str> {
     }
 
     if let Some(value) = trimmed.strip_prefix('=') {
+        if value.starts_with(['=', '>']) {
+            return None;
+        }
         return Some(value.trim_start());
     }
 
     let after_colon = trimmed.strip_prefix(':')?.trim_start();
-    if let Some((_, value)) = after_colon.split_once('=') {
+    // A quoted mapping value can itself contain '='. Do not reinterpret it
+    // as a typed declaration, or cross into another field or statement.
+    if !after_colon.starts_with(['"', '\''])
+        && let Some((annotation, value)) = after_colon.split_once('=')
+        && is_simple_type_annotation(annotation)
+        && !value.starts_with(['=', '>'])
+    {
         return Some(value.trim_start());
     }
 
     Some(after_colon)
 }
 
-fn assigned_secret_confidence_for_key(
-    line: &str,
+fn is_simple_type_annotation(annotation: &str) -> bool {
+    let annotation = annotation.trim();
+    !annotation.is_empty()
+        && annotation.chars().any(|c| c.is_ascii_alphabetic())
+        && annotation.chars().all(|c| {
+            c.is_ascii_alphanumeric()
+                || c.is_ascii_whitespace()
+                || matches!(c, '_' | '&' | '\'' | ':' | '<' | '>' | '[' | ']' | '?' | '*' | '.')
+        })
+}
+
+fn assigned_secret_confidence_for_key<'a>(
+    line: &'a str,
     lower_line: &str,
     key: &str,
-) -> Option<Confidence> {
+) -> Option<(Confidence, &'a str)> {
     let mut search_start = 0;
 
     while let Some(offset) = lower_line[search_start..].find(key) {
@@ -36,10 +56,10 @@ fn assigned_secret_confidence_for_key(
             continue;
         }
         let after_key = &line[key_start + key.len()..];
-        if let Some(confidence) =
-            assigned_value_after_key(after_key).and_then(secret_literal_confidence)
+        if let Some(value) = assigned_value_after_key(after_key)
+            && let Some(confidence) = secret_literal_confidence(value)
         {
-            return Some(confidence);
+            return Some((confidence, value));
         }
     }
 

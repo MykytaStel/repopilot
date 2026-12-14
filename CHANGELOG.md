@@ -34,6 +34,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   when those flags prevent a reliable dirty inventory.
 - Preserve literal backslashes in Git status paths when computing workspace
   revision identity on Unix.
+- Prevent secret-candidate detection from borrowing values across unrelated
+  fields or statements, and mask the actual detected assignment rather than
+  an earlier key occurrence or a type annotation.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 
