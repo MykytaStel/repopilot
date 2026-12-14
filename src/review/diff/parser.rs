@@ -256,38 +256,25 @@ fn decode_patch_path(path: &str) -> Option<String> {
 
 fn parse_hunk_added_range(line: &str) -> Option<ChangedRange> {
     let range = line.split_once(" +")?.1.split_once(" @@")?.0;
-    let mut parts = range.split(',');
-    let start = parts.next()?.parse::<usize>().ok()?;
-    let count = parts
-        .next()
-        .and_then(|count| count.parse::<usize>().ok())
-        .unwrap_or(1);
-
-    if count == 0 {
-        return None;
-    }
-
-    Some(ChangedRange {
-        start,
-        end: start + count - 1,
-    })
+    parse_hunk_range(range)
 }
 
 fn parse_hunk_removed_range(line: &str) -> Option<ChangedRange> {
     let range = line.split_once("@@ -")?.1.split_once(" +")?.0;
-    let mut parts = range.split(',');
-    let start = parts.next()?.parse::<usize>().ok()?;
-    let count = parts
-        .next()
-        .and_then(|count| count.parse::<usize>().ok())
-        .unwrap_or(1);
+    parse_hunk_range(range)
+}
 
-    if count == 0 {
+fn parse_hunk_range(range: &str) -> Option<ChangedRange> {
+    let (start, count) = match range.split_once(',') {
+        Some((start, count)) => (start.parse::<usize>().ok()?, count.parse::<usize>().ok()?),
+        None => (range.parse::<usize>().ok()?, 1),
+    };
+    if start == 0 {
         return None;
     }
 
     Some(ChangedRange {
         start,
-        end: start + count - 1,
+        end: start.checked_add(count.checked_sub(1)?)?,
     })
 }

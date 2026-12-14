@@ -22,6 +22,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   launching, preventing a bare relative filename from being looked up on PATH.
 - Reject npm platform-package output directories that equal or contain the
   release archive directory before deleting any existing output.
+- Normalize Git patch context, prefixes, line indicators and rename detection
+  independently of conflicting diff preferences; reject malformed or overflowing
+  hunk ranges instead of accepting invalid evidence or panicking.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 

@@ -1,6 +1,12 @@
 const PATCH_ARGS: &[&str] = &[
     "diff",
     "--unified=0",
+    "--inter-hunk-context=0",
+    "--no-relative",
+    "--find-renames=50%",
+    "--output-indicator-new=+",
+    "--output-indicator-old=-",
+    "--output-indicator-context= ",
     "--no-ext-diff",
     "--no-textconv",
     "--no-color",

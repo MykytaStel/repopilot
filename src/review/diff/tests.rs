@@ -184,3 +184,84 @@ fn validates_git_references_correctly() {
             .contains("cannot contain whitespace or control characters")
     );
 }
+
+#[test]
+fn rejects_invalid_and_overflowing_hunk_ranges() {
+    for range in [
+        "1,invalid".to_string(),
+        "1,2,3".to_string(),
+        "0,1".to_string(),
+        format!("{},2", usize::MAX),
+    ] {
+        let patch = format!("diff --git a/a b/a\n@@ -{range} +{range} @@\n-old\n+new\n");
+        let files = parse_diff(&patch);
+        assert!(files[0].ranges.is_empty(), "{range}");
+        assert_eq!(files[0].hunks[0].new_range, None, "{range}");
+        assert_eq!(files[0].hunks[0].old_range, None, "{range}");
+    }
+
+    let patch = format!("diff --git a/a b/a\n@@ -1 +{} @@\n+new\n", usize::MAX);
+    let files = parse_diff(&patch);
+    assert_eq!(
+        files[0].ranges,
+        vec![ChangedRange {
+            start: usize::MAX,
+            end: usize::MAX,
+        }]
+    );
+}
+
+fn git_test_command(root: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .expect("run git");
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn review_ignores_inter_hunk_context_and_disabled_rename_detection() {
+    let temp = tempfile::tempdir().expect("temporary repository");
+    let root = temp.path();
+    git_test_command(root, &["init", "--quiet"]);
+    git_test_command(root, &["config", "user.name", "RepoPilot tests"]);
+    git_test_command(root, &["config", "user.email", "repopilot@example.test"]);
+    git_test_command(root, &["config", "diff.interHunkContext", "10"]);
+    git_test_command(root, &["config", "diff.renames", "false"]);
+    fs::write(root.join("source.txt"), "old\nkeep\nold2\n").expect("write source");
+    fs::write(root.join("original.txt"), "rename me\n").expect("write original");
+    git_test_command(root, &["add", "--all"]);
+    git_test_command(root, &["commit", "--quiet", "-m", "base"]);
+    fs::write(root.join("source.txt"), "new\nkeep\nnew2\n").expect("edit source");
+    git_test_command(root, &["mv", "original.txt", "renamed.txt"]);
+
+    let files = load_changed_files(root, DiffTarget::WorkingTree, None).expect("load diff");
+    assert_eq!(files.len(), 2);
+    let source = files
+        .iter()
+        .find(|file| file.path == Path::new("source.txt"))
+        .expect("source change");
+    assert_eq!(
+        source.ranges,
+        vec![
+            ChangedRange { start: 1, end: 1 },
+            ChangedRange { start: 3, end: 3 },
+        ]
+    );
+    assert!(!source.contains_line(2));
+    assert_eq!(source.hunks.len(), 2);
+    let renamed = files
+        .iter()
+        .find(|file| file.path == Path::new("renamed.txt"))
+        .expect("rename change");
+    assert_eq!(renamed.status, ChangeStatus::Renamed);
+    assert_eq!(
+        renamed.previous_path.as_deref(),
+        Some(Path::new("original.txt"))
+    );
+}
