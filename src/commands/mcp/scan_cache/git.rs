@@ -57,7 +57,7 @@ pub(super) fn working_tree_fingerprint(repo_root: &Path) -> Option<String> {
 }
 
 fn hash_index(hasher: &mut Sha256, root: &Path) -> Option<()> {
-    let index = git_bytes(root, &["ls-files", "--stage", "-z"])?;
+    let index = git_bytes(root, &["ls-files", "-v", "--stage", "-z"])?;
     hasher.update(b"\nindex:");
     for entry in index
         .split(|byte| *byte == 0)
@@ -66,6 +66,12 @@ fn hash_index(hasher: &mut Sha256, root: &Path) -> Option<()> {
         let separator = entry.iter().position(|byte| *byte == b'\t')?;
         let path = std::str::from_utf8(&entry[separator + 1..]).ok()?;
         if !is_cache_path(path) {
+            // A clean status is not proof of unchanged worktree bytes when
+            // Git is instructed to hide changes to this index entry.
+            let tag = *entry.first()?;
+            if tag.is_ascii_lowercase() || tag == b'S' {
+                return None;
+            }
             hasher.update((entry.len() as u64).to_le_bytes());
             hasher.update(entry);
         }

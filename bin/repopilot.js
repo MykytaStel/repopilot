@@ -86,7 +86,8 @@ function packageRoot(packageName, resolver = require.resolve) {
 function resolveBinaryPath(options = {}) {
   const env = options.env ?? process.env;
   if (env.REPOPILOT_BINARY_PATH) {
-    return env.REPOPILOT_BINARY_PATH;
+    // A bare relative filename would otherwise be resolved through PATH by spawn.
+    return path.resolve(env.REPOPILOT_BINARY_PATH);
   }
 
   const target = platformPackage(options.platform, options.arch, options.libc);

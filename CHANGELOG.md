@@ -6,11 +6,50 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-14
+
 ### Added
 
 - Add an installable `repopilot-review` Agent Skill for GitHub Copilot and other
   Agent Skills clients, with MCP and CLI review paths and explicit coverage and
   verification limits.
+
+### Fixed
+
+- Restrict Cargo packaging to intended source, manifest, README, and license
+  files so local caches are excluded.
+- Resolve explicit `REPOPILOT_BINARY_PATH` overrides to an absolute path before
+  launching, preventing a bare relative filename from being looked up on PATH.
+- Reject npm platform-package output directories that equal or contain the
+  release archive directory before deleting any existing output.
+- Normalize Git patch context, prefixes, line indicators and rename detection
+  independently of conflicting diff preferences; reject malformed or overflowing
+  hunk ranges instead of accepting invalid evidence or panicking.
+- Close pending MCP approval requests when stdin closes, reject future prompts
+  on that transport, and report unavailable approval transport explicitly.
+- Reject non-object MCP tool arguments before dispatch instead of risking a
+  worker panic during review.
+- Fingerprint worktree content for Git index entries marked assume-unchanged
+  or skip-worktree, and disable disk scan and incremental graph cache reuse
+  when those flags prevent a reliable dirty inventory.
+- Preserve literal backslashes in Git status paths when computing workspace
+  revision identity on Unix.
+- Prevent secret-candidate detection from borrowing values across unrelated
+  fields or statements, and mask the actual detected assignment rather than
+  an earlier key occurrence or a type annotation.
+- Report export alias rebinding as a modified export even when its name is
+  unchanged, and retain direct caller and test evidence for overlapping
+  declaration and export impacts rather than overwriting target ownership.
+- Reject overflowing CLI byte-size arguments instead of silently wrapping
+  the scan size guard; propagate report stdout write and flush failures as
+  runtime errors instead of panicking on a closed output stream.
+- Build borrowed declaration and module-local import lookup tables once per
+  symbol-impact revision, index related names for unresolved call attribution,
+  and clone only declarations in changed modules before comparison.
+- Update the locked SHA-2 implementation to `sha2` 0.11.3 and require
+  Cargo.lock consistency in CI, release verification, builds and publication.
+- Keep the stable release metadata, documentation and changelog comparison
+  links in sync.
 
 ## [0.30.0] - 2026-12-12
 
@@ -3103,7 +3142,11 @@ CI and AI-assisted remediation.
 - Added `compare` for diffing two JSON scan reports.
 - Added CI workflow, release workflow, distribution docs, release docs, and ruleset docs.
 
-[Unreleased]: https://github.com/MykytaStel/repopilot/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/MykytaStel/repopilot/compare/v0.30.1...HEAD
+[0.30.1]: https://github.com/MykytaStel/repopilot/compare/v0.30.0...v0.30.1
+[0.30.0]: https://github.com/MykytaStel/repopilot/compare/v0.29.0...v0.30.0
+[0.29.0]: https://github.com/MykytaStel/repopilot/compare/v0.28.0...v0.29.0
+[0.28.0]: https://github.com/MykytaStel/repopilot/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/MykytaStel/repopilot/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/MykytaStel/repopilot/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/MykytaStel/repopilot/compare/v0.24.3...v0.25.0

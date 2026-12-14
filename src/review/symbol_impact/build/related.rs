@@ -2,23 +2,6 @@ use super::super::types::SymbolImpact;
 use crate::analysis::semantic::SymbolIndex;
 use std::collections::BTreeSet;
 
-pub(super) fn call_may_target_names(
-    index: &SymbolIndex,
-    call: &crate::analysis::semantic::DirectCallSite,
-    names: &BTreeSet<String>,
-) -> bool {
-    let callee_matches = names.contains(&call.callee)
-        || names.contains(call.callee.rsplit('.').next().unwrap_or_default());
-    if callee_matches {
-        return true;
-    }
-    index.references.iter().any(|reference| {
-        reference.module == call.module
-            && reference.local_name == call.callee
-            && names.contains(&reference.imported_name)
-    })
-}
-
 pub(super) fn related_names<'a>(
     symbol: &'a SymbolImpact,
     indexes: impl IntoIterator<Item = &'a SymbolIndex>,

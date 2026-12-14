@@ -10,6 +10,25 @@ fn key_is_stable_for_an_unchanged_tree() {
 }
 
 #[test]
+fn hidden_index_entries_disable_disk_cache_reuse() {
+    for flag in ["--assume-unchanged", "--skip-worktree"] {
+        let (_dir, root) = init_repo();
+        let arguments = args(&root);
+        assert!(cache_key(&root, &arguments).is_some());
+        git(&root, &["update-index", flag, "src/lib.rs"]);
+        assert!(cache_key(&root, &arguments).is_none(), "{flag}");
+        fs::write(root.join("src/lib.rs"), "pub fn changed() {}\n").unwrap();
+        assert!(cache_key(&root, &arguments).is_none(), "{flag}");
+        git(
+            &root,
+            &["update-index", "--no-assume-unchanged", "src/lib.rs"],
+        );
+        git(&root, &["update-index", "--no-skip-worktree", "src/lib.rs"]);
+        assert!(cache_key(&root, &arguments).is_some(), "{flag}");
+    }
+}
+
+#[test]
 fn non_git_path_is_never_cached() {
     let dir = tempfile::tempdir().unwrap();
     assert!(

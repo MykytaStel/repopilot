@@ -80,13 +80,20 @@ fn compare_changed_exports(
     let new = export_owners(after, changed_paths);
     let mut changes = Vec::new();
     for (key, owner) in &old {
-        if !new.contains_key(key) {
-            changes.push(export_impact(
+        match new.get(key) {
+            None => changes.push(export_impact(
                 SymbolChangeKind::Removed,
                 &key.1,
                 Some(owner.clone()),
                 None,
-            ));
+            )),
+            Some(new_owner) if owner.id != new_owner.id => changes.push(export_impact(
+                SymbolChangeKind::Modified,
+                &key.1,
+                Some(owner.clone()),
+                Some(new_owner.clone()),
+            )),
+            Some(_) => {}
         }
     }
     for (key, owner) in &new {
@@ -219,29 +226,22 @@ fn compare_changed_declarations(
     let old = before
         .declarations
         .iter()
-        .filter(|symbol| symbol.kind != crate::analysis::semantic::SymbolKind::Import)
+        .filter(|symbol| {
+            changed_paths.contains(&symbol.module)
+                && symbol.kind != crate::analysis::semantic::SymbolKind::Import
+        })
         .cloned()
         .collect::<Vec<_>>();
     let new = after
         .declarations
         .iter()
-        .filter(|symbol| symbol.kind != crate::analysis::semantic::SymbolKind::Import)
+        .filter(|symbol| {
+            changed_paths.contains(&symbol.module)
+                && symbol.kind != crate::analysis::semantic::SymbolKind::Import
+        })
         .cloned()
         .collect::<Vec<_>>();
     compare_declarations(&old, &new)
-        .into_iter()
-        .filter(|delta| delta_path_is_changed(delta, changed_paths))
-        .collect()
-}
-
-fn delta_path_is_changed(delta: &SymbolDelta, changed: &BTreeSet<PathBuf>) -> bool {
-    delta
-        .before
-        .iter()
-        .chain(delta.after.iter())
-        .chain(delta.before_candidates.iter())
-        .chain(delta.after_candidates.iter())
-        .any(|symbol| changed.contains(&symbol.module))
 }
 
 fn changed_module_paths(files: &[ChangedFile], root: &Path) -> BTreeSet<PathBuf> {

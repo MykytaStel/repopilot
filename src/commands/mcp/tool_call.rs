@@ -73,6 +73,15 @@ fn resolve_call(
         .cloned()
         .unwrap_or_else(|| json!({}));
     let current_revision = WorkspaceRevision::capture(&state.root).id().to_string();
+    if !arguments.is_object() {
+        return Err(tool_response(
+            id,
+            &name,
+            Err("`arguments` must be an object".to_string()),
+            &current_revision,
+            state,
+        ));
+    }
     resolve_tool_paths(&mut arguments, &state.root).map_err(|message| {
         tool_response(id.clone(), &name, Err(message), &current_revision, state)
     })?;

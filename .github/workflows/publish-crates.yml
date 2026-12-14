@@ -59,7 +59,7 @@ jobs:
             exit 1
           fi
           CRATE_PATH="target/package/repopilot-${VERSION}.crate"
-          cargo package --allow-dirty --no-verify
+          cargo package --allow-dirty --no-verify --locked
           LOCAL_CHECKSUM="$(sha256sum "$CRATE_PATH" | awk '{print $1}')"
           metadata_file="$(mktemp)"
           if ! status="$(curl -sS -A "$CRATES_USER_AGENT" -o "$metadata_file" -w '%{http_code}' "https://crates.io/api/v1/crates/repopilot/${VERSION}")"; then
@@ -77,7 +77,7 @@ jobs:
               ;;
             404)
               echo "Publishing crates.io repopilot@${VERSION}: package is absent."
-              cargo publish
+              cargo publish --locked
               ;;
             401|403)
               echo "::error::auth-failure while checking crates.io repopilot@${VERSION}"

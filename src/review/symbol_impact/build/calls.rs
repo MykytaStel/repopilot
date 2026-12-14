@@ -1,6 +1,5 @@
-use super::super::resolve::{self, CallTarget};
+use super::super::resolve::{self, CallLookup, CallTarget};
 use super::super::types::*;
-use super::related::call_may_target_names;
 use crate::analysis::semantic::{SymbolChangeKind, SymbolIndex, export_identity};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,11 +7,11 @@ pub(super) fn target_to_impact(
     index: &SymbolIndex,
     symbols: &[SymbolImpact],
     after: bool,
-) -> BTreeMap<String, usize> {
-    let mut targets = BTreeMap::new();
+) -> BTreeMap<String, BTreeSet<usize>> {
+    let mut targets: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
     for (impact_index, impact) in symbols.iter().enumerate() {
         for target in target_ids_for_impact(index, impact, after) {
-            targets.insert(target, impact_index);
+            targets.entry(target).or_default().insert(impact_index);
         }
     }
     targets
@@ -90,36 +89,58 @@ fn target_ids(
 
 pub(super) fn attach_call_sites(
     index: &SymbolIndex,
-    targets: &BTreeMap<String, usize>,
+    targets: &BTreeMap<String, BTreeSet<usize>>,
     related_names: &[BTreeSet<String>],
     symbols: &mut [SymbolImpact],
     after: bool,
 ) {
+    if symbols.is_empty() {
+        return;
+    }
+    let lookup = CallLookup::new(index);
+    let mut impacts_by_name: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (symbol_index, names) in related_names.iter().enumerate() {
+        for name in names {
+            impacts_by_name
+                .entry(name.as_str())
+                .or_default()
+                .push(symbol_index);
+        }
+    }
     for call in &index.calls {
-        match resolve::resolve_call(index, call) {
+        match resolve::resolve_call(index, &lookup, call) {
             CallTarget::Resolved(target) => {
-                let Some(symbol_index) = targets.get(&target).copied() else {
+                let Some(symbol_indices) = targets.get(&target) else {
                     continue;
                 };
-                let site = call_site(index, call);
-                let impact = &mut symbols[symbol_index];
-                if call.is_test_file {
-                    if after {
-                        impact.tests_after.push(site);
-                    } else {
-                        impact.tests_before.push(site);
-                    }
-                } else if after {
-                    impact.callers_after.push(site);
-                } else {
-                    impact.callers_before.push(site);
+                let site = call_site(&lookup, call);
+                for &symbol_index in symbol_indices {
+                    let impact = &mut symbols[symbol_index];
+                    let sites = match (call.is_test_file, after) {
+                        (true, true) => &mut impact.tests_after,
+                        (true, false) => &mut impact.tests_before,
+                        (false, true) => &mut impact.callers_after,
+                        (false, false) => &mut impact.callers_before,
+                    };
+                    sites.push(site.clone());
                 }
             }
             CallTarget::Unresolved(issue) => {
-                for (symbol_index, names) in related_names.iter().enumerate() {
-                    if call_may_target_names(index, call, names) {
-                        symbols[symbol_index].unresolved.push(issue.clone());
-                    }
+                let names = std::iter::once(call.callee.as_str())
+                    .chain(call.callee.rsplit('.').next())
+                    .chain(
+                        lookup
+                            .references(&call.module, &call.callee)
+                            .iter()
+                            .map(|reference| reference.imported_name.as_str()),
+                    );
+                let indices = names
+                    .filter_map(|name| impacts_by_name.get(name))
+                    .flatten()
+                    .copied()
+                    .collect::<BTreeSet<_>>();
+                for symbol_index in indices {
+                    symbols[symbol_index].unresolved.push(issue.clone());
                 }
             }
         }
@@ -127,7 +148,7 @@ pub(super) fn attach_call_sites(
 }
 
 fn call_site(
-    index: &SymbolIndex,
+    lookup: &CallLookup<'_>,
     call: &crate::analysis::semantic::DirectCallSite,
 ) -> SymbolCallSite {
     SymbolCallSite {
@@ -135,10 +156,8 @@ fn call_site(
         line: call.line,
         callee: call.callee.clone(),
         caller: call.caller_symbol.as_ref().and_then(|id| {
-            index
-                .declarations
-                .iter()
-                .find(|declaration| declaration.id == *id)
+            lookup
+                .declaration(id)
                 .map(|declaration| declaration.name.clone())
         }),
     }

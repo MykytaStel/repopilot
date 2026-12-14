@@ -170,6 +170,36 @@ fn secret_candidate_does_not_flag_rust_path_qualifier() {
 }
 
 #[test]
+fn secret_candidate_does_not_borrow_values_from_unrelated_fields() {
+    for line in [
+        r#"type Config = { token: string; label = "AbC123xYz987" };"#,
+        r#"function render(token: string, label = "AbC123xYz987") {}"#,
+        r#"fn render(token: String) { let label = "AbC123xYz987"; }"#,
+    ] {
+        let f = file("src/config.ts", line);
+        let findings = SecretCandidateAudit.audit(&f, &ScanConfig::default());
+        assert!(findings.is_empty(), "{line}: {findings:?}");
+    }
+}
+
+#[test]
+fn secret_candidate_masks_the_detected_assignment_not_an_earlier_key() {
+    for line in [
+        r#"const token: string = "AbC123xYz987";"#,
+        r#"const cfg = { token: "placeholder", other: 1, token: "AbC123xYz987" };"#,
+        r#"const token: &str = "AbC123xYz987";"#,
+        r#"const cfg = { token: "AbC123xYz987=extra" };"#,
+    ] {
+        let f = file("src/config.ts", line);
+        let findings = SecretCandidateAudit.audit(&f, &ScanConfig::default());
+        assert_eq!(findings.len(), 1, "{line}: {findings:?}");
+        let snippet = &findings[0].evidence[0].snippet;
+        assert!(snippet.contains("AbC...***"), "{snippet}");
+        assert!(!snippet.contains("AbC123xYz987"), "{snippet}");
+    }
+}
+
+#[test]
 fn secret_candidate_keeps_kebab_and_snake_slugs_as_low_confidence() {
     for line in [
         "  OAI_API_KEY: \"excalidraw-oai-api-key\",\n",

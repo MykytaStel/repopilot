@@ -146,7 +146,7 @@ exit "${FAKE_EXIT:-0}"
     def test_ci_keeps_blocking_gate_and_adds_non_blocking_shadow_artifact(self) -> None:
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("name: RepoPilot CI gate", workflow)
-        self.assertIn("cargo run -- scan . --fail-on-priority p1", workflow)
+        self.assertIn("cargo run --locked -- scan . --fail-on-priority p1", workflow)
         self.assertIn("name: RepoPilot CI shadow policy", workflow)
         self.assertIn("continue-on-error: true", workflow)
         self.assertIn("name: repopilot-shadow", workflow)

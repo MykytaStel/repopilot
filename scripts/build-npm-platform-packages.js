@@ -248,6 +248,12 @@ function buildPlatformPackages(options = {}) {
   const outDir = path.resolve(options.out ?? path.join(ROOT, "dist", "npm-platform-packages"));
   const version = options.version ?? ROOT_PACKAGE.version;
 
+  // Never remove the archive directory (or one of its ancestors) as output.
+  const relativeDist = path.relative(outDir, distDir);
+  if (relativeDist === "" || (!path.isAbsolute(relativeDist) && relativeDist !== ".." && !relativeDist.startsWith(`..${path.sep}`))) {
+    throw new Error("Platform package output directory must not contain the release archive directory");
+  }
+
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
 

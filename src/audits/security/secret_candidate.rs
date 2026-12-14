@@ -144,7 +144,7 @@ fn detect_secret_line(
 
     let lower = line.to_ascii_lowercase();
 
-    if let Some((matched_key, confidence)) = SECRET_KEYS
+    if let Some((matched_key, (confidence, value))) = SECRET_KEYS
         .iter()
         .find_map(|&key| assigned_secret_confidence_for_key(line, &lower, key).map(|c| (key, c)))
     {
@@ -160,7 +160,7 @@ fn detect_secret_line(
             line_number,
             path,
             matched_key,
-            mask_secret_value(line.trim(), matched_key),
+            mask_secret_value(line, value),
             confidence,
         ));
     }

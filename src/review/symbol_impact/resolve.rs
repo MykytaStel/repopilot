@@ -1,30 +1,75 @@
 use super::types::SymbolResolutionIssue;
 use crate::analysis::semantic::{
-    DirectCallSite, ImportBinding, ImportReference, LocalResolution, Resolution, SymbolIndex,
-    export_identity,
+    DirectCallSite, ImportBinding, ImportReference, LocalResolution, Resolution, SymbolDeclaration,
+    SymbolIndex, export_identity,
 };
+use std::collections::BTreeMap;
+use std::path::Path;
+
+type ModuleImports<'a> = BTreeMap<&'a str, Vec<&'a ImportReference>>;
+
+/// Borrowed lookup tables shared by every call in one revision.
+pub(super) struct CallLookup<'a> {
+    declarations: BTreeMap<&'a str, &'a SymbolDeclaration>,
+    imports: BTreeMap<&'a Path, ModuleImports<'a>>,
+}
+
+impl<'a> CallLookup<'a> {
+    pub(super) fn new(index: &'a SymbolIndex) -> Self {
+        let mut declarations = BTreeMap::new();
+        for declaration in &index.declarations {
+            declarations
+                .entry(declaration.id.as_str())
+                .or_insert(declaration);
+        }
+        let mut imports: BTreeMap<&Path, ModuleImports<'_>> = BTreeMap::new();
+        for reference in &index.references {
+            imports
+                .entry(reference.module.as_path())
+                .or_default()
+                .entry(reference.local_name.as_str())
+                .or_default()
+                .push(reference);
+        }
+        Self {
+            declarations,
+            imports,
+        }
+    }
+
+    pub(super) fn declaration(&self, id: &str) -> Option<&'a SymbolDeclaration> {
+        self.declarations.get(id).copied()
+    }
+
+    pub(super) fn references(&self, module: &Path, name: &str) -> &[&'a ImportReference] {
+        self.imports
+            .get(module)
+            .and_then(|imports| imports.get(name))
+            .map_or(&[], Vec::as_slice)
+    }
+}
 
 pub(super) enum CallTarget {
     Resolved(String),
     Unresolved(SymbolResolutionIssue),
 }
 
-pub(super) fn resolve_call(index: &SymbolIndex, call: &DirectCallSite) -> CallTarget {
+pub(super) fn resolve_call(
+    index: &SymbolIndex,
+    lookup: &CallLookup<'_>,
+    call: &DirectCallSite,
+) -> CallTarget {
     let LocalResolution::Unique { declaration_id } = &call.resolution else {
         return CallTarget::Unresolved(SymbolResolutionIssue {
             path: call.module.to_string_lossy().into_owned(),
             line: call.line,
             callee: call.callee.clone(),
             reason: format!("{:?}", call.resolution),
-            candidates: local_candidates(index, &call.resolution),
+            candidates: local_candidates(lookup, &call.resolution),
             is_test: call.is_test_file,
         });
     };
-    let Some(declaration) = index
-        .declarations
-        .iter()
-        .find(|declaration| declaration.id == *declaration_id)
-    else {
+    let Some(declaration) = lookup.declaration(declaration_id) else {
         return unresolved(call, "declaration facts are unavailable", Vec::new());
     };
     let Some(binding) = &declaration.import else {
@@ -32,6 +77,7 @@ pub(super) fn resolve_call(index: &SymbolIndex, call: &DirectCallSite) -> CallTa
     };
     resolve_import(
         index,
+        lookup,
         call,
         declaration.module.as_path(),
         &declaration.name,
@@ -41,12 +87,13 @@ pub(super) fn resolve_call(index: &SymbolIndex, call: &DirectCallSite) -> CallTa
 
 fn resolve_import(
     index: &SymbolIndex,
+    lookup: &CallLookup<'_>,
     call: &DirectCallSite,
     module: &std::path::Path,
     local_name: &str,
     binding: &ImportBinding,
 ) -> CallTarget {
-    let references = matching_import_references(index, module, local_name, binding);
+    let references = matching_import_references(lookup, module, local_name, binding);
     if references.len() != 1 {
         return unresolved(
             call,
@@ -61,18 +108,17 @@ fn resolve_import(
 }
 
 fn matching_import_references<'a>(
-    index: &'a SymbolIndex,
-    module: &std::path::Path,
+    lookup: &CallLookup<'a>,
+    module: &Path,
     local_name: &str,
     binding: &ImportBinding,
 ) -> Vec<&'a ImportReference> {
-    index
-        .references
+    lookup
+        .references(module, local_name)
         .iter()
+        .copied()
         .filter(|reference| {
-            reference.module == module
-                && reference.local_name == local_name
-                && reference.module_specifier == binding.module_specifier
+            reference.module_specifier == binding.module_specifier
                 && reference.imported_name == binding.imported_name
         })
         .collect()
@@ -127,23 +173,19 @@ fn export_id(index: &SymbolIndex, export: &crate::analysis::semantic::ExportSymb
     export_identity(&export.module, &export.name, export.namespace, ordinal)
 }
 
-fn local_candidates(index: &SymbolIndex, resolution: &LocalResolution) -> Vec<String> {
+fn local_candidates(lookup: &CallLookup<'_>, resolution: &LocalResolution) -> Vec<String> {
     match resolution {
         LocalResolution::Ambiguous { candidates, .. } => candidates
             .iter()
             .filter_map(|id| {
-                index
-                    .declarations
-                    .iter()
-                    .find(|declaration| declaration.id == *id)
-                    .map(|declaration| {
-                        format!(
-                            "{}:{}@{}",
-                            declaration.module.display(),
-                            declaration.name,
-                            declaration.line_start
-                        )
-                    })
+                lookup.declaration(id).map(|declaration| {
+                    format!(
+                        "{}:{}@{}",
+                        declaration.module.display(),
+                        declaration.name,
+                        declaration.line_start
+                    )
+                })
             })
             .collect(),
         _ => Vec::new(),
@@ -159,4 +201,43 @@ fn unresolved(call: &DirectCallSite, reason: &str, candidates: Vec<String>) -> C
         candidates,
         is_test: call.is_test_file,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::analysis::semantic::SourceModule;
+
+    #[test]
+    fn call_lookup_is_scoped_to_module_and_preserves_reference_order() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = (0..128)
+            .map(|i| std::path::PathBuf::from(format!("src/module_{i}.ts")))
+            .collect::<Vec<_>>();
+        let index = SymbolIndex::from_sources(
+            root.path(),
+            paths.iter().map(|path| SourceModule {
+                path,
+                content: "import { load as fetchData } from './api.ts'; fetchData();",
+            }),
+        )
+        .unwrap();
+        let lookup = CallLookup::new(&index);
+        assert_eq!(index.references.len(), paths.len());
+        for path in &paths {
+            let expected = index
+                .references
+                .iter()
+                .filter(|reference| {
+                    reference.module == *path && reference.local_name == "fetchData"
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(expected.len(), 1);
+            assert_eq!(lookup.references(path, "fetchData"), expected.as_slice());
+            assert!(lookup.references(path, "missing").is_empty());
+        }
+        for declaration in &index.declarations {
+            assert_eq!(lookup.declaration(&declaration.id), Some(declaration));
+        }
+    }
 }

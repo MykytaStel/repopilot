@@ -72,6 +72,7 @@ fn serve_with_options<R: BufRead, W: Write + Send>(
             &elicitation,
             &jobs_tx,
         );
+        elicitation.close();
         drop(jobs_tx);
         let worker_result = worker
             .join()

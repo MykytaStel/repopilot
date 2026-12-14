@@ -35,16 +35,16 @@ resource schedules exceeded its cold-wall budget by 0.13 percentage points;
 hosted candidate gates passed, and no speedup claim is made. See the
 [v0.30 release evidence](docs/engineering/rp30-20-release-evidence.md).
 
-Install the stable `0.30.0` release:
+Install the stable `0.30.1` release:
 
 ```bash
-cargo install repopilot --version 0.30.0 --force
+cargo install repopilot --version 0.30.1 --force
 # or
-npm install -g repopilot@0.30.0
+npm install -g repopilot@0.30.1
 repopilot --version
 ```
 
-See the [0.30.0 release notes](docs/releases/v0.30.0.md) for scope and limits.
+See the [0.30.1 release notes](docs/releases/v0.30.1.md) for scope and limits.
 
 ## Example: a change that weakens its own tests
 
@@ -203,7 +203,7 @@ name: `mcp-name: io.github.MykytaStel/repopilot`.
   [Reports and schemas](docs/reports.md) · [Security model](docs/security.md)
 - [Language support](docs/language-support.md) ·
   [Rules reference](docs/rules-reference.md) · [Roadmap](docs/roadmap.md)
-- [0.30.0 release notes](docs/releases/v0.30.0.md) ·
+- [0.30.1 release notes](docs/releases/v0.30.1.md) ·
   [Latest stable release notes](docs/releases/v0.29.0.md) ·
   [Previous 0.28 release notes](docs/releases/v0.28.0.md) ·
   [Release evidence](docs/engineering/v0.29-evidence-ledger.md) ·

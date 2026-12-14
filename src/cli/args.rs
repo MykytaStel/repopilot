@@ -236,29 +236,39 @@ pub fn parse_max_findings(value: &str) -> Result<MaxFindingsArg, String> {
 }
 
 pub fn parse_byte_size(value: &str) -> Result<u64, String> {
-    let s = value.to_lowercase();
-    if let Some(n) = s.strip_suffix("gb") {
-        return n
-            .trim()
-            .parse::<u64>()
-            .map(|n| n << 30)
-            .map_err(|_| format!("invalid: {value}"));
-    }
-    if let Some(n) = s.strip_suffix("mb") {
-        return n
-            .trim()
-            .parse::<u64>()
-            .map(|n| n << 20)
-            .map_err(|_| format!("invalid: {value}"));
-    }
-    if let Some(n) = s.strip_suffix("kb") {
-        return n
-            .trim()
-            .parse::<u64>()
-            .map(|n| n << 10)
-            .map_err(|_| format!("invalid: {value}"));
+    let normalized = value.to_ascii_lowercase();
+    for (suffix, multiplier) in [("gb", 1_u64 << 30), ("mb", 1 << 20), ("kb", 1 << 10)] {
+        if let Some(number) = normalized.strip_suffix(suffix) {
+            let number = number
+                .trim()
+                .parse::<u64>()
+                .map_err(|_| format!("invalid byte size: {value}"))?;
+            return number
+                .checked_mul(multiplier)
+                .ok_or_else(|| format!("byte size exceeds the supported maximum: {value}"));
+        }
     }
     value
         .parse::<u64>()
         .map_err(|_| "expected bytes, e.g. 512, 1mb, 2gb".to_string())
+}
+
+#[cfg(test)]
+mod byte_size_tests {
+    use super::parse_byte_size;
+
+    #[test]
+    fn byte_size_accepts_zero_and_largest_representable_values() {
+        assert_eq!(parse_byte_size("0gb"), Ok(0));
+        assert_eq!(parse_byte_size("2 MB"), Ok(2 << 20));
+        assert_eq!(parse_byte_size(&u64::MAX.to_string()), Ok(u64::MAX));
+        for (suffix, multiplier) in [("gb", 1_u64 << 30), ("mb", 1 << 20), ("kb", 1 << 10)] {
+            let largest = u64::MAX / multiplier;
+            assert_eq!(
+                parse_byte_size(&format!("{largest}{suffix}")),
+                Ok(largest * multiplier)
+            );
+            assert!(parse_byte_size(&format!("{}{suffix}", largest + 1)).is_err());
+        }
+    }
 }

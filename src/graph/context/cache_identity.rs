@@ -33,6 +33,22 @@ pub(super) fn resolver_input_fingerprint(root: &Path) -> String {
 /// scoped review can be reused without confusing them with subsequent edits.
 /// An unavailable or non-UTF-8 inventory must not authorize a cache patch.
 pub(super) fn dirty_inputs(root: &Path) -> Option<BTreeMap<PathBuf, String>> {
+    // A status-only patch cannot prove freshness if the index hides changes.
+    let index = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-files", "-v", "-z"])
+        .output()
+        .ok()?;
+    if !index.status.success()
+        || index.stdout.split(|byte| *byte == 0).any(|entry| {
+            entry
+                .first()
+                .is_some_and(|tag| tag.is_ascii_lowercase() || *tag == b'S')
+        })
+    {
+        return None;
+    }
     let output = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -109,4 +125,37 @@ fn dirty_input_fingerprint(
             .map(|byte| format!("{byte:02x}"))
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hidden_index_entries_prevent_incremental_graph_reuse() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let git = |args: &[&str]| {
+            assert!(
+                Command::new("git")
+                    .arg("-C")
+                    .arg(root)
+                    .args(args)
+                    .output()
+                    .unwrap()
+                    .status
+                    .success()
+            );
+        };
+        git(&["init", "-q"]);
+        fs::write(root.join("source.rs"), "pub fn before() {}\n").unwrap();
+        git(&["add", "source.rs"]);
+        assert!(dirty_inputs(root).is_some());
+        git(&["update-index", "--assume-unchanged", "source.rs"]);
+        assert!(dirty_inputs(root).is_none());
+        git(&["update-index", "--no-assume-unchanged", "source.rs"]);
+        assert!(dirty_inputs(root).is_some());
+        git(&["update-index", "--skip-worktree", "source.rs"]);
+        assert!(dirty_inputs(root).is_none());
+    }
 }
