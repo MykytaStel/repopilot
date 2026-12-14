@@ -6,6 +6,12 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- Add an installable `repopilot-review` Agent Skill for GitHub Copilot and other
+  Agent Skills clients, with MCP and CLI review paths and explicit coverage and
+  verification limits.
+
 ## [0.30.0] - 2026-12-12
 
 ### Added
