@@ -412,10 +412,21 @@ class ReleaseContractTests(unittest.TestCase):
 
     def test_tagged_release_requires_a_recorded_publication_runtime(self) -> None:
         release_contract.check_publication_runtime("v0.30.0-rc.1")
+        release_contract.check_publication_runtime("v0.30.1")
         with self.assertRaisesRegex(
             release_contract.ContractError, "runtime is not recorded"
         ):
             release_contract.check_publication_runtime("v9.9.9")
+
+    def test_untagged_preflight_rejects_missing_publication_runtime(self) -> None:
+        self.write(
+            "Cargo.toml",
+            '[package]\nname = "repopilot"\nversion = "9.9.9"\n',
+        )
+        with self.assertRaisesRegex(
+            release_contract.ContractError, "runtime is not recorded for tag v9.9.9"
+        ):
+            release_contract.check_contract(None)
 
     def test_release_candidate_uses_unreleased_changelog_and_synthesized_notes(self) -> None:
         self.write(
