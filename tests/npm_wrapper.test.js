@@ -139,6 +139,60 @@ test("launcher uses REPOPILOT_BINARY_PATH override", () => {
   assert.match(result.stdout, /^v?\d+\./);
 });
 
+test("resolves explicit relative binary overrides against the working directory", () => {
+  assert.equal(
+    launcherModule.resolveBinaryPath({ env: { REPOPILOT_BINARY_PATH: "native-repopilot" } }),
+    path.resolve("native-repopilot")
+  );
+});
+
+test("launcher does not search PATH for a bare relative override", { skip: process.platform === "win32" }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "repopilot-override-"));
+  try {
+    const name = "native-repopilot";
+    const decoyDir = path.join(tmp, "decoy");
+    fs.mkdirSync(decoyDir);
+    fs.symlinkSync(process.execPath, path.join(tmp, name));
+    fs.writeFileSync(path.join(decoyDir, name), "#!/bin/sh\nexit 42\n", { mode: 0o755 });
+    const result = spawnSync(process.execPath, [launcher, "--version"], {
+      cwd: tmp,
+      env: { ...process.env, PATH: decoyDir + path.delimiter + process.env.PATH, REPOPILOT_BINARY_PATH: name },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^v?\d+\./);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("launcher preserves native exit codes", () => {
+  const result = spawnSync(process.execPath, [launcher, "-e", "process.exit(42)"], {
+    env: { ...process.env, REPOPILOT_BINARY_PATH: process.execPath },
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 42);
+});
+
+test("platform package builder preserves archives when output overlaps their directory", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "repopilot-overlap-"));
+  try {
+    const dist = path.join(tmp, "dist");
+    fs.mkdirSync(dist);
+    const archive = path.join(dist, "sentinel");
+    fs.writeFileSync(archive, "keep");
+    for (const out of [dist, tmp]) {
+      assert.throws(
+        () => npmPackages.buildPlatformPackages({ dist, out }),
+        /output directory must not contain/
+      );
+      assert.equal(fs.readFileSync(archive, "utf8"), "keep");
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("builds platform npm packages from release archives", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "repopilot-npm-packages-"));
   const dist = path.join(tmp, "dist");
