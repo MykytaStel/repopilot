@@ -76,7 +76,13 @@ echo "==> CLI release smoke tests"
 cargo test --test cli_release_smoke
 
 echo "==> Cargo package contents"
-cargo package --list --allow-dirty
+package_files="$VERIFY_TMP_DIR/cargo-package-files.txt"
+cargo package --list --allow-dirty > "$package_files"
+if grep -E '(^|/)\.repopilot/cache/' "$package_files"; then
+  echo "error: generated RepoPilot cache data would be included in the Cargo package" >&2
+  exit 1
+fi
+cat "$package_files"
 
 echo "==> Cargo publish dry-run"
 cargo publish --dry-run --allow-dirty
