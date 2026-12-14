@@ -40,6 +40,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Report export alias rebinding as a modified export even when its name is
   unchanged, and retain direct caller and test evidence for overlapping
   declaration and export impacts rather than overwriting target ownership.
+- Reject overflowing CLI byte-size arguments instead of silently wrapping
+  the scan size guard; propagate report stdout write and flush failures as
+  runtime errors instead of panicking on a closed output stream.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 

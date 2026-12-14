@@ -364,6 +364,29 @@ fn legacy_commands_are_removed_from_executable_surface() {
 }
 
 #[test]
+fn overflowing_max_file_size_is_a_usage_error_before_scanning() {
+    let project = create_project();
+    let report = project.path().join("report.json");
+    for size in ["17179869184gb", "17592186044416mb", "18014398509481984kb"] {
+        let output = run(
+            &[
+                "scan",
+                ".",
+                "--max-file-size",
+                size,
+                "--output",
+                "report.json",
+            ],
+            project.path(),
+        );
+        assert_eq!(output.status.code(), Some(2), "{size}");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("supported maximum"));
+        assert!(output.stdout.is_empty());
+        assert!(!report.exists());
+    }
+}
+
+#[test]
 fn exit_codes_distinguish_findings_usage_and_runtime_errors() {
     let project = create_project();
 
