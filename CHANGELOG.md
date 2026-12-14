@@ -29,6 +29,11 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
   on that transport, and report unavailable approval transport explicitly.
 - Reject non-object MCP tool arguments before dispatch instead of risking a
   worker panic during review.
+- Fingerprint worktree content for Git index entries marked assume-unchanged
+  or skip-worktree, and disable disk scan and incremental graph cache reuse
+  when those flags prevent a reliable dirty inventory.
+- Preserve literal backslashes in Git status paths when computing workspace
+  revision identity on Unix.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 

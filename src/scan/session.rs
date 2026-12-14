@@ -8,7 +8,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const REVISION_SCHEMA: &str = "analysis-session-v2";
+const REVISION_SCHEMA: &str = "analysis-session-v3";
 const CACHE_DIR: &str = ".repopilot/cache";
 
 /// Immutable inputs shared by one RepoPilot analysis pass.
@@ -228,7 +228,7 @@ fn hash_file_contents(path: &Path) -> std::io::Result<[u8; 32]> {
 }
 
 fn hash_git_index(hasher: &mut Sha256, root: &Path) {
-    let Some(index) = git_bytes(root, &["ls-files", "--stage", "-z"]) else {
+    let Some(index) = git_bytes(root, &["ls-files", "-v", "--stage", "-z"]) else {
         hasher.update(b"\nindex:unavailable");
         return;
     };
@@ -241,9 +241,15 @@ fn hash_git_index(hasher: &mut Sha256, root: &Path) {
             hasher.update(b"invalid-entry");
             continue;
         };
-        if !is_cache_path(&String::from_utf8_lossy(&entry[separator + 1..])) {
+        let path = String::from_utf8_lossy(&entry[separator + 1..]);
+        if !is_cache_path(&path) {
             hasher.update((entry.len() as u64).to_le_bytes());
             hasher.update(entry);
+            // Git status may omit modifications to assume-unchanged and
+            // skip-worktree entries, even when their worktree bytes differ.
+            if entry[0].is_ascii_lowercase() || entry[0] == b'S' {
+                hash_workspace_path(hasher, root, &path);
+            }
         }
     }
 }
@@ -302,11 +308,11 @@ fn status_entries(status: &[u8]) -> Vec<StatusEntry> {
         }
 
         let status = String::from_utf8_lossy(&raw[..2]).to_string();
-        let path = String::from_utf8_lossy(&raw[3..]).replace('\\', "/");
+        let path = String::from_utf8_lossy(&raw[3..]).into_owned();
         let old_path = if raw[0] == b'R' || raw[0] == b'C' || raw[1] == b'R' || raw[1] == b'C' {
             parts
                 .next()
-                .map(|path| String::from_utf8_lossy(path).replace('\\', "/"))
+                .map(|path| String::from_utf8_lossy(path).into_owned())
         } else {
             None
         };
@@ -402,6 +408,32 @@ mod tests {
         fs::write(&file, "worktree\n").unwrap();
         let second = WorkspaceRevision::capture(root);
         assert_ne!(first, second);
+    }
+
+    #[test]
+    fn revision_tracks_edits_hidden_by_index_flags() {
+        for flag in ["--assume-unchanged", "--skip-worktree"] {
+            let temp = initialized_git_repo();
+            let root = temp.path();
+            git(root, &["update-index", flag, "src.txt"]);
+            let first = WorkspaceRevision::capture(root);
+            fs::write(root.join("src.txt"), "modified\n").unwrap();
+            let second = WorkspaceRevision::capture(root);
+            assert_ne!(first, second, "{flag}");
+            assert_eq!(second, WorkspaceRevision::capture(root), "{flag}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn revision_tracks_literal_backslash_in_git_path() {
+        let temp = initialized_git_repo();
+        let root = temp.path();
+        let file = root.join(r"literal\name.rs");
+        fs::write(&file, "before\n").unwrap();
+        let first = WorkspaceRevision::capture(root);
+        fs::write(&file, "after!\n").unwrap();
+        assert_ne!(first, WorkspaceRevision::capture(root));
     }
 
     #[test]
