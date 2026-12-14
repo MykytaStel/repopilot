@@ -239,6 +239,54 @@ fn unknown_tool_returns_in_band_error_result() {
 }
 
 #[test]
+fn invalid_tool_arguments_do_not_crash_the_worker() {
+    let responses = initialized_exchange(&[
+        json!({
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": { "name": "repopilot_review_change", "arguments": [] }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": { "name": "repopilot_review_change", "arguments": "invalid" }
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": { "name": "repopilot_nope", "arguments": {} }
+        }),
+    ]);
+    assert_eq!(responses.len(), 3);
+    for id in [11, 12] {
+        let response = responses
+            .iter()
+            .find(|response| response["id"] == id)
+            .expect("tool response");
+        assert_eq!(response["result"]["isError"], true);
+        assert!(
+            response["result"]["content"][0]["text"]
+                .as_str()
+                .expect("error text")
+                .contains("arguments")
+        );
+    }
+    let last = responses
+        .iter()
+        .find(|response| response["id"] == 13)
+        .expect("worker still handles requests");
+    assert!(
+        last["result"]["content"][0]["text"]
+            .as_str()
+            .expect("error text")
+            .contains("unknown tool")
+    );
+}
+
+#[test]
 fn malformed_line_returns_parse_error_and_server_continues() {
     let input = "this is not json\n{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"ping\"}";
     let mut output = Vec::new();

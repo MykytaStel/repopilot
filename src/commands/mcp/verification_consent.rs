@@ -89,8 +89,9 @@ pub(super) fn request_approval<W: Write>(
         Ok(result) => response_decision(&result),
         Err(ElicitationFailure::Cancelled) => VerificationApproval::ToolCallCancelled,
         Err(ElicitationFailure::TimedOut) => skipped("approval timed out", true),
-        Err(ElicitationFailure::InvalidResponse | ElicitationFailure::Transport) => {
-            skipped("invalid approval response", true)
+        Err(ElicitationFailure::InvalidResponse) => skipped("invalid approval response", true),
+        Err(ElicitationFailure::Transport) => {
+            skipped("approval transport closed or unavailable", true)
         }
     }
 }

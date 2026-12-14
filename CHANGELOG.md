@@ -25,6 +25,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Normalize Git patch context, prefixes, line indicators and rename detection
   independently of conflicting diff preferences; reject malformed or overflowing
   hunk ranges instead of accepting invalid evidence or panicking.
+- Close pending MCP approval requests when stdin closes, reject future prompts
+  on that transport, and report unavailable approval transport explicitly.
+- Reject non-object MCP tool arguments before dispatch instead of risking a
+  worker panic during review.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 
