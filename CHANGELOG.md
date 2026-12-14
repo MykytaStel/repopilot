@@ -43,6 +43,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Reject overflowing CLI byte-size arguments instead of silently wrapping
   the scan size guard; propagate report stdout write and flush failures as
   runtime errors instead of panicking on a closed output stream.
+- Build borrowed declaration and module-local import lookup tables once per
+  symbol-impact revision, index related names for unresolved call attribution,
+  and clone only declarations in changed modules before comparison.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 
