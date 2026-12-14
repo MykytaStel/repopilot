@@ -19,15 +19,8 @@ fn hidden_index_entries_disable_disk_cache_reuse() {
         assert!(cache_key(&root, &arguments).is_none(), "{flag}");
         fs::write(root.join("src/lib.rs"), "pub fn changed() {}\n").unwrap();
         assert!(cache_key(&root, &arguments).is_none(), "{flag}");
-        git(
-            &root,
-            &[
-                "update-index",
-                "--no-assume-unchanged",
-                "--no-skip-worktree",
-                "src/lib.rs",
-            ],
-        );
+        git(&root, &["update-index", "--no-assume-unchanged", "src/lib.rs"]);
+        git(&root, &["update-index", "--no-skip-worktree", "src/lib.rs"]);
         assert!(cache_key(&root, &arguments).is_some(), "{flag}");
     }
 }
