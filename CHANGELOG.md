@@ -37,6 +37,9 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Prevent secret-candidate detection from borrowing values across unrelated
   fields or statements, and mask the actual detected assignment rather than
   an earlier key occurrence or a type annotation.
+- Report export alias rebinding as a modified export even when its name is
+  unchanged, and retain direct caller and test evidence for overlapping
+  declaration and export impacts rather than overwriting target ownership.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 

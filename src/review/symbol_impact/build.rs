@@ -80,13 +80,20 @@ fn compare_changed_exports(
     let new = export_owners(after, changed_paths);
     let mut changes = Vec::new();
     for (key, owner) in &old {
-        if !new.contains_key(key) {
-            changes.push(export_impact(
+        match new.get(key) {
+            None => changes.push(export_impact(
                 SymbolChangeKind::Removed,
                 &key.1,
                 Some(owner.clone()),
                 None,
-            ));
+            )),
+            Some(new_owner) if owner.id != new_owner.id => changes.push(export_impact(
+                SymbolChangeKind::Modified,
+                &key.1,
+                Some(owner.clone()),
+                Some(new_owner.clone()),
+            )),
+            Some(_) => {}
         }
     }
     for (key, owner) in &new {

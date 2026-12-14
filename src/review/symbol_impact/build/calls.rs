@@ -8,11 +8,11 @@ pub(super) fn target_to_impact(
     index: &SymbolIndex,
     symbols: &[SymbolImpact],
     after: bool,
-) -> BTreeMap<String, usize> {
-    let mut targets = BTreeMap::new();
+) -> BTreeMap<String, BTreeSet<usize>> {
+    let mut targets: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
     for (impact_index, impact) in symbols.iter().enumerate() {
         for target in target_ids_for_impact(index, impact, after) {
-            targets.insert(target, impact_index);
+            targets.entry(target).or_default().insert(impact_index);
         }
     }
     targets
@@ -90,7 +90,7 @@ fn target_ids(
 
 pub(super) fn attach_call_sites(
     index: &SymbolIndex,
-    targets: &BTreeMap<String, usize>,
+    targets: &BTreeMap<String, BTreeSet<usize>>,
     related_names: &[BTreeSet<String>],
     symbols: &mut [SymbolImpact],
     after: bool,
@@ -98,21 +98,19 @@ pub(super) fn attach_call_sites(
     for call in &index.calls {
         match resolve::resolve_call(index, call) {
             CallTarget::Resolved(target) => {
-                let Some(symbol_index) = targets.get(&target).copied() else {
+                let Some(symbol_indices) = targets.get(&target) else {
                     continue;
                 };
                 let site = call_site(index, call);
-                let impact = &mut symbols[symbol_index];
-                if call.is_test_file {
-                    if after {
-                        impact.tests_after.push(site);
-                    } else {
-                        impact.tests_before.push(site);
-                    }
-                } else if after {
-                    impact.callers_after.push(site);
-                } else {
-                    impact.callers_before.push(site);
+                for &symbol_index in symbol_indices {
+                    let impact = &mut symbols[symbol_index];
+                    let sites = match (call.is_test_file, after) {
+                        (true, true) => &mut impact.tests_after,
+                        (true, false) => &mut impact.tests_before,
+                        (false, true) => &mut impact.callers_after,
+                        (false, false) => &mut impact.callers_before,
+                    };
+                    sites.push(site.clone());
                 }
             }
             CallTarget::Unresolved(issue) => {
