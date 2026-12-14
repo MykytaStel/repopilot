@@ -95,11 +95,11 @@ jobs:
 
       - name: Build (cross)
         if: matrix.target == 'aarch64-unknown-linux-gnu'
-        run: cross build --release --target ${{ matrix.target }}
+        run: cross build --locked --release --target ${{ matrix.target }}
 
       - name: Build (native)
         if: matrix.target != 'aarch64-unknown-linux-gnu'
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --locked --release --target ${{ matrix.target }}
 
       - name: Package (Unix)
         if: matrix.archive == 'tar.gz'
@@ -175,7 +175,7 @@ jobs:
           toolchain: ${{ env.RUST_STABLE }}
 
       - name: Publish dry run
-        run: cargo publish --dry-run
+        run: cargo publish --locked --dry-run
 
   release:
     name: Create GitHub Release
@@ -250,7 +250,7 @@ jobs:
           set -euo pipefail
           VERSION="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
           CRATE_PATH="target/package/repopilot-${VERSION}.crate"
-          cargo package --allow-dirty --no-verify
+          cargo package --allow-dirty --no-verify --locked
           LOCAL_CHECKSUM="$(sha256sum "$CRATE_PATH" | awk '{print $1}')"
           metadata_file="$(mktemp)"
           if ! status="$(curl -sS -A "$CRATES_USER_AGENT" -o "$metadata_file" -w '%{http_code}' "https://crates.io/api/v1/crates/repopilot/${VERSION}")"; then
@@ -268,7 +268,7 @@ jobs:
               ;;
             404)
               echo "Publishing crates.io repopilot@${VERSION}: package is absent."
-              cargo publish
+              cargo publish --locked
               ;;
             401|403)
               echo "::error::auth-failure while checking crates.io repopilot@${VERSION}"

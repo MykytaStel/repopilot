@@ -46,6 +46,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - Build borrowed declaration and module-local import lookup tables once per
   symbol-impact revision, index related names for unresolved call attribution,
   and clone only declarations in changed modules before comparison.
+- Update the locked SHA-2 implementation to `sha2` 0.11.3 and require
+  Cargo.lock consistency in CI, release verification, builds and publication.
 - Keep the stable release metadata, documentation and changelog comparison
   links in sync.
 

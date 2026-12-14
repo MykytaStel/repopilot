@@ -16,10 +16,10 @@ echo "==> Rust formatting"
 cargo fmt --all -- --check
 
 echo "==> Rust clippy"
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --locked --all-targets --all-features -- -D warnings
 
 echo "==> Rust tests"
-cargo test --all
+cargo test --locked --all
 
 echo "==> Zoo repos (real-world fixtures)"
 python3 scripts/zoo.py clone
@@ -73,11 +73,11 @@ else
 fi
 
 echo "==> CLI release smoke tests"
-cargo test --test cli_release_smoke
+cargo test --locked --test cli_release_smoke
 
 echo "==> Cargo package contents"
 package_files="$VERIFY_TMP_DIR/cargo-package-files.txt"
-cargo package --list --allow-dirty > "$package_files"
+cargo package --locked --list --allow-dirty > "$package_files"
 if grep -E '(^|/)\.repopilot/cache/' "$package_files"; then
   echo "error: generated RepoPilot cache data would be included in the Cargo package" >&2
   exit 1
@@ -85,7 +85,7 @@ fi
 cat "$package_files"
 
 echo "==> Cargo publish dry-run"
-cargo publish --dry-run --allow-dirty
+cargo publish --locked --dry-run --allow-dirty
 
 echo "==> npm wrapper tests"
 npm run test:npm
@@ -94,7 +94,7 @@ echo "==> npm package dry-run"
 npm pack --dry-run
 
 echo "==> Build release binary"
-cargo build --release
+cargo build --locked --release
 
 echo "==> Changed review performance gate"
 npm run review:performance

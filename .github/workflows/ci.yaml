@@ -37,10 +37,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Test
-        run: cargo test --all
+        run: cargo test --locked --all
 
       - name: Verify release contract
         run: python3 scripts/release-contract.py check
@@ -49,7 +49,7 @@ jobs:
         run: npm run test:release-contract
 
       - name: Build release binary for performance gate
-        run: cargo build --release
+        run: cargo build --locked --release
 
       - name: ChangeProof benchmark end-to-end
         run: |
@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo run -- scan . --fail-on-priority p1 --format markdown --output /tmp/repopilot-ci.md
+          cargo run --locked -- scan . --fail-on-priority p1 --format markdown --output /tmp/repopilot-ci.md
           status=$?
 
           if ((status != 0)); then
@@ -132,7 +132,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo run -- scan . --profile default --format json \
+          cargo run --locked -- scan . --profile default --format json \
             --output /tmp/repopilot-scoped-policy-report.json \
             --quiet --no-progress
           scan_status=$?
@@ -162,7 +162,7 @@ jobs:
           if-no-files-found: warn
 
       - name: CLI release smoke tests
-        run: cargo test --test cli_release_smoke
+        run: cargo test --locked --test cli_release_smoke
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
         with:
@@ -192,13 +192,13 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
 
       - name: Verification process-tree lifecycle
-        run: cargo test --lib verification::executor::tests::verification_
+        run: cargo test --locked --lib verification::executor::tests::verification_
 
       - name: CLI release smoke
-        run: cargo test --test cli_release_smoke
+        run: cargo test --locked --test cli_release_smoke
 
       - name: Parsed-cache recovery tests
-        run: cargo test --lib scan::parsed_cache::tests
+        run: cargo test --locked --lib scan::parsed_cache::tests
 
   security:
     name: Security and maintenance checks
