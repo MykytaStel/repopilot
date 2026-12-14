@@ -1,7 +1,7 @@
 use super::types::SymbolResolutionIssue;
 use crate::analysis::semantic::{
-    DirectCallSite, ImportBinding, ImportReference, LocalResolution, Resolution, SymbolIndex,
-    SymbolDeclaration, export_identity,
+    DirectCallSite, ImportBinding, ImportReference, LocalResolution, Resolution, SymbolDeclaration,
+    SymbolIndex, export_identity,
 };
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -228,7 +228,9 @@ mod tests {
             let expected = index
                 .references
                 .iter()
-                .filter(|reference| reference.module == *path && reference.local_name == "fetchData")
+                .filter(|reference| {
+                    reference.module == *path && reference.local_name == "fetchData"
+                })
                 .collect::<Vec<_>>();
             assert_eq!(expected.len(), 1);
             assert_eq!(lookup.references(path, "fetchData"), expected.as_slice());
