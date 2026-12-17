@@ -70,6 +70,7 @@ pub(super) fn call_with_context(
     arguments: &Value,
     context: ReviewCallContext<'_>,
 ) -> Result<ReviewCallResult, ReviewCallError> {
+    let gate_policy = review_gate_policy(arguments)?;
     let selected_checks = verification_ids(arguments)?;
     if context.cancellation.is_cancelled() {
         return Err(ReviewCallError::Cancelled);
@@ -234,15 +235,6 @@ pub(super) fn call_with_context(
     if context.cancellation.is_cancelled() {
         return Err(ReviewCallError::Cancelled);
     }
-    let gate_policy = match arguments
-        .get("fail_on_review")
-        .and_then(Value::as_str)
-        .unwrap_or("none")
-    {
-        "none" => ReviewSignalGatePolicy::None,
-        "definitely" => ReviewSignalGatePolicy::Definitely,
-        other => return Err(format!("invalid fail_on_review: {other}").into()),
-    };
     let gating_started = Instant::now();
     let review_gate = ReviewSignalGateResult::evaluate(&review_report, gate_policy);
     review_report.timings.gating_us = duration_us(gating_started.elapsed());
@@ -261,6 +253,17 @@ pub(super) fn call_with_context(
             .iter()
             .all(|outcome| outcome.revision_compatible),
     })
+}
+
+fn review_gate_policy(arguments: &Value) -> Result<ReviewSignalGatePolicy, ReviewCallError> {
+    match arguments.get("fail_on_review") {
+        None => Ok(ReviewSignalGatePolicy::None),
+        Some(value) => match value.as_str() {
+            Some("none") => Ok(ReviewSignalGatePolicy::None),
+            Some("definitely") => Ok(ReviewSignalGatePolicy::Definitely),
+            _ => Err("invalid fail_on_review: expected none or definitely".to_string().into()),
+        },
+    }
 }
 
 fn verification_ids(arguments: &Value) -> Result<Vec<String>, ReviewCallError> {
