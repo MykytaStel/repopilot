@@ -199,3 +199,47 @@ fn all_findings_new_reports_nothing_resolved() {
 
     assert_eq!(report.resolved_count(), 0);
 }
+
+#[test]
+fn duplicate_current_findings_consume_only_one_baseline_occurrence() {
+    let finding = make_finding("test.rule", "src/main.rs", 10);
+    let key = stable_finding_key(&finding, &PathBuf::from("/project"));
+    let baseline = baseline_with_keys(vec![key]);
+    let report = diff_summary_against_baseline(
+        make_summary(vec![finding.clone(), finding]),
+        &baseline,
+        PathBuf::from("baseline.json"),
+    );
+    assert_eq!(report.existing_count(), 1);
+    assert_eq!(report.new_count(), 1);
+    assert_eq!(report.resolved_count(), 0);
+}
+
+#[test]
+fn duplicate_baseline_findings_resolve_only_unmatched_occurrences() {
+    let finding = make_finding("test.rule", "src/main.rs", 10);
+    let key = stable_finding_key(&finding, &PathBuf::from("/project"));
+    let baseline = baseline_with_keys(vec![key.clone(), key]);
+    let report = diff_summary_against_baseline(
+        make_summary(vec![finding]),
+        &baseline,
+        PathBuf::from("baseline.json"),
+    );
+    assert_eq!(report.existing_count(), 1);
+    assert_eq!(report.new_count(), 0);
+    assert_eq!(report.resolved_count(), 1);
+}
+
+#[test]
+fn legacy_descriptor_matches_only_one_current_occurrence() {
+    let finding = make_finding("test.rule", "src/main.rs", 12);
+    let baseline = baseline_with_keys(vec!["test.rule:src/main.rs:10".to_string()]);
+    let report = diff_summary_against_baseline(
+        make_summary(vec![finding.clone(), finding]),
+        &baseline,
+        PathBuf::from("baseline.json"),
+    );
+    assert_eq!(report.existing_count(), 1);
+    assert_eq!(report.new_count(), 1);
+    assert_eq!(report.resolved_count(), 0);
+}
