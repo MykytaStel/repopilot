@@ -3,7 +3,7 @@ use crate::baseline::model::{Baseline, BaselineFinding};
 use crate::findings::filter::{FindingFilter, recompute_summary_metrics};
 use crate::findings::types::Finding;
 use crate::risk::apply_baseline_overlay;
-use crate::scan::types::ScanSummary;
+use crate::scan::types::{ScanMode, ScanSummary};
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
@@ -110,7 +110,16 @@ pub fn diff_summary_against_baseline(
     baseline: &Baseline,
     baseline_path: PathBuf,
 ) -> BaselineScanReport {
-    let (mut findings, resolved) = match_findings(&summary, baseline);
+    let (mut findings, mut resolved) = match_findings(&summary, baseline);
+    // Absence from an incomplete scan is not evidence of resolution.
+    // Until coverage is available per baseline occurrence, fail closed.
+    if summary.mode != ScanMode::Full
+        || summary.has_error_diagnostics()
+        || summary.metrics.files_skipped_by_limit > 0
+        || summary.metrics.large_files_skipped > 0
+    {
+        resolved.clear();
+    }
     let root_path = summary.root_path.clone();
     apply_baseline_overlay(
         &mut summary.artifacts.findings,
