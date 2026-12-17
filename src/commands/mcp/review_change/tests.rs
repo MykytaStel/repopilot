@@ -16,3 +16,18 @@ fn verification_selectors_must_be_strings() {
 
     assert!(error.to_string().contains("array of strings"));
 }
+
+#[test]
+fn invalid_review_gate_values_are_rejected() {
+    for value in [json!("invalid"), json!(true), json!(null), json!(7)] {
+        assert!(super::review_gate_policy(&json!({ "fail_on_review": value })).is_err());
+    }
+}
+
+#[test]
+fn valid_review_gate_values_are_accepted() {
+    assert!(super::review_gate_policy(&json!({})).is_ok());
+    for value in ["none", "definitely"] {
+        assert!(super::review_gate_policy(&json!({ "fail_on_review": value })).is_ok());
+    }
+}
