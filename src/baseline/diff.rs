@@ -171,17 +171,16 @@ fn match_findings(
     let root = summary.root_path.as_path();
     let mut keys: HashMap<&str, VecDeque<usize>> = HashMap::new();
     for (index, finding) in baseline.findings.iter().enumerate() {
-        keys.entry(finding.key.as_str()).or_default().push_back(index);
+        keys.entry(finding.key.as_str())
+            .or_default()
+            .push_back(index);
     }
 
     let mut consumed = vec![false; baseline.findings.len()];
     let mut statuses = Vec::with_capacity(summary.artifacts.findings.len());
     for finding in &summary.artifacts.findings {
         let key = stable_finding_key(finding, root);
-        let status = if let Some(index) = keys
-            .get_mut(key.as_str())
-            .and_then(VecDeque::pop_front)
-        {
+        let status = if let Some(index) = keys.get_mut(key.as_str()).and_then(VecDeque::pop_front) {
             consumed[index] = true;
             BaselineStatus::Existing
         } else {
