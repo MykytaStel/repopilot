@@ -140,7 +140,9 @@ pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> 
     let Some(filters) = arguments.get("filters") else {
         return Ok(FindingFilter::default());
     };
-    let object = filters.as_object().ok_or_else(|| "filters must be an object".to_string())?;
+    let object = filters
+        .as_object()
+        .ok_or_else(|| "filters must be an object".to_string())?;
     for (name, value) in object {
         match name.as_str() {
             "min_severity" | "min_confidence" | "min_priority" => {
@@ -149,7 +151,10 @@ pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> 
                 }
             }
             "rules" => {
-                if !value.as_array().is_some_and(|rules| rules.iter().all(Value::is_string)) {
+                if !value
+                    .as_array()
+                    .is_some_and(|rules| rules.iter().all(Value::is_string))
+                {
                     return Err("filters.rules must be an array of strings".to_string());
                 }
             }
@@ -227,7 +232,8 @@ mod filter_validation_tests {
             "min_confidence": "medium",
             "min_priority": "p1",
             "rules": ["test.rule"]
-        }})).unwrap();
+        }}))
+        .unwrap();
         assert_eq!(filter.rule_ids, vec!["test.rule".to_string()]);
     }
 }
