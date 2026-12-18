@@ -39,7 +39,14 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
     let canonical_review = if kind == AnalysisKind::Review {
         match serde_json::from_str::<Value>(&full_report) {
             Ok(report) => Some(report),
-            Err(error) => return error_result(name, format!("invalid review report: {error}"), workspace_revision, state.max_response_bytes),
+            Err(error) => {
+                return error_result(
+                    name,
+                    format!("invalid review report: {error}"),
+                    workspace_revision,
+                    state.max_response_bytes,
+                );
+            }
         }
     } else {
         None
@@ -156,7 +163,11 @@ fn build_response(
     let mut display = page.display;
     let mut structured = structured_content.unwrap_or_else(|| report.clone());
     if kind == AnalysisKind::Review {
-        let summary = workflow_summary::from_review(canonical_review.unwrap_or(&report), handle, workspace_revision);
+        let summary = workflow_summary::from_review(
+            canonical_review.unwrap_or(&report),
+            handle,
+            workspace_revision,
+        );
         if let Some(object) = report.as_object_mut() {
             object.insert("workflow_summary".to_string(), summary.clone());
         }

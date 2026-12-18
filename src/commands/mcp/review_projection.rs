@@ -232,9 +232,13 @@ mod argument_tests {
     use super::*;
     #[test]
     fn invalid_projection_arguments_are_rejected() {
-        for arguments in [json!({"detail": null}), json!({"limit": 0}),
-            json!({"signal_limit": 1001}), json!({"offset": -1}),
-            json!({"signal_offset": "1"})] {
+        for arguments in [
+            json!({"detail": null}),
+            json!({"limit": 0}),
+            json!({"signal_limit": 1001}),
+            json!({"offset": -1}),
+            json!({"signal_offset": "1"}),
+        ] {
             assert!(validate_arguments(&arguments).is_err());
         }
         assert!(validate_arguments(&json!({"detail": "full", "limit": 1000})).is_ok());
