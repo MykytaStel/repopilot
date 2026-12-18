@@ -71,6 +71,7 @@ pub(super) fn call_with_context(
     context: ReviewCallContext<'_>,
 ) -> Result<ReviewCallResult, ReviewCallError> {
     validate_review_arguments(arguments)?;
+    super::review_projection::validate_arguments(arguments)?;
     let gate_policy = review_gate_policy(arguments)?;
     let selected_checks = verification_ids(arguments)?;
     if context.cancellation.is_cancelled() {
