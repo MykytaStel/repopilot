@@ -137,7 +137,25 @@ pub fn call(arguments: &Value) -> Result<String, String> {
 }
 
 pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> {
-    let filters = arguments.get("filters").unwrap_or(&Value::Null);
+    let Some(filters) = arguments.get("filters") else {
+        return Ok(FindingFilter::default());
+    };
+    let object = filters.as_object().ok_or_else(|| "filters must be an object".to_string())?;
+    for (name, value) in object {
+        match name.as_str() {
+            "min_severity" | "min_confidence" | "min_priority" => {
+                if !value.is_string() {
+                    return Err(format!("filters.{name} must be a string"));
+                }
+            }
+            "rules" => {
+                if !value.as_array().is_some_and(|rules| rules.iter().all(Value::is_string)) {
+                    return Err("filters.rules must be an array of strings".to_string());
+                }
+            }
+            _ => return Err(format!("unknown filter: {name}")),
+        }
+    }
     let min_severity = match filters.get("min_severity").and_then(Value::as_str) {
         None => None,
         Some("info") => Some(Severity::Info),
@@ -179,4 +197,37 @@ pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> 
         min_priority,
         rule_ids,
     })
+}
+
+#[cfg(test)]
+mod filter_validation_tests {
+    use super::*;
+
+    #[test]
+    fn malformed_filters_are_rejected() {
+        for filters in [
+            json!(null),
+            json!([]),
+            json!({"min_severity": 1}),
+            json!({"min_confidence": false}),
+            json!({"min_priority": null}),
+            json!({"rules": ["valid", 7]}),
+            json!({"unknown": "value"}),
+        ] {
+            assert!(parse_filters(&json!({"filters": filters})).is_err());
+        }
+    }
+
+    #[test]
+    fn valid_filters_are_accepted() {
+        assert!(parse_filters(&json!({})).is_ok());
+        assert!(parse_filters(&json!({"filters": {}})).is_ok());
+        let filter = parse_filters(&json!({"filters": {
+            "min_severity": "high",
+            "min_confidence": "medium",
+            "min_priority": "p1",
+            "rules": ["test.rule"]
+        }})).unwrap();
+        assert_eq!(filter.rule_ids, vec!["test.rule".to_string()]);
+    }
 }
