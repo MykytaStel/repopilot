@@ -31,3 +31,25 @@ fn valid_review_gate_values_are_accepted() {
         assert!(super::review_gate_policy(&json!({ "fail_on_review": value })).is_ok());
     }
 }
+
+#[test]
+fn duplicate_and_empty_verification_ids_are_rejected() {
+    for ids in [json!(["unit", "unit"]), json!([""]), json!(["  "])] {
+        assert!(verification_ids(&json!({ "verify": ids })).is_err());
+    }
+    assert_eq!(
+        verification_ids(&json!({ "verify": ["unit", "lint"] })).unwrap(),
+        vec!["unit".to_string(), "lint".to_string()]
+    );
+}
+
+#[test]
+fn malformed_review_arguments_do_not_fall_back_to_defaults() {
+    assert!(super::validate_review_arguments(&json!([])).is_err());
+    for name in ["path", "base", "head", "config", "baseline", "intent_path", "scope", "profile"] {
+        let mut arguments = json!({});
+        arguments[name] = json!(null);
+        assert!(super::validate_review_arguments(&arguments).is_err());
+    }
+    assert!(super::validate_review_arguments(&json!({"path": "."})).is_ok());
+}
