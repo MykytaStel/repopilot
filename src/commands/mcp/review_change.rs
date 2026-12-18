@@ -70,6 +70,7 @@ pub(super) fn call_with_context(
     arguments: &Value,
     context: ReviewCallContext<'_>,
 ) -> Result<ReviewCallResult, ReviewCallError> {
+    validate_review_arguments(arguments)?;
     let gate_policy = review_gate_policy(arguments)?;
     let selected_checks = verification_ids(arguments)?;
     if context.cancellation.is_cancelled() {
@@ -255,6 +256,18 @@ pub(super) fn call_with_context(
     })
 }
 
+fn validate_review_arguments(arguments: &Value) -> Result<(), ReviewCallError> {
+    let object = arguments
+        .as_object()
+        .ok_or_else(|| "review arguments must be an object".to_string())?;
+    for name in ["path", "base", "head", "config", "baseline", "intent_path", "scope", "profile"] {
+        if object.get(name).is_some_and(|value| !value.is_string()) {
+            return Err(format!("`{name}` must be a string").into());
+        }
+    }
+    Ok(())
+}
+
 fn review_gate_policy(arguments: &Value) -> Result<ReviewSignalGatePolicy, ReviewCallError> {
     match arguments.get("fail_on_review") {
         None => Ok(ReviewSignalGatePolicy::None),
@@ -273,14 +286,21 @@ fn verification_ids(arguments: &Value) -> Result<Vec<String>, ReviewCallError> {
     let values = value.as_array().ok_or_else(|| {
         ReviewCallError::Message("`verify` must be an array of strings".to_string())
     })?;
-    values
-        .iter()
-        .map(|value| {
-            value.as_str().map(str::to_string).ok_or_else(|| {
-                ReviewCallError::Message("`verify` must be an array of strings".to_string())
-            })
-        })
-        .collect()
+    let mut seen = std::collections::HashSet::new();
+    let mut ids = Vec::with_capacity(values.len());
+    for value in values {
+        let id = value.as_str().ok_or_else(|| {
+            ReviewCallError::Message("`verify` must be an array of strings".to_string())
+        })?;
+        if id.trim().is_empty() {
+            return Err("`verify` IDs must not be empty".to_string().into());
+        }
+        if !seen.insert(id) {
+            return Err(format!("duplicate verification ID: {id}").into());
+        }
+        ids.push(id.to_string());
+    }
+    Ok(ids)
 }
 
 fn duration_us(duration: Duration) -> u64 {
