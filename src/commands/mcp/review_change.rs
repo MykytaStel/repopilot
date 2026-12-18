@@ -261,7 +261,16 @@ fn validate_review_arguments(arguments: &Value) -> Result<(), ReviewCallError> {
     let object = arguments
         .as_object()
         .ok_or_else(|| "review arguments must be an object".to_string())?;
-    for name in ["path", "base", "head", "config", "baseline", "intent_path", "scope", "profile"] {
+    for name in [
+        "path",
+        "base",
+        "head",
+        "config",
+        "baseline",
+        "intent_path",
+        "scope",
+        "profile",
+    ] {
         if object.get(name).is_some_and(|value| !value.is_string()) {
             return Err(format!("`{name}` must be a string").into());
         }
@@ -275,7 +284,9 @@ fn review_gate_policy(arguments: &Value) -> Result<ReviewSignalGatePolicy, Revie
         Some(value) => match value.as_str() {
             Some("none") => Ok(ReviewSignalGatePolicy::None),
             Some("definitely") => Ok(ReviewSignalGatePolicy::Definitely),
-            _ => Err("invalid fail_on_review: expected none or definitely".to_string().into()),
+            _ => Err("invalid fail_on_review: expected none or definitely"
+                .to_string()
+                .into()),
         },
     }
 }
