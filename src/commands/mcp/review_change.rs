@@ -74,6 +74,19 @@ pub(super) fn call_with_context(
     super::review_projection::validate_arguments(arguments)?;
     let gate_policy = review_gate_policy(arguments)?;
     let selected_checks = verification_ids(arguments)?;
+    let scope = arguments
+        .get("scope")
+        .and_then(Value::as_str)
+        .unwrap_or("changed");
+    let visibility_profile = match arguments.get("profile").and_then(Value::as_str) {
+        Some("strict") => FindingVisibilityProfile::Strict,
+        Some("default") | None => FindingVisibilityProfile::Default,
+        Some(other) => return Err(format!("invalid profile: {other}").into()),
+    };
+    if !matches!(scope, "changed" | "full") {
+        return Err(format!("invalid scope: {scope}").into());
+    }
+    let filter = super::scan::parse_filters(arguments)?;
     if context.cancellation.is_cancelled() {
         return Err(ReviewCallError::Cancelled);
     }
@@ -126,15 +139,6 @@ pub(super) fn call_with_context(
         (Some(_), Some(_)) => unreachable!("intent paths were rejected above"),
     };
     let diff_loading_us = duration_us(diff_started.elapsed());
-    let scope = arguments
-        .get("scope")
-        .and_then(Value::as_str)
-        .unwrap_or("changed");
-    let visibility_profile = match arguments.get("profile").and_then(Value::as_str) {
-        Some("strict") => FindingVisibilityProfile::Strict,
-        Some("default") | None => FindingVisibilityProfile::Default,
-        Some(other) => return Err(format!("invalid profile: {other}").into()),
-    };
     let mode = match scope {
         "changed" => ProductScanMode::ResolvedChanged {
             changed_files: input.changed_files.clone(),
@@ -143,7 +147,6 @@ pub(super) fn call_with_context(
         "full" => ProductScanMode::Full,
         other => return Err(format!("invalid scope: {other}").into()),
     };
-    let filter = super::scan::parse_filters(arguments)?;
 
     let scan_result = run_review_scan(
         ProductScanRequest {
