@@ -46,7 +46,16 @@ fn duplicate_and_empty_verification_ids_are_rejected() {
 #[test]
 fn malformed_review_arguments_do_not_fall_back_to_defaults() {
     assert!(super::validate_review_arguments(&json!([])).is_err());
-    for name in ["path", "base", "head", "config", "baseline", "intent_path", "scope", "profile"] {
+    for name in [
+        "path",
+        "base",
+        "head",
+        "config",
+        "baseline",
+        "intent_path",
+        "scope",
+        "profile",
+    ] {
         let mut arguments = json!({});
         arguments[name] = json!(null);
         assert!(super::validate_review_arguments(&arguments).is_err());
