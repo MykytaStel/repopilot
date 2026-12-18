@@ -44,10 +44,11 @@ fn provenance_summary(provenance: &Value) -> Value {
 }
 
 fn evidence_scope<'a>(evidence: &'a Value, proof: &'a Value) -> &'a Value {
-    let empty = evidence;
+    let empty = &Value::Null;
     evidence
         .get("scope")
-        .or_else(|| proof.get("coverage"))
+        .filter(|scope| scope.is_object())
+        .or_else(|| proof.get("coverage").filter(|scope| scope.is_object()))
         .unwrap_or(empty)
 }
 
@@ -174,7 +175,10 @@ fn finding_source(finding: &Value) -> Option<Value> {
         .and_then(Value::as_array)
         .and_then(|items| items.first());
     let id = finding.get("id").and_then(Value::as_str)?;
-    let path = evidence?.get("path")?;
+    let path = evidence?.get("path")?.as_str()?;
+    if id.is_empty() || path.is_empty() {
+        return None;
+    }
     Some(json!({
         "kind": "finding",
         "id": id,
@@ -191,4 +195,22 @@ fn signal_source(signal: &Value) -> Option<Value> {
         "path": path,
         "line": signal.get("line").or_else(|| signal.get("line_start")).cloned().unwrap_or(Value::Null)
     }))
+}
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+
+    #[test]
+    fn null_evidence_scope_falls_back_to_proof_coverage() {
+        let evidence = json!({"scope": null});
+        let proof = json!({"coverage": {"scope": "changed"}});
+        assert_eq!(evidence_scope(&evidence, &proof), &proof["coverage"]);
+    }
+
+    #[test]
+    fn malformed_finding_source_is_not_published() {
+        assert!(finding_source(&json!({"id": "a", "evidence": [{"path": 7}]})).is_none());
+        assert!(finding_source(&json!({"id": "", "evidence": [{"path": "src/a.rs"}]})).is_none());
+    }
 }
