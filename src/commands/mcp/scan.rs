@@ -67,17 +67,15 @@ pub fn definition() -> Value {
 }
 
 pub fn call(arguments: &Value) -> Result<String, String> {
-    let path = PathBuf::from(arguments.get("path").and_then(Value::as_str).unwrap_or("."));
-
-    // Cross-session disk cache: a repeated scan of an unchanged tree is a hit.
-    // The key folds in the working-tree state, so any edit invalidates it.
-    let cache_key = super::scan_cache::cache_key(&path, arguments);
-    if let Some(key) = &cache_key
-        && let Some(cached) = super::scan_cache::load(&path, key)
-        && super::scan_cache::cache_key(&path, arguments).as_ref() == Some(key)
-    {
-        return Ok(cached);
+    let object = arguments
+        .as_object()
+        .ok_or_else(|| "scan arguments must be an object".to_string())?;
+    for name in ["path", "config", "profile", "scope", "base"] {
+        if object.get(name).is_some_and(|value| !value.is_string()) {
+            return Err(format!("`{name}` must be a string"));
+        }
     }
+    let path = PathBuf::from(arguments.get("path").and_then(Value::as_str).unwrap_or("."));
 
     let config_path = arguments
         .get("config")
@@ -101,6 +99,16 @@ pub fn call(arguments: &Value) -> Result<String, String> {
     };
 
     let filter = parse_filters(arguments)?;
+    // Cross-session disk cache: a repeated scan of an unchanged tree is a hit.
+    // The key folds in the working-tree state, so any edit invalidates it.
+    let cache_key = super::scan_cache::cache_key(&path, arguments);
+    if let Some(key) = &cache_key
+        && let Some(cached) = super::scan_cache::load(&path, key)
+        && super::scan_cache::cache_key(&path, arguments).as_ref() == Some(key)
+    {
+        return Ok(cached);
+    }
+
     let mut scan_result = run_product_scan(ProductScanRequest {
         path: path.clone(),
         config_path,
@@ -220,6 +228,20 @@ mod filter_validation_tests {
             json!({"unknown": "value"}),
         ] {
             assert!(parse_filters(&json!({"filters": filters})).is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_scan_arguments_fail_before_analysis() {
+        for arguments in [
+            json!([]),
+            json!({"path": null}),
+            json!({"config": 7}),
+            json!({"scope": false}),
+            json!({"profile": []}),
+            json!({"base": {}}),
+        ] {
+            assert!(call(&arguments).is_err());
         }
     }
 
