@@ -271,3 +271,27 @@ fn push_if(
         });
     }
 }
+
+#[cfg(test)]
+mod verdict_tests {
+    use super::*;
+
+    #[test]
+    fn verification_unavailable_blocks_readiness() {
+        let mut reasons = Vec::new();
+        push_count(&mut reasons, 1, ReadinessReasonCode::VerificationUnavailable,
+            "Selected check was skipped.");
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Blocked);
+    }
+
+    #[test]
+    fn review_only_reasons_do_not_override_blockers() {
+        let mut reasons = Vec::new();
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Ready);
+        push_count(&mut reasons, 1, ReadinessReasonCode::PriorityP1, "P1");
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Review);
+        push_count(&mut reasons, 1, ReadinessReasonCode::VerificationRevisionChanged,
+            "Revision changed");
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Blocked);
+    }
+}
