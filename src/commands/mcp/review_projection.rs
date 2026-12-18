@@ -10,6 +10,7 @@ pub(super) fn paginate_review_json(
 ) -> Result<super::analysis_store::PaginatedReport, String> {
     let mut value: Value =
         serde_json::from_str(rendered).map_err(|error| format!("paginate failed: {error}"))?;
+    validate_arguments(arguments)?;
     let compact = arguments.get("detail").and_then(Value::as_str) != Some("full");
     let findings = page_selection(arguments, "offset", "limit", compact)?;
     let signals = page_selection(arguments, "signal_offset", "signal_limit", compact)?;
@@ -22,6 +23,24 @@ pub(super) fn paginate_review_json(
         text,
         metadata: (!metadata.is_empty()).then_some(Value::Object(metadata)),
     })
+}
+
+pub(super) fn validate_arguments(arguments: &Value) -> Result<(), String> {
+    let compact = match arguments.get("detail") {
+        None => true,
+        Some(value) => match value.as_str() {
+            Some("compact") => true,
+            Some("full") => false,
+            _ => return Err("invalid detail: expected compact or full".to_string()),
+        },
+    };
+    for (offset, limit) in [("offset", "limit"), ("signal_offset", "signal_limit")] {
+        let page = page_selection(arguments, offset, limit, compact)?;
+        if let Some(value) = page.limit {
+            validate_limit(limit, value)?;
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy)]
@@ -205,5 +224,23 @@ mod tests {
             page.metadata.as_ref().expect("pagination")["signals"]["next_offset"],
             3
         );
+    }
+}
+
+#[cfg(test)]
+mod argument_tests {
+    use super::*;
+    #[test]
+    fn invalid_projection_arguments_are_rejected() {
+        for arguments in [
+            json!({"detail": null}),
+            json!({"limit": 0}),
+            json!({"signal_limit": 1001}),
+            json!({"offset": -1}),
+            json!({"signal_offset": "1"}),
+        ] {
+            assert!(validate_arguments(&arguments).is_err());
+        }
+        assert!(validate_arguments(&json!({"detail": "full", "limit": 1000})).is_ok());
     }
 }

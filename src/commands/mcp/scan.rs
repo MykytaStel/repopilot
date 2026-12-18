@@ -67,17 +67,15 @@ pub fn definition() -> Value {
 }
 
 pub fn call(arguments: &Value) -> Result<String, String> {
-    let path = PathBuf::from(arguments.get("path").and_then(Value::as_str).unwrap_or("."));
-
-    // Cross-session disk cache: a repeated scan of an unchanged tree is a hit.
-    // The key folds in the working-tree state, so any edit invalidates it.
-    let cache_key = super::scan_cache::cache_key(&path, arguments);
-    if let Some(key) = &cache_key
-        && let Some(cached) = super::scan_cache::load(&path, key)
-        && super::scan_cache::cache_key(&path, arguments).as_ref() == Some(key)
-    {
-        return Ok(cached);
+    let object = arguments
+        .as_object()
+        .ok_or_else(|| "scan arguments must be an object".to_string())?;
+    for name in ["path", "config", "profile", "scope", "base"] {
+        if object.get(name).is_some_and(|value| !value.is_string()) {
+            return Err(format!("`{name}` must be a string"));
+        }
     }
+    let path = PathBuf::from(arguments.get("path").and_then(Value::as_str).unwrap_or("."));
 
     let config_path = arguments
         .get("config")
@@ -101,6 +99,16 @@ pub fn call(arguments: &Value) -> Result<String, String> {
     };
 
     let filter = parse_filters(arguments)?;
+    // Cross-session disk cache: a repeated scan of an unchanged tree is a hit.
+    // The key folds in the working-tree state, so any edit invalidates it.
+    let cache_key = super::scan_cache::cache_key(&path, arguments);
+    if let Some(key) = &cache_key
+        && let Some(cached) = super::scan_cache::load(&path, key)
+        && super::scan_cache::cache_key(&path, arguments).as_ref() == Some(key)
+    {
+        return Ok(cached);
+    }
+
     let mut scan_result = run_product_scan(ProductScanRequest {
         path: path.clone(),
         config_path,
@@ -137,7 +145,30 @@ pub fn call(arguments: &Value) -> Result<String, String> {
 }
 
 pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> {
-    let filters = arguments.get("filters").unwrap_or(&Value::Null);
+    let Some(filters) = arguments.get("filters") else {
+        return Ok(FindingFilter::default());
+    };
+    let object = filters
+        .as_object()
+        .ok_or_else(|| "filters must be an object".to_string())?;
+    for (name, value) in object {
+        match name.as_str() {
+            "min_severity" | "min_confidence" | "min_priority" => {
+                if !value.is_string() {
+                    return Err(format!("filters.{name} must be a string"));
+                }
+            }
+            "rules" => {
+                if !value
+                    .as_array()
+                    .is_some_and(|rules| rules.iter().all(Value::is_string))
+                {
+                    return Err("filters.rules must be an array of strings".to_string());
+                }
+            }
+            _ => return Err(format!("unknown filter: {name}")),
+        }
+    }
     let min_severity = match filters.get("min_severity").and_then(Value::as_str) {
         None => None,
         Some("info") => Some(Severity::Info),
@@ -179,4 +210,52 @@ pub(super) fn parse_filters(arguments: &Value) -> Result<FindingFilter, String> 
         min_priority,
         rule_ids,
     })
+}
+
+#[cfg(test)]
+mod filter_validation_tests {
+    use super::*;
+
+    #[test]
+    fn malformed_filters_are_rejected() {
+        for filters in [
+            json!(null),
+            json!([]),
+            json!({"min_severity": 1}),
+            json!({"min_confidence": false}),
+            json!({"min_priority": null}),
+            json!({"rules": ["valid", 7]}),
+            json!({"unknown": "value"}),
+        ] {
+            assert!(parse_filters(&json!({"filters": filters})).is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_scan_arguments_fail_before_analysis() {
+        for arguments in [
+            json!([]),
+            json!({"path": null}),
+            json!({"config": 7}),
+            json!({"scope": false}),
+            json!({"profile": []}),
+            json!({"base": {}}),
+        ] {
+            assert!(call(&arguments).is_err());
+        }
+    }
+
+    #[test]
+    fn valid_filters_are_accepted() {
+        assert!(parse_filters(&json!({})).is_ok());
+        assert!(parse_filters(&json!({"filters": {}})).is_ok());
+        let filter = parse_filters(&json!({"filters": {
+            "min_severity": "high",
+            "min_confidence": "medium",
+            "min_priority": "p1",
+            "rules": ["test.rule"]
+        }}))
+        .unwrap();
+        assert_eq!(filter.rule_ids, vec!["test.rule".to_string()]);
+    }
 }

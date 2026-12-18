@@ -110,7 +110,7 @@ args = ["-c", "printf failure >&2; exit 7"]
 }
 
 #[test]
-fn absent_empty_and_duplicate_selection_preserve_explicit_execution() {
+fn absent_empty_and_unique_selection_preserve_explicit_execution() {
     let temp = verification_repo(
         r#"[[verification.checks]]
 id = "unit"
@@ -147,7 +147,21 @@ args = ["-c", "printf x >> verification-runs"]
             "verify": ["unit", "unit"]
         }),
     ));
-    let selected = accept_prompt(&mut client, 3);
+    let duplicate = client.receive_with_id(3)["result"].clone();
+    assert_eq!(duplicate["isError"], true);
+    assert!(
+        duplicate["content"][0]["text"]
+            .as_str()
+            .expect("error")
+            .contains("duplicate verification ID")
+    );
+    assert!(!temp.path().join("verification-runs").exists());
+
+    client.send(tool_call(
+        4,
+        json!({ "path": ".", "detail": "full", "verify": ["unit"] }),
+    ));
+    let selected = accept_prompt(&mut client, 4);
     assert_eq!(
         selected["structuredContent"]["merge_readiness"]["verification"]
             .as_array()
