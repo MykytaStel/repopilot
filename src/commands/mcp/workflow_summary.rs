@@ -96,19 +96,19 @@ fn coverage_summary(evidence: &Value, scope: &Value, provenance: &Value, proof: 
 }
 
 fn capability_gaps(proof: &Value) -> (Vec<Value>, usize) {
-    let gaps = proof
-        .get("capability_coverage")
-        .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter(|item| item.get("status").and_then(Value::as_str) != Some("assessed"))
-                .cloned()
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_default();
-    let total = gaps.len();
-    (gaps.into_iter().take(MAX_SUMMARY_LIMITS).collect(), total)
+    let mut gaps = Vec::with_capacity(MAX_SUMMARY_LIMITS);
+    let mut total = 0;
+    if let Some(items) = proof.get("capability_coverage").and_then(Value::as_array) {
+        for item in items {
+            if item.get("status").and_then(Value::as_str) != Some("assessed") {
+                total += 1;
+                if gaps.len() < MAX_SUMMARY_LIMITS {
+                    gaps.push(item.clone());
+                }
+            }
+        }
+    }
+    (gaps, total)
 }
 
 fn value(parent: &Value, key: &str) -> Value {
@@ -212,5 +212,23 @@ mod validation_tests {
     fn malformed_finding_source_is_not_published() {
         assert!(finding_source(&json!({"id": "a", "evidence": [{"path": 7}]})).is_none());
         assert!(finding_source(&json!({"id": "", "evidence": [{"path": "src/a.rs"}]})).is_none());
+    }
+}
+
+#[cfg(test)]
+mod bounded_gap_tests {
+    use super::*;
+
+    #[test]
+    fn capability_gaps_preserve_total_and_bound_projection() {
+        let proof = json!({"capability_coverage": [
+            {"status": "assessed"}, {"status": "missing", "id": 1},
+            {"status": "missing", "id": 2}, {"status": "missing", "id": 3},
+            {"status": "missing", "id": 4}, {"status": "missing", "id": 5}
+        ]});
+        let (gaps, total) = capability_gaps(&proof);
+        assert_eq!(total, 5);
+        assert_eq!(gaps.len(), MAX_SUMMARY_LIMITS);
+        assert_eq!(gaps[0]["id"], json!(1));
     }
 }
