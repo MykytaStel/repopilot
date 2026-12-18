@@ -120,6 +120,11 @@ pub fn derive_readiness(
             "Selected verification check(s) could not start.",
         ),
         (
+            VerificationStatus::Skipped,
+            ReadinessReasonCode::VerificationUnavailable,
+            "Selected verification check(s) were skipped; no execution evidence is available.",
+        ),
+        (
             VerificationStatus::Cancelled,
             ReadinessReasonCode::VerificationCancelled,
             "Selected verification check(s) were cancelled.",
@@ -221,7 +226,7 @@ fn verification_steps(report: &ReviewReport) -> Vec<String> {
 fn limitations(report: &ReviewReport) -> Vec<String> {
     let mut limitations = if report.verification.is_empty() {
         vec![
-            "Readiness is derived from static local evidence; RepoPilot does not execute tests."
+            "Readiness is derived from static local evidence; no local verification checks were recorded."
                 .to_string(),
         ]
     } else {
