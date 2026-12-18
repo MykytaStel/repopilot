@@ -13,6 +13,7 @@ struct AnalysisPage {
     report: Value,
     pagination: Option<Value>,
     display: String,
+    canonical_review: Option<Value>,
 }
 
 pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedToolResult {
@@ -36,21 +37,6 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
         Ok(report) => report,
         Err(result) => return result,
     };
-    let canonical_review = if kind == AnalysisKind::Review {
-        match serde_json::from_str::<Value>(&full_report) {
-            Ok(report) => Some(report),
-            Err(error) => {
-                return error_result(
-                    name,
-                    format!("invalid review report: {error}"),
-                    workspace_revision,
-                    state.max_response_bytes,
-                );
-            }
-        }
-    } else {
-        None
-    };
     let page = match prepare_page(kind, &full_report, arguments) {
         Ok(page) => page,
         Err(message) => {
@@ -70,7 +56,6 @@ pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedT
         handle.as_deref(),
         state.max_response_bytes,
         structured_content,
-        canonical_review.as_ref(),
     );
     finalize_analysis_result(
         kind,
@@ -133,6 +118,14 @@ fn prepare_page(
     full_report: &str,
     arguments: &Value,
 ) -> Result<AnalysisPage, String> {
+    let canonical_review = if kind == AnalysisKind::Review {
+        Some(
+            serde_json::from_str::<Value>(full_report)
+                .map_err(|error| format!("invalid review report: {error}"))?,
+        )
+    } else {
+        None
+    };
     let page = match kind {
         AnalysisKind::Review => review_projection::paginate_review_json(full_report, arguments)?,
         AnalysisKind::Scan => analysis_store::paginate_findings(full_report, arguments)?,
@@ -145,6 +138,7 @@ fn prepare_page(
         report,
         pagination: page.metadata,
         display,
+        canonical_review,
     })
 }
 
@@ -156,7 +150,6 @@ fn build_response(
     handle: Option<&str>,
     max_response_bytes: usize,
     structured_content: Option<Value>,
-    canonical_review: Option<&Value>,
 ) -> (Value, String) {
     let mut report = page.report;
     let mut client_report = page.text;
@@ -164,7 +157,7 @@ fn build_response(
     let mut structured = structured_content.unwrap_or_else(|| report.clone());
     if kind == AnalysisKind::Review {
         let summary = workflow_summary::from_review(
-            canonical_review.unwrap_or(&report),
+            page.canonical_review.as_ref().unwrap_or(&report),
             handle,
             workspace_revision,
         );
