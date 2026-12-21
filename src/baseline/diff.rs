@@ -3,9 +3,9 @@ use crate::baseline::model::{Baseline, BaselineFinding};
 use crate::findings::filter::{FindingFilter, recompute_summary_metrics};
 use crate::findings::types::Finding;
 use crate::risk::apply_baseline_overlay;
-use crate::scan::types::ScanSummary;
+use crate::scan::types::{ScanMode, ScanSummary};
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -110,11 +110,17 @@ pub fn diff_summary_against_baseline(
     baseline: &Baseline,
     baseline_path: PathBuf,
 ) -> BaselineScanReport {
-    let baseline_index = BaselineIndex::from_baseline(baseline);
-
-    let mut findings = status_findings(&summary, &baseline_index);
+    let (mut findings, mut resolved) = match_findings(&summary, baseline);
+    // Absence from an incomplete scan is not evidence of resolution.
+    // Until coverage is available per baseline occurrence, fail closed.
+    if summary.mode != ScanMode::Full
+        || summary.has_error_diagnostics()
+        || summary.metrics.files_skipped_by_limit > 0
+        || summary.metrics.large_files_skipped > 0
+    {
+        resolved.clear();
+    }
     let root_path = summary.root_path.clone();
-    let resolved = resolved_findings(baseline, &summary, &findings, root_path.as_path());
     apply_baseline_overlay(
         &mut summary.artifacts.findings,
         &findings,
@@ -156,68 +162,60 @@ pub fn all_findings_new(mut summary: ScanSummary) -> BaselineScanReport {
     }
 }
 
-fn status_findings(
+/// Match each baseline occurrence at most once, preferring exact keys globally
+/// before using the legacy descriptor fallback.
+fn match_findings(
     summary: &ScanSummary,
-    baseline_index: &BaselineIndex,
-) -> Vec<FindingBaselineStatus> {
-    let root = summary.root_path.as_path();
-
-    summary
-        .artifacts
-        .findings
-        .iter()
-        .map(|finding| {
-            let key = stable_finding_key(finding, root);
-            let status = if baseline_index.contains_finding(finding, root, &key) {
-                BaselineStatus::Existing
-            } else {
-                BaselineStatus::New
-            };
-
-            FindingBaselineStatus { key, status }
-        })
-        .collect()
-}
-
-/// Baseline findings that no longer match any finding in this scan — the
-/// inverse of `status_findings`, using the same key-or-legacy-descriptor
-/// matching so a finding counts as resolved by exactly the same rule it would
-/// have counted as `Existing` had it survived.
-fn resolved_findings(
     baseline: &Baseline,
-    summary: &ScanSummary,
-    current: &[FindingBaselineStatus],
-    root: &Path,
-) -> Vec<BaselineFinding> {
-    let current_keys = current
-        .iter()
-        .map(|finding| finding.key.as_str())
-        .collect::<HashSet<_>>();
-    let current_descriptors = summary
-        .artifacts
+) -> (Vec<FindingBaselineStatus>, Vec<BaselineFinding>) {
+    let root = summary.root_path.as_path();
+    let mut keys: HashMap<&str, VecDeque<usize>> = HashMap::new();
+    for (index, finding) in baseline.findings.iter().enumerate() {
+        keys.entry(finding.key.as_str())
+            .or_default()
+            .push_back(index);
+    }
+
+    let mut consumed = vec![false; baseline.findings.len()];
+    let mut statuses = Vec::with_capacity(summary.artifacts.findings.len());
+    for finding in &summary.artifacts.findings {
+        let key = stable_finding_key(finding, root);
+        let status = if let Some(index) = keys.get_mut(key.as_str()).and_then(VecDeque::pop_front) {
+            consumed[index] = true;
+            BaselineStatus::Existing
+        } else {
+            BaselineStatus::New
+        };
+        statuses.push(FindingBaselineStatus { key, status });
+    }
+
+    let mut legacy: HashMap<BaselineDescriptor, VecDeque<usize>> = HashMap::new();
+    for (index, finding) in baseline.findings.iter().enumerate() {
+        if !consumed[index] && is_legacy_line_key(&finding.key) {
+            legacy
+                .entry(BaselineDescriptor::from_baseline_finding(finding))
+                .or_default()
+                .push_back(index);
+        }
+    }
+    for (finding, status) in summary.artifacts.findings.iter().zip(&mut statuses) {
+        if status.status == BaselineStatus::New {
+            let descriptor = BaselineDescriptor::from_finding(finding, root);
+            if let Some(index) = legacy.get_mut(&descriptor).and_then(VecDeque::pop_front) {
+                consumed[index] = true;
+                status.status = BaselineStatus::Existing;
+            }
+        }
+    }
+
+    let resolved = baseline
         .findings
         .iter()
-        .map(|finding| BaselineDescriptor::from_finding(finding, root))
-        .collect::<HashSet<_>>();
-
-    let matches_current = |finding: &BaselineFinding| {
-        current_keys.contains(finding.key.as_str())
-            || (is_legacy_line_key(&finding.key)
-                && current_descriptors
-                    .contains(&BaselineDescriptor::from_baseline_finding(finding)))
-    };
-
-    baseline
-        .findings
-        .iter()
-        .filter(|finding| !matches_current(finding))
-        .cloned()
-        .collect()
-}
-
-struct BaselineIndex {
-    keys: HashSet<String>,
-    legacy_descriptors: HashSet<BaselineDescriptor>,
+        .zip(consumed)
+        .filter(|(_, matched)| !matched)
+        .map(|(finding, _)| finding.clone())
+        .collect();
+    (statuses, resolved)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -225,34 +223,6 @@ struct BaselineDescriptor {
     rule_id: String,
     path: String,
     message: String,
-}
-
-impl BaselineIndex {
-    fn from_baseline(baseline: &Baseline) -> Self {
-        let keys = baseline
-            .findings
-            .iter()
-            .map(|finding| finding.key.clone())
-            .collect::<HashSet<_>>();
-        let legacy_descriptors = baseline
-            .findings
-            .iter()
-            .filter(|finding| is_legacy_line_key(&finding.key))
-            .map(BaselineDescriptor::from_baseline_finding)
-            .collect::<HashSet<_>>();
-
-        Self {
-            keys,
-            legacy_descriptors,
-        }
-    }
-
-    fn contains_finding(&self, finding: &Finding, root: &Path, key: &str) -> bool {
-        self.keys.contains(key)
-            || self
-                .legacy_descriptors
-                .contains(&BaselineDescriptor::from_finding(finding, root))
-    }
 }
 
 impl BaselineDescriptor {

@@ -44,10 +44,11 @@ fn provenance_summary(provenance: &Value) -> Value {
 }
 
 fn evidence_scope<'a>(evidence: &'a Value, proof: &'a Value) -> &'a Value {
-    let empty = evidence;
+    let empty = &Value::Null;
     evidence
         .get("scope")
-        .or_else(|| proof.get("coverage"))
+        .filter(|scope| scope.is_object())
+        .or_else(|| proof.get("coverage").filter(|scope| scope.is_object()))
         .unwrap_or(empty)
 }
 
@@ -95,19 +96,19 @@ fn coverage_summary(evidence: &Value, scope: &Value, provenance: &Value, proof: 
 }
 
 fn capability_gaps(proof: &Value) -> (Vec<Value>, usize) {
-    let gaps = proof
-        .get("capability_coverage")
-        .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter(|item| item.get("status").and_then(Value::as_str) != Some("assessed"))
-                .cloned()
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_default();
-    let total = gaps.len();
-    (gaps.into_iter().take(MAX_SUMMARY_LIMITS).collect(), total)
+    let mut gaps = Vec::with_capacity(MAX_SUMMARY_LIMITS);
+    let mut total = 0;
+    if let Some(items) = proof.get("capability_coverage").and_then(Value::as_array) {
+        for item in items {
+            if item.get("status").and_then(Value::as_str) != Some("assessed") {
+                total += 1;
+                if gaps.len() < MAX_SUMMARY_LIMITS {
+                    gaps.push(item.clone());
+                }
+            }
+        }
+    }
+    (gaps, total)
 }
 
 fn value(parent: &Value, key: &str) -> Value {
@@ -174,7 +175,10 @@ fn finding_source(finding: &Value) -> Option<Value> {
         .and_then(Value::as_array)
         .and_then(|items| items.first());
     let id = finding.get("id").and_then(Value::as_str)?;
-    let path = evidence?.get("path")?;
+    let path = evidence?.get("path")?.as_str()?;
+    if id.is_empty() || path.is_empty() {
+        return None;
+    }
     Some(json!({
         "kind": "finding",
         "id": id,
@@ -191,4 +195,40 @@ fn signal_source(signal: &Value) -> Option<Value> {
         "path": path,
         "line": signal.get("line").or_else(|| signal.get("line_start")).cloned().unwrap_or(Value::Null)
     }))
+}
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+
+    #[test]
+    fn null_evidence_scope_falls_back_to_proof_coverage() {
+        let evidence = json!({"scope": null});
+        let proof = json!({"coverage": {"scope": "changed"}});
+        assert_eq!(evidence_scope(&evidence, &proof), &proof["coverage"]);
+    }
+
+    #[test]
+    fn malformed_finding_source_is_not_published() {
+        assert!(finding_source(&json!({"id": "a", "evidence": [{"path": 7}]})).is_none());
+        assert!(finding_source(&json!({"id": "", "evidence": [{"path": "src/a.rs"}]})).is_none());
+    }
+}
+
+#[cfg(test)]
+mod bounded_gap_tests {
+    use super::*;
+
+    #[test]
+    fn capability_gaps_preserve_total_and_bound_projection() {
+        let proof = json!({"capability_coverage": [
+            {"status": "assessed"}, {"status": "missing", "id": 1},
+            {"status": "missing", "id": 2}, {"status": "missing", "id": 3},
+            {"status": "missing", "id": 4}, {"status": "missing", "id": 5}
+        ]});
+        let (gaps, total) = capability_gaps(&proof);
+        assert_eq!(total, 5);
+        assert_eq!(gaps.len(), MAX_SUMMARY_LIMITS);
+        assert_eq!(gaps[0]["id"], json!(1));
+    }
 }

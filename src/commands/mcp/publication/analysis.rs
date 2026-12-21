@@ -13,6 +13,7 @@ struct AnalysisPage {
     report: Value,
     pagination: Option<Value>,
     display: String,
+    canonical_review: Option<Value>,
 }
 
 pub(super) fn prepare_analysis_result(request: AnalysisRequest<'_>) -> PreparedToolResult {
@@ -117,6 +118,14 @@ fn prepare_page(
     full_report: &str,
     arguments: &Value,
 ) -> Result<AnalysisPage, String> {
+    let canonical_review = if kind == AnalysisKind::Review {
+        Some(
+            serde_json::from_str::<Value>(full_report)
+                .map_err(|error| format!("invalid review report: {error}"))?,
+        )
+    } else {
+        None
+    };
     let page = match kind {
         AnalysisKind::Review => review_projection::paginate_review_json(full_report, arguments)?,
         AnalysisKind::Scan => analysis_store::paginate_findings(full_report, arguments)?,
@@ -129,6 +138,7 @@ fn prepare_page(
         report,
         pagination: page.metadata,
         display,
+        canonical_review,
     })
 }
 
@@ -146,7 +156,11 @@ fn build_response(
     let mut display = page.display;
     let mut structured = structured_content.unwrap_or_else(|| report.clone());
     if kind == AnalysisKind::Review {
-        let summary = workflow_summary::from_review(&report, handle, workspace_revision);
+        let summary = workflow_summary::from_review(
+            page.canonical_review.as_ref().unwrap_or(&report),
+            handle,
+            workspace_revision,
+        );
         if let Some(object) = report.as_object_mut() {
             object.insert("workflow_summary".to_string(), summary.clone());
         }
