@@ -1076,7 +1076,8 @@ def check_zoo_gate() -> None:
 
 def check_contract(tag: str | None) -> None:
     version = expected_version(tag)
-    check_publication_runtime(tag)
+    # Local preflight must enforce the same runtime requirement as tag CI.
+    check_publication_runtime(tag or f"v{version}")
     check_versions(version)
     release_section(version)
     release_notes(version)

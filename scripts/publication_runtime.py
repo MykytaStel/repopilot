@@ -31,6 +31,8 @@ RUNTIMES = {
     "v0.30.0-rc.1": {"node": "24.21.0", "npm": "11.19.0"},
     # Stable v0.30 uses the same pinned Node/npm runtime as the verified RC.
     "v0.30.0": {"node": "24.21.0", "npm": "11.19.0"},
+    # v0.30.1 retains the pinned publisher runtime in publish-npm.yml.
+    "v0.30.1": {"node": "24.21.0", "npm": "11.19.0"},
 }
 
 

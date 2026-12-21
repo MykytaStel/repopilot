@@ -120,6 +120,11 @@ pub fn derive_readiness(
             "Selected verification check(s) could not start.",
         ),
         (
+            VerificationStatus::Skipped,
+            ReadinessReasonCode::VerificationUnavailable,
+            "Selected verification check(s) were skipped; no execution evidence is available.",
+        ),
+        (
             VerificationStatus::Cancelled,
             ReadinessReasonCode::VerificationCancelled,
             "Selected verification check(s) were cancelled.",
@@ -221,7 +226,7 @@ fn verification_steps(report: &ReviewReport) -> Vec<String> {
 fn limitations(report: &ReviewReport) -> Vec<String> {
     let mut limitations = if report.verification.is_empty() {
         vec![
-            "Readiness is derived from static local evidence; RepoPilot does not execute tests."
+            "Readiness is derived from static local evidence; no local verification checks were recorded."
                 .to_string(),
         ]
     } else {
@@ -264,5 +269,37 @@ fn push_if(
             count,
             message: message.to_string(),
         });
+    }
+}
+
+#[cfg(test)]
+mod verdict_tests {
+    use super::*;
+
+    #[test]
+    fn verification_unavailable_blocks_readiness() {
+        let mut reasons = Vec::new();
+        push_count(
+            &mut reasons,
+            1,
+            ReadinessReasonCode::VerificationUnavailable,
+            "Selected check was skipped.",
+        );
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Blocked);
+    }
+
+    #[test]
+    fn review_only_reasons_do_not_override_blockers() {
+        let mut reasons = Vec::new();
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Ready);
+        push_count(&mut reasons, 1, ReadinessReasonCode::PriorityP1, "P1");
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Review);
+        push_count(
+            &mut reasons,
+            1,
+            ReadinessReasonCode::VerificationRevisionChanged,
+            "Revision changed",
+        );
+        assert_eq!(verdict(&reasons), ReadinessVerdict::Blocked);
     }
 }

@@ -70,7 +70,23 @@ pub(super) fn call_with_context(
     arguments: &Value,
     context: ReviewCallContext<'_>,
 ) -> Result<ReviewCallResult, ReviewCallError> {
+    validate_review_arguments(arguments)?;
+    super::review_projection::validate_arguments(arguments)?;
+    let gate_policy = review_gate_policy(arguments)?;
     let selected_checks = verification_ids(arguments)?;
+    let scope = arguments
+        .get("scope")
+        .and_then(Value::as_str)
+        .unwrap_or("changed");
+    let visibility_profile = match arguments.get("profile").and_then(Value::as_str) {
+        Some("strict") => FindingVisibilityProfile::Strict,
+        Some("default") | None => FindingVisibilityProfile::Default,
+        Some(other) => return Err(format!("invalid profile: {other}").into()),
+    };
+    if !matches!(scope, "changed" | "full") {
+        return Err(format!("invalid scope: {scope}").into());
+    }
+    let filter = super::scan::parse_filters(arguments)?;
     if context.cancellation.is_cancelled() {
         return Err(ReviewCallError::Cancelled);
     }
@@ -123,15 +139,6 @@ pub(super) fn call_with_context(
         (Some(_), Some(_)) => unreachable!("intent paths were rejected above"),
     };
     let diff_loading_us = duration_us(diff_started.elapsed());
-    let scope = arguments
-        .get("scope")
-        .and_then(Value::as_str)
-        .unwrap_or("changed");
-    let visibility_profile = match arguments.get("profile").and_then(Value::as_str) {
-        Some("strict") => FindingVisibilityProfile::Strict,
-        Some("default") | None => FindingVisibilityProfile::Default,
-        Some(other) => return Err(format!("invalid profile: {other}").into()),
-    };
     let mode = match scope {
         "changed" => ProductScanMode::ResolvedChanged {
             changed_files: input.changed_files.clone(),
@@ -140,7 +147,6 @@ pub(super) fn call_with_context(
         "full" => ProductScanMode::Full,
         other => return Err(format!("invalid scope: {other}").into()),
     };
-    let filter = super::scan::parse_filters(arguments)?;
 
     let scan_result = run_review_scan(
         ProductScanRequest {
@@ -234,15 +240,6 @@ pub(super) fn call_with_context(
     if context.cancellation.is_cancelled() {
         return Err(ReviewCallError::Cancelled);
     }
-    let gate_policy = match arguments
-        .get("fail_on_review")
-        .and_then(Value::as_str)
-        .unwrap_or("none")
-    {
-        "none" => ReviewSignalGatePolicy::None,
-        "definitely" => ReviewSignalGatePolicy::Definitely,
-        other => return Err(format!("invalid fail_on_review: {other}").into()),
-    };
     let gating_started = Instant::now();
     let review_gate = ReviewSignalGateResult::evaluate(&review_report, gate_policy);
     review_report.timings.gating_us = duration_us(gating_started.elapsed());
@@ -263,6 +260,40 @@ pub(super) fn call_with_context(
     })
 }
 
+fn validate_review_arguments(arguments: &Value) -> Result<(), ReviewCallError> {
+    let object = arguments
+        .as_object()
+        .ok_or_else(|| "review arguments must be an object".to_string())?;
+    for name in [
+        "path",
+        "base",
+        "head",
+        "config",
+        "baseline",
+        "intent_path",
+        "scope",
+        "profile",
+    ] {
+        if object.get(name).is_some_and(|value| !value.is_string()) {
+            return Err(format!("`{name}` must be a string").into());
+        }
+    }
+    Ok(())
+}
+
+fn review_gate_policy(arguments: &Value) -> Result<ReviewSignalGatePolicy, ReviewCallError> {
+    match arguments.get("fail_on_review") {
+        None => Ok(ReviewSignalGatePolicy::None),
+        Some(value) => match value.as_str() {
+            Some("none") => Ok(ReviewSignalGatePolicy::None),
+            Some("definitely") => Ok(ReviewSignalGatePolicy::Definitely),
+            _ => Err("invalid fail_on_review: expected none or definitely"
+                .to_string()
+                .into()),
+        },
+    }
+}
+
 fn verification_ids(arguments: &Value) -> Result<Vec<String>, ReviewCallError> {
     let Some(value) = arguments.get("verify") else {
         return Ok(Vec::new());
@@ -270,14 +301,21 @@ fn verification_ids(arguments: &Value) -> Result<Vec<String>, ReviewCallError> {
     let values = value.as_array().ok_or_else(|| {
         ReviewCallError::Message("`verify` must be an array of strings".to_string())
     })?;
-    values
-        .iter()
-        .map(|value| {
-            value.as_str().map(str::to_string).ok_or_else(|| {
-                ReviewCallError::Message("`verify` must be an array of strings".to_string())
-            })
-        })
-        .collect()
+    let mut seen = std::collections::HashSet::new();
+    let mut ids = Vec::with_capacity(values.len());
+    for value in values {
+        let id = value.as_str().ok_or_else(|| {
+            ReviewCallError::Message("`verify` must be an array of strings".to_string())
+        })?;
+        if id.trim().is_empty() {
+            return Err("`verify` IDs must not be empty".to_string().into());
+        }
+        if !seen.insert(id) {
+            return Err(format!("duplicate verification ID: {id}").into());
+        }
+        ids.push(id.to_string());
+    }
+    Ok(ids)
 }
 
 fn duration_us(duration: Duration) -> u64 {
